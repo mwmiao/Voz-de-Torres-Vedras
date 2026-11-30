@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Alegreya, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   description: "Dados públicos de Torres Vedras, com fontes oficiais: orçamento, contratos, reuniões, decisões, segurança e alertas.",
   openGraph: { type: "website", locale: "pt_PT", siteName: "Voz de Torres Vedras" },
 };
+
+export const viewport: Viewport = { themeColor: "#1f3f8a" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

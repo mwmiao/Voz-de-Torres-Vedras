@@ -159,6 +159,7 @@ h2 {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
+  text-decoration-color: var(--color-telha);
 }
 
 .task-link {
@@ -265,6 +266,15 @@ h2 {
 
 .edital-rule {
   border-top: 3px double var(--color-record);
+}
+
+.edital-rule-b {
+  border-bottom: 3px double var(--color-record);
+}
+
+/* Fundo azul (rodapé): o anel de foco cobalto seria invisível. */
+.on-azul :focus-visible {
+  outline-color: #fff;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { StackedTable, type StackedColumn } from "@/components/StackedTable";
@@ -88,7 +88,7 @@ describe("linguagem dos componentes", () => {
   });
 
   it("ScrollTable continua focável e com região", () => {
-    const html = renderToStaticMarkup(createElement(ScrollTable, { label: "Tabela", children: "x" }));
+    const html = renderToStaticMarkup(createElement(ScrollTable, { label: "Tabela" } as ComponentProps<typeof ScrollTable>, "x"));
     expect(html).toContain('tabindex="0"');
     expect(html).toContain('role="region"');
   });

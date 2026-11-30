@@ -43,6 +43,25 @@ Standard depth, done directly. Plans 005-007 came from it. Audited: pagination a
 - Missing `Strict-Transport-Security`: belongs to the reverse proxy in front of the NAS, which is not in this repo.
 - `$queryRawUnsafe` in `ingestion/snapshot.ts` and `scripts/data.ts`: table names come from the database schema, not from user input.
 
+## Third audit: visual identity (2026-11-30, commit `7c6fed0`)
+
+Requested focus: the UI looks like generic generated Tailwind output with no identity; make it Torres Vedras / Portuguese-municipality themed. Done directly, UI layer only (`globals.css`, layout, Header/Footer, `civic.tsx`, `labels.tsx`, home page, system pages, `incidents.css`). NOT audited: per-page layouts of `/orcamento`, `/reunioes`, `/camara`, `/dossies`, `/metricas`, `/fontes` (they inherit the changes through shared components; review them visually after 012).
+
+Chosen direction (a default; change it before executing if you disagree): **"Azulejo & Edital"** — cobalt azulejo tile patterns on limestone paper, the layout language of a municipal notice (serif heads, double rules, ruled lists), terracotta *telha* accent, a generic battlement/skyline motif. The project states it is **not** the Município, so the plans forbid the brasão or Câmara logo and anything that makes the site look official.
+
+| Plan | Title | Priority | Effort | Depends on | Status |
+|------|-------|----------|--------|------------|--------|
+| 008  | Design tokens, type and shape ("Azulejo & Edital") | P1 | M | — | DONE (branch `advisor/008-design-tokens`, commit db5b447, not merged) |
+| 009  | Pattern kit: azulejo tile, ameias edge, calçada rule | P1 | M | 008 | DONE (branch `advisor/009-pattern-kit`, commit 7cd4d48, not merged) |
+| 010  | Brand mark, edital masthead and tile-bordered footer | P1 | M | 008, 009 | DONE (branch `advisor/010-brand-masthead`, commit 7d033e9, not merged) |
+| 011  | Home page as notice board with a Torres Vedras hero | P1 | M | 008, 009, 010 | DONE (branch `advisor/011-homepage`, commit 1a13d73, not merged) |
+| 012  | Edital/azulejo component language (cards, lists, tables) | P2 | M | 008, 009 | DONE (branch `advisor/012-component-language`, commit 41ad628, not merged) |
+| 013  | System pages (404/error/loading) and refreshed screenshots | P3 | S | 008–012 | DONE (branch `advisor/013-system-pages`, commit f0e4e4f, not merged) |
+
+- Execute in numeric order; 010 and 012 can run in parallel after 009 (different files; both touch `globals.css`, so merge sequentially).
+- 008 adds a contrast test (`tests/theme.test.ts`) that guards every later colour change.
+- Accessibility baseline to preserve is listed in each plan; the accessibility audit itself is still outstanding.
+
 ## Direction options (not planned; for the maintainer)
 
 - **Source health history**: `estado-das-fontes` and `npm run diagnose:incidents` show only the latest run, and most sources last ran on 2026-11-02. Keeping a short per-run history would show quietly failing sources.

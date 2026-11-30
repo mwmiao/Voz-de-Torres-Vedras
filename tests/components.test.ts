@@ -2,7 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { StackedTable, type StackedColumn } from "@/components/StackedTable";
-import { pageSections } from "@/components/labels";
+import { AlertCard, ScrollTable } from "@/components/civic";
+import { KindLabel, pageSections } from "@/components/labels";
 import { contractWhere } from "@/lib/filters";
 
 describe("pageSections", () => {
@@ -62,5 +63,33 @@ describe("contractWhere", () => {
   it("passa entidade, procedimento e fornecedor tal como vêm", () => {
     const where = contractWhere({ entidade: "501234567", procedimento: "Ajuste direto", fornecedor: "ACME; Lda" });
     expect(where).toMatchObject({ awardingNif: "501234567", procedureType: "Ajuste direto", supplierName: "ACME; Lda" });
+  });
+});
+
+describe("linguagem dos componentes", () => {
+  it("KindLabel distingue os dois tipos por ícone e texto", () => {
+    const official = renderToStaticMarkup(createElement(KindLabel, { kind: "REGISTO_OFICIAL" }));
+    const editorial = renderToStaticMarkup(createElement(KindLabel, { kind: "CONTEXTO_EDITORIAL" }));
+    expect(official).toContain("Registo oficial");
+    expect(editorial).toContain("Contexto editorial");
+    expect(official).toContain("<svg");
+    expect(editorial).toContain("<svg");
+    expect(official.match(/<path d="([^"]+)"/)?.[1]).not.toEqual(editorial.match(/<path d="([^"]+)"/)?.[1]);
+  });
+
+  it("AlertCard mantém a classe de gravidade para cada nível", () => {
+    const expected = { INFORMATIVO: "severity-info-edge", ATENCAO: "severity-attention-edge", IMPORTANTE: "severity-important-edge", CRITICO: "severity-critical-edge" } as const;
+    for (const [severity, edge] of Object.entries(expected)) {
+      const alert = { id: "a1", severity, type: "OUTRO", title: "Título", description: "D", geographicArea: "Torres Vedras", sourceUrl: "https://example.pt/a", startsAt: null, endsAt: null, hasTime: false, hasOfficialEnd: false, lastCheckedAt: new Date("2026-01-01") };
+      const html = renderToStaticMarkup(createElement(AlertCard, { alert: alert as never }));
+      expect(html).toContain(edge);
+      expect(html).toContain("notice");
+    }
+  });
+
+  it("ScrollTable continua focável e com região", () => {
+    const html = renderToStaticMarkup(createElement(ScrollTable, { label: "Tabela", children: "x" }));
+    expect(html).toContain('tabindex="0"');
+    expect(html).toContain('role="region"');
   });
 });

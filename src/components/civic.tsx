@@ -54,7 +54,7 @@ const hostOf = (url: string) => {
 /** Lista curta de avisos, uma linha por aviso, como a da página inicial. Cada linha liga ao cartão completo em /alertas. */
 export function AlertList({ alerts }: { alerts: Alert[] }) {
   return (
-    <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+    <ul className="ruled">
       {alerts.map((alert) => (
         <li key={alert.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3 text-sm">
           <SeverityBadge severity={alert.severity} />
@@ -69,7 +69,7 @@ export function AlertList({ alerts }: { alerts: Alert[] }) {
 /** `also`: o mesmo aviso publicado por outras entidades, mostrado como fontes adicionais. */
 export function AlertCard({ alert, also = [] }: { alert: Alert; also?: Alert[] }) {
   return (
-    <article id={`alerta-${alert.id}`} className={`scroll-mt-36 rounded-lg border border-l-4 border-line bg-surface p-4 ${SEVERITY_STYLE[alert.severity].className}-edge`}>
+    <article id={`alerta-${alert.id}`} className={`notice scroll-mt-36 ${SEVERITY_STYLE[alert.severity].className}-edge`}>
       <div className="flex flex-wrap items-center gap-2">
         <SeverityBadge severity={alert.severity} />
         <span className="text-xs font-semibold text-muted">{ALERT_TYPE_LABEL[alert.type]}</span>
@@ -124,9 +124,9 @@ export function MetricCard({ label, value, trend, note, source, updated, href }:
   href?: string;
 }) {
   return (
-    <div className="flex flex-col rounded-lg border border-line bg-surface p-4">
+    <div className="notice flex flex-col">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 font-serif text-2xl font-semibold tabular-nums">{href ? <Link href={href} className="no-underline hover:underline">{value}</Link> : value}</dd>
+      <dd className="mt-1 numeral text-3xl font-semibold">{href ? <Link href={href} className="no-underline hover:underline">{value}</Link> : value}</dd>
       {trend ? <dd className="mt-1"><TrendText trend={trend} /></dd> : null}
       {note ? <dd className="mt-1 text-xs text-muted">{note}</dd> : null}
       {source ? <dd className="mt-2 text-xs">Fonte: <ExternalLink href={source.href}>{source.label}</ExternalLink></dd> : null}
@@ -138,7 +138,7 @@ export function MetricCard({ label, value, trend, note, source, updated, href }:
 /** As seis partes de um resumo, com o contexto separado dos factos. */
 export function SummaryBlock({ summary, heading = true }: { summary: Summary; heading?: boolean }) {
   return (
-    <article className="rounded-lg border border-line bg-surface p-4">
+    <article className="notice">
       {heading ? (
         <>
           <p className="text-xs font-semibold text-muted">{SUMMARY_TYPE_LABEL[summary.entityType] ?? "Registo"}</p>
@@ -189,7 +189,7 @@ export function Disclosure({ summary, children, open = false }: { summary: strin
 /** Pesquisa e filtros de uma lista: sempre à vista, por cima da lista que filtram. */
 export function FilterPanel({ children, clearHref }: { children: ReactNode; clearHref?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-surface p-4">
+    <div className="border border-edge bg-surface p-4">
       {children}
       {clearHref ? <p className="mt-3 text-sm"><Link href={clearHref} className="underline">Limpar filtros</Link></p> : null}
     </div>
@@ -198,7 +198,7 @@ export function FilterPanel({ children, clearHref }: { children: ReactNode; clea
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-muted bg-surface p-4">
+    <div className="border border-dashed border-muted bg-surface p-4">
       <p className="font-semibold">{title}</p>
       {children ? <div className="mt-1 text-sm text-muted">{children}</div> : null}
     </div>
@@ -208,7 +208,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 /** Tabela larga: a região recebe foco, para que também se possa deslocar com o teclado. */
 export function ScrollTable({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto rounded-lg border border-line bg-surface">
+    <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto border border-edge bg-surface">
       {children}
     </div>
   );

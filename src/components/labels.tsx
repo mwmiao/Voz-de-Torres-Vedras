@@ -3,14 +3,19 @@ import type { ReactNode } from "react";
 import { formatDate, OUTCOME_LABEL } from "@/lib/format";
 
 const KIND = {
-  REGISTO_OFICIAL: { label: "Registo oficial", className: "bg-record-soft text-record" },
-  CONTEXTO_EDITORIAL: { label: "Contexto editorial", className: "bg-editorial-soft text-editorial" },
+  REGISTO_OFICIAL: { label: "Registo oficial", className: "bg-record-soft text-record", path: "M4 2h5l3 3v9H4zM9 2v3h3M6 8h4M6 11h4" },
+  CONTEXTO_EDITORIAL: { label: "Contexto editorial", className: "bg-editorial-soft text-editorial", path: "M11 2.5l2.5 2.5L6 12.5 3 13l.5-3zM9.5 4l2.5 2.5" },
 } as const;
 
 /** Separa o que é registo oficial do que é contexto escrito por esta plataforma. */
 export function KindLabel({ kind }: { kind: ContentKind }) {
-  const { label, className } = KIND[kind];
-  return <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${className}`}>{label}</span>;
+  const { label, className, path } = KIND[kind];
+  return (
+    <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${className}`}>
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
+      {label}
+    </span>
+  );
 }
 
 /** `label` diz a que se refere a data, quando a página junta dados de origens diferentes. */
@@ -49,7 +54,7 @@ export function pageSections<K extends string>(labels: Record<K, string>): { nav
 /** `sections` cria a linha «Nesta página», para saltar para cada parte de uma página longa. */
 export function PageHead({ kicker, title, children, sections }: { kicker?: ReactNode; title: string; children?: ReactNode; sections?: PageSection[] }) {
   return (
-    <div className="border-b border-line bg-surface">
+    <div className="edital-rule-b bg-surface">
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         {kicker ? <div className="mb-2">{kicker}</div> : null}
         <h1 className="font-serif text-3xl font-semibold md:text-4xl">{title}</h1>

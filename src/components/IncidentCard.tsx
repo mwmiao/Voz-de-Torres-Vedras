@@ -42,7 +42,7 @@ export function IncidentCard({ incident, highlighted, onShowOnMap }: { incident:
       id={`ocorrencia-${incident.id}`}
       tabIndex={-1}
       aria-labelledby={`ocorrencia-${incident.id}-titulo`}
-      className={`incident-card ${STATUS_CLASS[incident.verificationStatus]} rounded-lg border bg-surface p-3 ${highlighted ? "border-record ring-2 ring-record" : "border-line"}`}
+      className={`incident-card ${STATUS_CLASS[incident.verificationStatus]} border bg-surface p-3 ${highlighted ? "border-record ring-2 ring-record" : "border-line"}`}
     >
       <StatusBadge status={incident.verificationStatus} prefix />
       <h4 id={`ocorrencia-${incident.id}-titulo`} className="mt-1.5 font-semibold">

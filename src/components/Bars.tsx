@@ -6,7 +6,7 @@ type Row = { label: string; value: number; detail?: string };
 export function Bars({ title, rows, format = formatEur, unit = "Valor" }: { title: string; rows: Row[]; format?: (value: number) => string; unit?: string }) {
   const max = Math.max(...rows.map((row) => row.value), 1);
   return (
-    <figure className="min-w-0 rounded-lg border border-line bg-surface p-4">
+    <figure className="notice min-w-0">
       <figcaption className="font-semibold">{title}</figcaption>
       <table className="mt-3 block w-full text-sm [overflow-wrap:anywhere]">
         <thead className="sr-only">

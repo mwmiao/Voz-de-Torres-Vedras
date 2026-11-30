@@ -21,10 +21,10 @@ export type StackedColumn<T> = {
  */
 export function StackedTable<T>({ caption, rows, rowKey, columns }: { caption: string; rows: T[]; rowKey: (row: T) => string; columns: StackedColumn<T>[] }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+    <div className="overflow-hidden border border-edge bg-surface">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="hidden bg-paper text-xs text-muted md:table-header-group">
+        <thead className="table-head hidden text-xs md:table-header-group">
           <tr>
             {columns.map((column) => (
               <th key={column.label} scope="col" className={`px-3 py-2 font-semibold${column.right ? " text-right" : ""}`}>{column.label}</th>
@@ -33,7 +33,7 @@ export function StackedTable<T>({ caption, rows, rowKey, columns }: { caption: s
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="block border-t border-line p-3 first:border-t-0 md:table-row md:p-0">
+            <tr key={rowKey(row)} className="block border-t border-line p-3 first:border-t-0 even:bg-paper md:table-row md:p-0">
               {columns.map((column) => (
                 <td key={column.label} className={["block align-top md:table-cell md:px-3 md:py-3", column.gap && GAP[column.gap], column.right && "md:text-right", column.className].filter(Boolean).join(" ")}>
                   {column.cell(row)}

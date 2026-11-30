@@ -87,7 +87,7 @@ h2 {
   align-items: center;
   min-height: 36px;
   border: 1px solid var(--color-line);
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--color-paper);
   padding: 0.25rem 0.8rem;
   font-size: 0.875rem;
@@ -100,6 +100,11 @@ h2 {
 .page-nav a[aria-current="page"] {
   border-color: var(--color-record);
   background: var(--color-record-soft);
+}
+
+.page-nav a[aria-current="page"] {
+  border-bottom: 3px solid var(--color-telha);
+  font-weight: 700;
 }
 
 .btn {
@@ -241,18 +246,22 @@ h2 {
   color: var(--color-critical);
 }
 
+.notice.severity-info-edge,
 .severity-info-edge {
   border-left-color: var(--color-record);
 }
 
+.notice.severity-attention-edge,
 .severity-attention-edge {
   border-left-color: var(--color-attention);
 }
 
+.notice.severity-important-edge,
 .severity-important-edge {
   border-left-color: var(--color-important);
 }
 
+.notice.severity-critical-edge,
 .severity-critical-edge {
   border-left-color: var(--color-critical);
 }
@@ -317,4 +326,36 @@ h2 {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Component language: notice cards, ruled lists, table heads. */
+.notice {
+  background: var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-left: 4px solid var(--color-record);
+  padding: 1rem;
+}
+
+.notice-telha {
+  border-left-color: var(--color-telha);
+}
+
+.ruled {
+  background: var(--color-surface);
+  border-top: 3px double var(--color-record);
+  border-bottom: 1px solid var(--color-edge);
+}
+
+.ruled > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.table-head {
+  background: var(--color-record);
+  color: #fff;
+}
+
+.numeral {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
 }

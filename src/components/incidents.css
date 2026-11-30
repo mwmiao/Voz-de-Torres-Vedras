@@ -184,6 +184,12 @@
   margin: 0.75rem 1rem;
 }
 
+.leaflet-container .leaflet-popup-content-wrapper {
+  border: 1px solid var(--color-edge);
+  border-left: 3px solid var(--color-record);
+  border-radius: 3px;
+}
+
 .leaflet-container a.leaflet-popup-close-button {
   width: 36px;
   height: 36px;

@@ -45,7 +45,7 @@ export function SourceChips({ sources }: { sources: ChipSource[] }) {
 /** O recibo completo de uma fonte. */
 export function Receipt({ source }: { source: Source }) {
   return (
-    <article className="rounded-lg border border-line bg-surface p-4">
+    <article className="notice">
       <div className="flex flex-wrap items-center gap-2">
         {source.official ? <OfficialBadge /> : <UnverifiedBadge />}
         <span className="text-xs font-semibold text-muted">{SOURCE_TYPE_LABEL[source.type]}</span>

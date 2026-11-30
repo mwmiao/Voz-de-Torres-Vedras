@@ -225,10 +225,15 @@ export function Pagination({ page, pages, link }: { page: number; pages: number;
   );
 }
 
+export function TileRule() {
+  return <hr aria-hidden="true" className="calcada-rule" />;
+}
+
 export function SectionHead({ id, title, children, action }: { id: string; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <div className="min-w-0">
+        <span aria-hidden="true" className="mb-2 block h-1 w-10 bg-record" />
         <h2 id={id} className="font-serif text-2xl font-semibold">{title}</h2>
         {children ? <p className="mt-1 max-w-3xl text-sm text-muted">{children}</p> : null}
       </div>

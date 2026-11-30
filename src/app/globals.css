@@ -229,6 +229,44 @@ h2 {
   border-left-color: var(--color-critical);
 }
 
+/* Pattern kit: decoration only, never carries meaning. */
+.tile-bg {
+  background-image: url("/pattern/azulejo.svg");
+  background-size: 32px 32px;
+}
+
+.ameias-edge {
+  position: relative;
+}
+
+.ameias-edge::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 10px;
+  background: url("/pattern/ameias.svg") repeat-x left bottom / 24px 10px;
+  pointer-events: none;
+}
+
+.calcada-rule {
+  height: 12px;
+  border: 0;
+  background: url("/pattern/calcada.svg") repeat-x center / 24px 12px;
+}
+
+.tile-frame {
+  border: 1px solid var(--color-edge);
+  outline: 3px double var(--color-record);
+  outline-offset: -6px;
+  background: var(--color-surface);
+}
+
+.edital-rule {
+  border-top: 3px double var(--color-record);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

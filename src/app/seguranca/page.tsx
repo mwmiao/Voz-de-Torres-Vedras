@@ -8,7 +8,7 @@ import { CsvLink, LastUpdated, PageHead, pageSections } from "@/components/label
 import { queryString, type SearchParams } from "@/lib/filters";
 import { formatDate, formatNumber } from "@/lib/format";
 import { listCrimeCategories, listCrimeRecords, listFreguesias, listPopulationEstimates } from "@/lib/queries/crime";
-import { CRIME_DISCLAIMER, CRIME_LIMITATIONS, formatRate, panorama, rateOf } from "@/lib/safety";
+import { CRIME_DISCLAIMER, CRIME_LIMITATIONS, categoryTree, formatRate, panorama, rateOf, type CategoryNode } from "@/lib/safety";
 import { searchKey, searchTerm } from "@/lib/search";
 import { compareValues } from "@/lib/trends";
 
@@ -26,6 +26,33 @@ const OFFICIAL_LINKS = [
 ];
 
 const FREGUESIA_NOTICE = "Não há dados oficiais publicados por freguesia. Mostramos os valores do concelho.";
+
+type CategoryTrend = {
+  category: { code: string; name: string };
+  current: { confidential: boolean; count: number | null };
+  trend: ReturnType<typeof compareValues>;
+};
+
+/** Uma categoria e, por baixo, as que o seu valor já inclui. */
+function CategoryEntry({ node }: { node: CategoryNode<CategoryTrend> }) {
+  const { category, current, trend } = node.item;
+  return (
+    <>
+      <p className="font-medium">{category.name}</p>
+      <p className="text-sm">{current.confidential ? "Valor oculto pelo INE" : `${formatNumber(current.count ?? 0)} registos`}</p>
+      <TrendText trend={trend} />
+      {node.children.length > 0 ? (
+        <ul className="mt-2 space-y-2 border-l-2 border-line pl-3 text-sm">
+          {node.children.map((child) => (
+            <li key={child.item.category.code}>
+              <CategoryEntry node={child} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
 
 export default async function SegurancaPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
@@ -116,13 +143,11 @@ export default async function SegurancaPage({ searchParams }: { searchParams: Pr
             </section>
 
             <section aria-labelledby="categorias">
-              <SectionHead id="categorias" title={`Categorias em ${latest}`}>Variação face a {previous}. {FREGUESIA_NOTICE}</SectionHead>
-              <ul className="mt-3 grid gap-3 md:grid-cols-2">
-                {trends.map(({ category, current, trend }) => (
-                  <li key={category.code} className="rounded-lg border border-line bg-surface p-3">
-                    <p className="font-medium">{category.name}</p>
-                    <p className="text-sm">{current.confidential ? "Valor oculto pelo INE" : `${formatNumber(current.count ?? 0)} registos`}</p>
-                    <TrendText trend={trend} />
+              <SectionHead id="categorias" title={`Categorias em ${latest}`}>Variação face a {previous}. O valor de cada categoria já inclui as que aparecem por baixo dela: não os some. {FREGUESIA_NOTICE}</SectionHead>
+              <ul className="mt-3 grid items-start gap-3 md:grid-cols-2">
+                {categoryTree(trends).map((node) => (
+                  <li key={node.item.category.code} className="rounded-lg border border-line bg-surface p-3">
+                    <CategoryEntry node={node} />
                   </li>
                 ))}
               </ul>

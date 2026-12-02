@@ -5,7 +5,7 @@ import { OutcomeBadge } from "@/components/labels";
 import { Skyline } from "@/components/Skyline";
 import { groupAlerts, SEVERITY_ORDER } from "@/lib/alerts";
 import { displayTitle } from "@/lib/display-title";
-import { BODY_LABEL, formatDate, formatEur, formatNumber, formatTime } from "@/lib/format";
+import { BODY_LABEL, formatDate, formatEur, formatEurShort, formatNumber, formatTime } from "@/lib/format";
 import { latestMetric, metricSeries } from "@/lib/metrics";
 import { listActiveAlerts } from "@/lib/queries/alerts";
 import { listLatestContracts } from "@/lib/queries/contracts";
@@ -18,7 +18,7 @@ import { compareValues } from "@/lib/trends";
 export const dynamic = "force-dynamic";
 
 const TASKS = [
-  { href: "/reunioes", title: "O que foi decidido", text: "Reuniões, votos e documentos" },
+  { href: "/reunioes#decisoes", title: "O que foi decidido", text: "Reuniões, votos e documentos" },
   { href: "/contratos", title: "Como se gasta o dinheiro", text: "Contratos e orçamento" },
   { href: "/alertas", title: "Alertas atuais", text: "Água, trânsito, tempo e serviços" },
   { href: "/dossies", title: "Assuntos em curso", text: "Dossiês: hospital, habitação, impostos" },
@@ -94,7 +94,7 @@ export default async function Home() {
                   <li key={task.href}>
                     <Link href={task.href} className="task-link">
                       <span className="block font-semibold">{task.title}</span>
-                      <span className="block text-sm text-muted">{task.text}</span>
+                      <span className="hidden text-sm text-muted sm:block">{task.text}</span>
                     </Link>
                   </li>
                 ))}
@@ -102,7 +102,7 @@ export default async function Home() {
             </nav>
           </div>
         </section>
-        <Skyline className="relative mt-2 block h-24 w-full md:h-32" />
+        <Skyline className="relative mt-2 hidden h-24 w-full sm:block md:h-32" />
       </div>
 
       <section aria-labelledby="alertas-ativos" className="mx-auto max-w-6xl px-4 pt-6">
@@ -140,6 +140,9 @@ export default async function Home() {
                 <p className="text-xs font-semibold text-muted">
                   {SUMMARY_TYPE_LABEL[summary.entityType]}{summary.date ? ` · ${formatDate(summary.date)}` : ""}
                 </p>
+                <p className="mt-1 font-semibold leading-snug">
+                  {summary.href ? <Link href={summary.href} className="underline">{displayTitle(summary.title)}</Link> : displayTitle(summary.title)}
+                </p>
                 <p className="mt-1 text-sm">{summary.simple}</p>
                 <p className="mt-1 text-sm"><ExternalLink href={summary.sourceUrl}>Fonte oficial<span className="sr-only">: {summary.title}</span></ExternalLink></p>
               </li>
@@ -161,7 +164,8 @@ export default async function Home() {
           />
           <MetricCard
             label={`Valor dos contratos de ${lastYear}`}
-            value={formatEur(latestMetric(contractValue, lastYear) ?? 0)}
+            value={formatEurShort(latestMetric(contractValue, lastYear) ?? 0)}
+            exact={formatEur(latestMetric(contractValue, lastYear) ?? 0)}
             trend={compareValues(latestMetric(contractValue, lastYear), latestMetric(contractValue, beforeYear), beforeYear)}
             href="/metricas#contratos"
           />

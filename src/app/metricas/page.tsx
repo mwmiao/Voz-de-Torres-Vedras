@@ -4,7 +4,7 @@ import { Bars } from "@/components/Bars";
 import { Disclosure, EmptyState, ExternalLink, MetricCard, ScrollTable, SectionHead } from "@/components/civic";
 import { CsvLink, LastUpdated, PageHead, pageSections } from "@/components/labels";
 import { listMetrics } from "@/lib/queries/metrics";
-import { formatEur, formatNumber, OUTCOME_LABEL } from "@/lib/format";
+import { formatEur, formatEurShort, formatNumber, OUTCOME_LABEL } from "@/lib/format";
 import { latestMetric } from "@/lib/metrics";
 import { SOURCE_TYPE_LABEL } from "@/lib/sources";
 import { compareValues } from "@/lib/trends";
@@ -66,7 +66,7 @@ export default async function MetricasPage() {
         title="Métricas"
         sections={nav}
       >
-        <p>Indicadores simples sobre a atividade municipal. Descrevem valores e variações, sem os avaliar. O ano em curso está incompleto, por isso as comparações usam o último ano fechado.</p>
+        <p>Contratos, reuniões, orçamento e documentos em números, sem avaliações. As variações comparam o último ano fechado, {complete}, com {previous}; {year} ainda está incompleto.</p>
         <LastUpdated date={updated} className="mt-1" />
       </PageHead>
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
@@ -76,8 +76,8 @@ export default async function MetricasPage() {
           <SectionHead id={anchor.contratos} title="Contratos públicos">Contratos do Município e dos SMAS, pelo ano de celebração.</SectionHead>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricCard label={`Contratos em ${complete}`} value={formatNumber(latestMetric(contractsNumber, complete) ?? 0)} trend={compareValues(latestMetric(contractsNumber, complete), latestMetric(contractsNumber, previous), previous)} source={contractSource} />
-            <MetricCard label={`Valor total em ${complete}`} value={formatEur(latestMetric(contractsValue, complete) ?? 0)} trend={compareValues(latestMetric(contractsValue, complete), latestMetric(contractsValue, previous), previous)} source={contractSource} />
-            <MetricCard label={`Valor médio em ${complete}`} value={formatEur(average(complete) ?? 0)} trend={compareValues(average(complete), average(previous), previous)} source={contractSource} />
+            <MetricCard label={`Valor total em ${complete}`} value={formatEurShort(latestMetric(contractsValue, complete) ?? 0)} exact={formatEur(latestMetric(contractsValue, complete) ?? 0)} trend={compareValues(latestMetric(contractsValue, complete), latestMetric(contractsValue, previous), previous)} source={contractSource} />
+            <MetricCard label={`Valor médio em ${complete}`} value={formatEurShort(average(complete) ?? 0)} exact={formatEur(average(complete) ?? 0)} trend={compareValues(average(complete), average(previous), previous)} source={contractSource} />
           </dl>
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             <Bars title="Contratos por ano" unit="Contratos" format={formatNumber} rows={contractsNumber.map((row) => ({ label: row.period === String(year) ? `${row.period} (ano em curso)` : row.period, value: row.value }))} />
@@ -88,7 +88,7 @@ export default async function MetricasPage() {
         </section>
 
         <section aria-labelledby={anchor.reunioes}>
-          <SectionHead id={anchor.reunioes} title="Reuniões e decisões">Inclui apenas o que foi transcrito de documentos oficiais. As decisões do Executivo Municipal estão incompletas, porque constam de PDF de acesso restrito a robôs.</SectionHead>
+          <SectionHead id={anchor.reunioes} title="Reuniões e decisões">Faltam decisões do Executivo Municipal, que constam de PDF de acesso restrito a robôs. Só conta o que foi transcrito de documentos oficiais.</SectionHead>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricCard label={`Reuniões em ${complete}`} value={formatNumber(latestMetric(meetings, complete) ?? 0)} trend={compareValues(latestMetric(meetings, complete), latestMetric(meetings, previous), previous)} source={meetingSource} />
           </dl>

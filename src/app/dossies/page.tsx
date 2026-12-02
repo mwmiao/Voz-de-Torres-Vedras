@@ -19,7 +19,8 @@ export default async function DossiesPage() {
           <li key={issue.id} className="rounded-lg border border-line bg-surface p-5">
             <p className="text-xs font-semibold text-muted">{issue.category}</p>
             <h2 className="mt-1 font-serif text-lg font-semibold"><Link href={`/dossies/${issue.slug}`} className="underline">{issue.title}</Link></h2>
-            <p className="mt-1 text-sm text-muted">Fase: {issue.stage}</p>
+            <p className="mt-2 text-sm">{issue.summary}</p>
+            <p className="mt-2 text-sm text-muted">Fase: {issue.stage}</p>
             <p className="mt-1 text-sm text-muted">{issue._count.decisions === 1 ? "1 decisão" : `${issue._count.decisions} decisões`} · {issue._count.sources === 1 ? "1 fonte" : `${issue._count.sources} fontes`}</p>
           </li>
         ))}

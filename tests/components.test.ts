@@ -1,10 +1,13 @@
+import type { Summary } from "@prisma/client";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { StackedTable, type StackedColumn } from "@/components/StackedTable";
-import { AlertCard, ScrollTable } from "@/components/civic";
+import { AlertCard, ScrollTable, SummaryBlock } from "@/components/civic";
 import { KindLabel, pageSections } from "@/components/labels";
 import { contractWhere } from "@/lib/filters";
+import { formatEur, formatEurShort } from "@/lib/format";
+import { SUMMARY_UNAVAILABLE } from "@/lib/summaries";
 
 describe("pageSections", () => {
   it("gera a navegação e os ids a partir das mesmas chaves", () => {
@@ -40,6 +43,38 @@ describe("StackedTable", () => {
   });
 });
 
+describe("SummaryBlock", () => {
+  const summary = {
+    id: "s1",
+    entityType: "contrato",
+    title: "Aquisição de serviços",
+    status: "Celebrado",
+    date: new Date("2026-03-10"),
+    decidedBy: "Município de Torres Vedras",
+    available: true,
+    simple: "Foi celebrado um contrato de serviços.",
+    meaning: "Um contrato fixa o preço e o prazo.",
+    href: null,
+    sourceUrl: "https://example.test/x",
+  } as unknown as Summary;
+  const render = (value: Summary) => renderToStaticMarkup(createElement(SummaryBlock, { summary: value }));
+
+  it("diz cada facto uma só vez e liga ao documento oficial", () => {
+    const html = render(summary);
+    expect(html.split("Município de Torres Vedras")).toHaveLength(2);
+    expect(html).not.toContain("Quem decidiu");
+    expect(html).not.toContain("<dl");
+    expect(html).toContain("Abrir documento oficial");
+    expect(html).toContain("Contexto geral escrito por esta plataforma");
+  });
+
+  it("sem resumo disponível, não mostra o contexto", () => {
+    const html = render({ ...summary, available: false });
+    expect(html).toContain(SUMMARY_UNAVAILABLE);
+    expect(html).not.toContain("Um contrato fixa o preço e o prazo.");
+  });
+});
+
 describe("contractWhere", () => {
   it("sem filtros não restringe nada", () => {
     expect(contractWhere({})).toEqual({
@@ -63,6 +98,24 @@ describe("contractWhere", () => {
   it("passa entidade, procedimento e fornecedor tal como vêm", () => {
     const where = contractWhere({ entidade: "501234567", procedimento: "Ajuste direto", fornecedor: "ACME; Lda" });
     expect(where).toMatchObject({ awardingNif: "501234567", procedureType: "Ajuste direto", supplierName: "ACME; Lda" });
+  });
+});
+
+describe("formatEurShort", () => {
+  const short = (value: number) => formatEurShort(value).replace(/\s/g, " ");
+
+  it("abrevia em milhões a partir de um milhão", () => {
+    expect(short(46_883_543.37)).toBe("46,9 milhões €");
+    expect(short(1_000_000)).toBe("1 milhão €");
+    expect(short(116_000_000)).toBe("116 milhões €");
+  });
+
+  it("tira os cêntimos a partir de 10 000 €", () => {
+    expect(short(149_594.97)).toBe("149 595 €");
+  });
+
+  it("mantém o valor exato abaixo de 10 000 €", () => {
+    expect(formatEurShort(5_460)).toBe(formatEur(5460));
   });
 });
 

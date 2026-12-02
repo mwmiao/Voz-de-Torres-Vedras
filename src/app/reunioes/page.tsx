@@ -67,7 +67,7 @@ export default async function ReunioesPage({ searchParams }: { searchParams: Pro
   const recent = [...upcoming, ...past.slice(0, RECENT_MEETINGS)];
   const older = past.slice(RECENT_MEETINGS);
 
-  const { nav, id: anchor } = pageSections({ reunioes: "Reuniões", decisoes: "Decisões" });
+  const { nav, id: anchor } = pageSections({ decisoes: "Decisões", reunioes: "Reuniões" });
 
   return (
     <>
@@ -79,25 +79,9 @@ export default async function ReunioesPage({ searchParams }: { searchParams: Pro
         <p>O que a Assembleia Municipal e a Câmara discutiram e decidiram. Cada registo liga ao edital, à ata ou ao vídeo oficial.</p>
       </PageHead>
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
-        <section aria-labelledby={anchor.reunioes}>
-          <SectionHead id={anchor.reunioes} title="Reuniões recentes" action={<CsvLink href="/dados/reunioes.csv" />} />
-          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
-            {recent.map((meeting) => <MeetingItem key={meeting.id} meeting={meeting} />)}
-          </ul>
-          {older.length > 0 ? (
-            <div className="mt-3">
-              <Disclosure summary={`Reuniões anteriores (${older.length})`}>
-                <ul className="divide-y divide-line">
-                  {older.map((meeting) => <MeetingItem key={meeting.id} meeting={meeting} />)}
-                </ul>
-              </Disclosure>
-            </div>
-          ) : null}
-        </section>
-
         <section aria-labelledby={anchor.decisoes}>
           <SectionHead id={anchor.decisoes} title="Decisões" action={<CsvLink href={`/dados/decisoes.csv?${queryString(filters)}`} />}>
-            As deliberações do Executivo Municipal ainda não estão transcritas ponto a ponto, porque o site da Câmara exclui os seus PDF do acesso automático. As atas estão ligadas em cada reunião.
+            Faltam aqui, ponto a ponto, as decisões do Executivo Municipal: consulte a ata de cada reunião. O site da Câmara exclui esses PDF do acesso automático.
           </SectionHead>
           <div className="mt-3">
           <FilterPanel clearHref={filtered ? "/reunioes#decisoes" : undefined}>
@@ -142,6 +126,22 @@ export default async function ReunioesPage({ searchParams }: { searchParams: Pro
           </div>
           <Pagination page={page} pages={pages} link={pageLink} />
           <p className="mt-4 text-sm"><Link href="/dossies" className="underline">Ver decisões organizadas por dossiê</Link></p>
+        </section>
+
+        <section aria-labelledby={anchor.reunioes}>
+          <SectionHead id={anchor.reunioes} title="Reuniões recentes" action={<CsvLink href="/dados/reunioes.csv" />} />
+          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
+            {recent.map((meeting) => <MeetingItem key={meeting.id} meeting={meeting} />)}
+          </ul>
+          {older.length > 0 ? (
+            <div className="mt-3">
+              <Disclosure summary={`Reuniões anteriores (${older.length})`}>
+                <ul className="divide-y divide-line">
+                  {older.map((meeting) => <MeetingItem key={meeting.id} meeting={meeting} />)}
+                </ul>
+              </Disclosure>
+            </div>
+          ) : null}
         </section>
       </div>
     </>

@@ -63,19 +63,19 @@ export function IncidentCard({ incident, highlighted, onShowOnMap }: { incident:
           {formatIncidentWhen(incident)}
           {incident.phase ? <span className="text-muted"> (segundo a fonte, {PHASE_LABEL[incident.phase]})</span> : null}
         </dd>
-        <dt className="text-muted">Onde</dt>
+        <dt className="text-muted">Local aproximado</dt>
         <dd>
-          Localização aproximada: {incident.placeName}
+          {incident.placeName}
           {incident.precision !== "FREGUESIA" && incident.precision !== "CONCELHO" ? `, ${incident.freguesiaName}` : ""}{" "}
           <span className="text-muted">({incident.precision === "CONCELHO" ? "a fonte não indica a freguesia" : PRECISION_LABEL[incident.precision].toLowerCase()})</span>
         </dd>
         <dt className="text-muted">Fonte</dt>
         <dd>
-          Fonte: {incident.sourceName} <span className="text-muted">(nível {SOURCE_TIER_NUMBER[incident.sourceTier]}: {SOURCE_TIER_LABEL[incident.sourceTier].toLowerCase()})</span>, publicado a {formatShortDate(incident.publicationDate)}
+          {incident.sourceName} <span className="text-muted">(nível {SOURCE_TIER_NUMBER[incident.sourceTier]}: {SOURCE_TIER_LABEL[incident.sourceTier].toLowerCase()})</span>, publicado a {formatShortDate(incident.publicationDate)}
           {incident.author ? <span className="block text-muted">Autoria indicada na fonte: {incident.author}</span> : null}
         </dd>
         <dt className="text-muted">Verificado</dt>
-        <dd>Última verificação: {formatDateTime(new Date(incident.lastCheckedAt))}</dd>
+        <dd>{formatDateTime(new Date(incident.lastCheckedAt))}</dd>
       </dl>
       {incident.tags.length > 0 ? <p className="mt-1 text-xs text-muted">Também: {incident.tags.join(", ")}</p> : null}
       {incident.references.length > 0 ? (

@@ -36,7 +36,8 @@ export default async function ResumosPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead title="Resumos simples">
-        <p>Pesquise em decisões, reuniões, contratos, concursos e documentos. Cada resultado tem uma explicação curta, gerada por regras a partir de dados oficiais, que não substitui o documento. Em caso de dúvida, prevalece a fonte.</p>
+        <p>Decisões, reuniões, contratos, concursos e documentos em poucas frases, com a fonte oficial.</p>
+        <p className="mt-1 text-sm">Os resumos são gerados por regras e não substituem o documento. Em caso de dúvida, prevalece a fonte.</p>
       </PageHead>
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-8">
         <FilterPanel>

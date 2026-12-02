@@ -81,7 +81,7 @@ Requested focus: readability, so that each page gets the main point to the reade
 | 018  | Phone readers reach the content sooner | P1 | M | — | DONE (merged into `advisor/readability-plans`, 4f234b8) |
 | 019  | Nest crime subcategories under their totals | P2 | M | — | DONE (merged into `advisor/readability-plans`, 0d9b473) |
 | 020  | Dossier list shows each summary | P2 | S | — | DONE (merged into `advisor/readability-plans`, ca2abc0) |
-| 021  | Shorter page introductions | P3 | S | 018 | TODO |
+| 021  | Shorter page introductions | P3 | S | 018 | DONE (merged into `advisor/readability-plans`, ab150e5) |
 
 - Execute in numeric order. 014 and 015 both edit `civic.tsx` and `tests/components.test.ts`; 014 and 018 both edit `page.tsx` and `contratos/page.tsx`; 016 and 019 both edit `tests/civic.test.ts`. If run in parallel, merge one at a time.
 - 016 keeps contract amounts exact inside summary sentences: a summary can be the only place the figure appears.

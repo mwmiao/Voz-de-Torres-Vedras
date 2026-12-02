@@ -22,6 +22,19 @@ export function formatEur(value: number | string | { toString(): string }): stri
   return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", useGrouping: "always" }).format(Number(value.toString()));
 }
 
+/** Para números em destaque: sem cêntimos a partir de 10 000 € e em milhões a partir de um milhão. O valor exato mostra-se ao lado. */
+export function formatEurShort(value: number | string | { toString(): string }): string {
+  const amount = Number(value.toString());
+  if (Math.abs(amount) >= 1_000_000) {
+    const millions = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(amount / 1_000_000);
+    return `${millions} ${millions === "1" || millions === "-1" ? "milhão" : "milhões"} €`;
+  }
+  if (Math.abs(amount) >= 10_000) {
+    return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", useGrouping: "always", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);
+  }
+  return formatEur(amount);
+}
+
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat("pt-PT", { useGrouping: "always" }).format(value);
 }

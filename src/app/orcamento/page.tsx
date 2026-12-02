@@ -10,7 +10,7 @@ import { budgetOverview, GLOSSARY, PORTALS } from "@/lib/budget-copy";
 import { groupBudgetDocs } from "@/lib/budget-docs";
 import { amountOf, budgetYear, cashHistory, latestFinancialFacts } from "@/lib/budget-facts";
 import { listBudgetDocuments, listBudgetEntries } from "@/lib/queries/budget";
-import { formatDate, formatEur } from "@/lib/format";
+import { formatDate, formatEur, formatEurShort } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Orçamento", description: "Orçamento, despesa e situação financeira do Município de Torres Vedras, com fontes oficiais." };
@@ -35,6 +35,11 @@ export default async function OrcamentoPage() {
 
   const amount = (entry: { approximate: boolean; amountEur: { toString(): string } }) =>
     `${entry.approximate ? "Cerca de " : ""}${formatEur(entry.amountEur)}`;
+  // Nos destaques o valor aparece abreviado; um valor aproximado não tem valor exato para mostrar.
+  const headline = (entry: Parameters<typeof amount>[0]) => ({
+    value: `${entry.approximate ? "Cerca de " : ""}${formatEurShort(entry.amountEur)}`,
+    exact: entry.approximate ? undefined : formatEur(entry.amountEur),
+  });
 
   const { nav, id: anchor } = pageSections({ "em-resumo": "Em resumo", resumo: summaryTitle, despesa: "Despesa e receita", financeira: "Dívida e dinheiro em caixa", documentos: "Documentos" });
 
@@ -65,7 +70,7 @@ export default async function OrcamentoPage() {
         <section aria-labelledby={anchor.resumo}>
           <h2 id={anchor.resumo} className="font-serif text-2xl font-semibold">{summaryTitle}</h2>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-            {summary.map((entry) => <BudgetFigure key={entry.id} label={entry.label} value={amount(entry)} note={entry.note} sources={entry.sources} updatedAt={entry.updatedAt} />)}
+            {summary.map((entry) => <BudgetFigure key={entry.id} label={entry.label} {...headline(entry)} note={entry.note} sources={entry.sources} updatedAt={entry.updatedAt} />)}
           </dl>
         </section>
 
@@ -99,7 +104,7 @@ export default async function OrcamentoPage() {
           <h2 id={anchor.financeira} className="font-serif text-2xl font-semibold">Dívida e dinheiro em caixa</h2>
           {asOf ? <p className="mt-1 text-sm text-muted">Dados a {formatDate(asOf)}, comunicados à Assembleia Municipal.</p> : null}
           <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {facts.map((fact) => <BudgetFigure key={fact.id} label={fact.label} value={formatEur(fact.amountEur)} note={fact.note} sources={fact.sources} updatedAt={fact.updatedAt} />)}
+            {facts.map((fact) => <BudgetFigure key={fact.id} label={fact.label} {...headline(fact)} note={fact.note} sources={fact.sources} updatedAt={fact.updatedAt} />)}
           </dl>
           <div className="mt-4 max-w-2xl">
             <Bars title="Dinheiro em caixa (disponibilidades) ao longo do tempo" rows={history.map((entry) => ({ label: formatDate(entry.asOf), value: amountOf(entry) }))} />

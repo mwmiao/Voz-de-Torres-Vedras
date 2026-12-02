@@ -5,6 +5,7 @@ import { StackedTable, type StackedColumn } from "@/components/StackedTable";
 import { AlertCard, ScrollTable } from "@/components/civic";
 import { KindLabel, pageSections } from "@/components/labels";
 import { contractWhere } from "@/lib/filters";
+import { formatEur, formatEurShort } from "@/lib/format";
 
 describe("pageSections", () => {
   it("gera a navegação e os ids a partir das mesmas chaves", () => {
@@ -63,6 +64,24 @@ describe("contractWhere", () => {
   it("passa entidade, procedimento e fornecedor tal como vêm", () => {
     const where = contractWhere({ entidade: "501234567", procedimento: "Ajuste direto", fornecedor: "ACME; Lda" });
     expect(where).toMatchObject({ awardingNif: "501234567", procedureType: "Ajuste direto", supplierName: "ACME; Lda" });
+  });
+});
+
+describe("formatEurShort", () => {
+  const short = (value: number) => formatEurShort(value).replace(/\s/g, " ");
+
+  it("abrevia em milhões a partir de um milhão", () => {
+    expect(short(46_883_543.37)).toBe("46,9 milhões €");
+    expect(short(1_000_000)).toBe("1 milhão €");
+    expect(short(116_000_000)).toBe("116 milhões €");
+  });
+
+  it("tira os cêntimos a partir de 10 000 €", () => {
+    expect(short(149_594.97)).toBe("149 595 €");
+  });
+
+  it("mantém o valor exato abaixo de 10 000 €", () => {
+    expect(formatEurShort(5_460)).toBe(formatEur(5460));
   });
 });
 

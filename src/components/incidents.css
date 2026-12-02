@@ -197,6 +197,58 @@
   line-height: 36px;
 }
 
+/* ---------- Lista compacta: uma linha por ocorrência, que se abre no cartão ---------- */
+
+.incident-row {
+  border: 1px solid var(--color-line);
+  border-left: 4px solid var(--color-record);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.incident-row.status-nao-confirmado {
+  border-left: 4px dashed var(--color-ink);
+}
+
+.incident-row.status-em-apuramento {
+  border-left: 4px dashed var(--color-attention);
+}
+
+.incident-row.is-highlighted {
+  outline: 2px solid var(--color-record);
+}
+
+.incident-row > summary {
+  min-height: 56px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.incident-row__head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  vertical-align: middle;
+  font-size: 0.875rem;
+}
+
+.incident-row__status {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.incident-row__meta {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.incident-row > .incident-card {
+  border-width: 1px 0 0;
+}
+
 /* ---------- Estados de verificação: forma, ícone e texto, nunca só a cor ---------- */
 
 .status-icon {

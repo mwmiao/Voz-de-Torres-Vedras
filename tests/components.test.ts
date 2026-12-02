@@ -1,11 +1,13 @@
+import type { Summary } from "@prisma/client";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { StackedTable, type StackedColumn } from "@/components/StackedTable";
-import { AlertCard, ScrollTable } from "@/components/civic";
+import { AlertCard, ScrollTable, SummaryBlock } from "@/components/civic";
 import { KindLabel, pageSections } from "@/components/labels";
 import { contractWhere } from "@/lib/filters";
 import { formatEur, formatEurShort } from "@/lib/format";
+import { SUMMARY_UNAVAILABLE } from "@/lib/summaries";
 
 describe("pageSections", () => {
   it("gera a navegação e os ids a partir das mesmas chaves", () => {
@@ -38,6 +40,38 @@ describe("StackedTable", () => {
     expect(html).toContain("mt-2 md:mt-0");
     expect(html).toContain("w-20");
     expect(html).not.toContain("mt-1 md:mt-0");
+  });
+});
+
+describe("SummaryBlock", () => {
+  const summary = {
+    id: "s1",
+    entityType: "contrato",
+    title: "Aquisição de serviços",
+    status: "Celebrado",
+    date: new Date("2026-03-10"),
+    decidedBy: "Município de Torres Vedras",
+    available: true,
+    simple: "Foi celebrado um contrato de serviços.",
+    meaning: "Um contrato fixa o preço e o prazo.",
+    href: null,
+    sourceUrl: "https://example.test/x",
+  } as unknown as Summary;
+  const render = (value: Summary) => renderToStaticMarkup(createElement(SummaryBlock, { summary: value }));
+
+  it("diz cada facto uma só vez e liga ao documento oficial", () => {
+    const html = render(summary);
+    expect(html.split("Município de Torres Vedras")).toHaveLength(2);
+    expect(html).not.toContain("Quem decidiu");
+    expect(html).not.toContain("<dl");
+    expect(html).toContain("Abrir documento oficial");
+    expect(html).toContain("Contexto geral escrito por esta plataforma");
+  });
+
+  it("sem resumo disponível, não mostra o contexto", () => {
+    const html = render({ ...summary, available: false });
+    expect(html).toContain(SUMMARY_UNAVAILABLE);
+    expect(html).not.toContain("Um contrato fixa o preço e o prazo.");
   });
 });
 

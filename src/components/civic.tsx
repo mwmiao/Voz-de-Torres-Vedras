@@ -137,43 +137,33 @@ export function MetricCard({ label, value, exact, trend, note, source, updated, 
   );
 }
 
-/** As seis partes de um resumo, com o contexto separado dos factos. */
+/** Um resumo: estado e origem numa linha, o texto, o contexto separado dos factos e a fonte. */
 export function SummaryBlock({ summary, heading = true }: { summary: Summary; heading?: boolean }) {
+  const meta = [
+    heading ? SUMMARY_TYPE_LABEL[summary.entityType] ?? "Registo" : null,
+    summary.status,
+    summary.date ? formatDate(summary.date) : "Data não indicada na fonte",
+    summary.decidedBy,
+  ].filter(Boolean).join(" · ");
   return (
     <article className="notice">
+      <p className="text-xs font-semibold text-muted">{meta}</p>
       {heading ? (
+        <h3 className="mt-1 font-semibold leading-snug">
+          {summary.href ? <Link href={summary.href} className="underline">{displayTitle(summary.title)}</Link> : displayTitle(summary.title)}
+        </h3>
+      ) : null}
+      <p className="mt-2 text-sm">{summary.available ? summary.simple : SUMMARY_UNAVAILABLE}</p>
+      {summary.available && summary.meaning ? (
         <>
-          <p className="text-xs font-semibold text-muted">{SUMMARY_TYPE_LABEL[summary.entityType] ?? "Registo"}</p>
-          <h3 className="mt-1 font-semibold leading-snug">
-            {summary.href ? <Link href={summary.href} className="underline">{displayTitle(summary.title)}</Link> : displayTitle(summary.title)}
-          </h3>
+          <p className="mt-3 text-sm font-semibold">O que significa</p>
+          <p className="text-sm">{summary.meaning}</p>
+          <p className="mt-0.5 text-xs text-muted">Contexto geral escrito por esta plataforma, não retirado do documento.</p>
         </>
       ) : null}
-      {summary.available ? (
-        <>
-          <p className="mt-3 text-sm font-semibold">Resumo simples</p>
-          <p className="text-sm">{summary.simple}</p>
-          {summary.meaning ? (
-            <>
-              <p className="mt-3 text-sm font-semibold">O que significa</p>
-              <p className="text-sm">{summary.meaning}</p>
-              <p className="mt-0.5 text-xs text-muted">Contexto geral escrito por esta plataforma, não retirado do documento.</p>
-            </>
-          ) : null}
-        </>
-      ) : (
-        <p className="mt-3 text-sm">{SUMMARY_UNAVAILABLE}</p>
-      )}
-      <dl className="mt-3 grid gap-x-3 gap-y-0.5 text-sm sm:grid-cols-[auto_1fr]">
-        <dt className="font-medium text-muted">Quem decidiu</dt>
-        <dd>{summary.decidedBy}</dd>
-        <dt className="font-medium text-muted">Estado</dt>
-        <dd>{summary.status}</dd>
-        <dt className="font-medium text-muted">Data</dt>
-        <dd>{summary.date ? formatDate(summary.date) : "Não indicada na fonte"}</dd>
-        <dt className="font-medium text-muted">Fonte oficial</dt>
-        <dd><ExternalLink href={summary.sourceUrl}>Abrir documento<span className="sr-only">: {summary.title}</span></ExternalLink></dd>
-      </dl>
+      <p className="mt-3 text-sm">
+        <ExternalLink href={summary.sourceUrl}>Abrir documento oficial<span className="sr-only">: {summary.title}</span></ExternalLink>
+      </p>
     </article>
   );
 }

@@ -78,7 +78,7 @@ Requested focus: readability, so that each page gets the main point to the reade
 | 015  | Summary cards state each fact once | P1 | S | — | DONE (merged into `advisor/readability-plans`, a619a3e) |
 | 016  | Summaries open with the outcome | P1 | M | 015 | DONE (merged into `advisor/readability-plans`, a31d6e9) |
 | 017  | Remove doubled labels and per-row dates | P2 | S | — | DONE (merged into `advisor/readability-plans`, 88f790d) |
-| 018  | Phone readers reach the content sooner | P1 | M | — | TODO |
+| 018  | Phone readers reach the content sooner | P1 | M | — | DONE (merged into `advisor/readability-plans`, 4f234b8) |
 | 019  | Nest crime subcategories under their totals | P2 | M | — | TODO |
 | 020  | Dossier list shows each summary | P2 | S | — | TODO |
 | 021  | Shorter page introductions | P3 | S | 018 | TODO |

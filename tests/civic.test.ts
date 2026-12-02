@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { classifyAlert, detectFreguesias, parseCmCivilProtection, parseCmNoticeList, parseIpmaWarnings, parsePeriod, parseSmasDetail, parseSmasList } from "../ingestion/parsers/alertas";
-import { ineRows, parseCrimeYear, parsePopulation } from "../ingestion/parsers/ine";
+import { CRIME_CATEGORIES, ineRows, parseCrimeYear, parsePopulation } from "../ingestion/parsers/ine";
 import { validateRecord } from "../ingestion/validators";
 import { isPersonSupplier } from "../src/lib/import/base";
-import { CRIME_DISCLAIMER, panorama, rateOf, type CrimeRow } from "../src/lib/safety";
+import { CATEGORY_PARENT, CRIME_DISCLAIMER, categoryTree, panorama, rateOf, type CrimeRow } from "../src/lib/safety";
 import { isClearTitle, summarizeContract, summarizeDecision, summarizeMeeting, summarizeSource } from "../src/lib/summaries";
 import { compareValues } from "../src/lib/trends";
 
@@ -154,6 +154,20 @@ describe("segurança", () => {
 
   it("mantém o aviso de cautela exigido", () => {
     expect(CRIME_DISCLAIMER).toBe("As estatísticas criminais devem ser interpretadas com cautela e não provam, por si só, alterações reais na segurança pública.");
+  });
+
+  it("arruma cada categoria dentro daquela que já a inclui", () => {
+    const items = ["1", "12", "127", "12194", "111", "2", "28211_2840", "646"].map((code) => ({ category: { code } }));
+    const roots = categoryTree(items);
+    const codes = (nodes: typeof roots) => nodes.map((node) => node.item.category.code);
+    expect(codes(roots)).toEqual(["1", "2", "646"]);
+    expect(codes(roots[0].children)).toEqual(["12", "111"]);
+    expect(codes(roots[0].children[0].children)).toEqual(["127", "12194"]);
+  });
+
+  it("só relaciona categorias publicadas", () => {
+    const known = CRIME_CATEGORIES.map((category) => category.code);
+    for (const code of Object.entries(CATEGORY_PARENT).flat()) expect(known).toContain(code);
   });
 });
 

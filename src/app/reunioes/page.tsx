@@ -81,7 +81,7 @@ export default async function ReunioesPage({ searchParams }: { searchParams: Pro
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
         <section aria-labelledby={anchor.decisoes}>
           <SectionHead id={anchor.decisoes} title="Decisões" action={<CsvLink href={`/dados/decisoes.csv?${queryString(filters)}`} />}>
-            As deliberações do Executivo Municipal ainda não estão transcritas ponto a ponto, porque o site da Câmara exclui os seus PDF do acesso automático. As atas estão ligadas em cada reunião.
+            Faltam aqui, ponto a ponto, as decisões do Executivo Municipal: consulte a ata de cada reunião. O site da Câmara exclui esses PDF do acesso automático.
           </SectionHead>
           <div className="mt-3">
           <FilterPanel clearHref={filtered ? "/reunioes#decisoes" : undefined}>

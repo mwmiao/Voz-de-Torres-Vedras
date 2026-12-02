@@ -5,7 +5,7 @@ const config = [
   ...nextVitals,
   ...nextTs,
   { rules: { "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }] } },
-  { ignores: [".next/**", "node_modules/**", "next-env.d.ts", "prisma/data/**", "data/**"] },
+  { ignores: [".next/**", "node_modules/**", "next-env.d.ts", "prisma/data/**", "data/**", ".claude/**"] },
 ];
 
 export default config;

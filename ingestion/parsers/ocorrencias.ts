@@ -86,12 +86,12 @@ const OF = "(?:d[aeo]s?\\s+(?:freguesia\\s+d[aeo]\\s+)?)";
 /** Um ou mais nomes seguidos, como em «de Runa e do Maxial». */
 const NAMES = `${OF}${NAME}(?:\\s*(?:,|\\se)\\s*${OF}?${NAME})*`;
 const INSTITUTION = "(?:bombeiros(?:\\s+(?:voluntarios|municipais|sapadores))?|corporacao(?:\\s+de\\s+bombeiros)?|posto(?:\\s+territorial)?(?:\\s+d[ae]\\s+gnr)?|destacamento(?:\\s+territorial)?|esquadra(?:\\s+d[ae]\\s+psp)?|gnr|psp|centro\\s+de\\s+saude|hospital|junta(?:\\s+de)?)";
-/** O posto «em» um lugar também é o nome da instituição. */
-const GNR_POST = "posto(?:\\s+territorial)?\\s+d[ae]\\s+gnr\\s+em";
-const RESIDENT = "(?:residentes?|moradora?s?|moradores|reside|residem|residia|mora|moram|vive|vivem|com\\s+residencia)";
-const RESIDENT_AT = "(?:(?:em|na|no|nas|nos)\\s+freguesia\\s+|(?:em|na|no|nas|nos|de|da|do)\\s+(?:(?:freguesia|localidade|zona|aldeia|vila)\\s+d[aeo]\\s+)?)?";
+/** O posto «em» ou «na» um lugar também é o nome da instituição. */
+const GNR_POST = "posto(?:\\s+territorial)?\\s+d[ae]\\s+gnr\\s+(?:em|na|no|nas|nos)";
+const RESIDENT = "(?:residentes?|moradora?s?|moradores|reside|residem|residia|mora|moram|morava|moravam|vive|vivem|vivia|viviam|com\\s+residencia)";
+const RESIDENT_AT = "(?:(?:em|na|no|nas|nos)\\s+freguesia\\s+|(?:em|na|no|nas|nos|de|da|do)\\s+(?:(?:freguesia|localidade|lugar|zona|aldeia|vila)\\s+d[aeo]\\s+)?)?";
 /** «Natural» só indica a origem antes de «de», «da» ou «do»: «gás natural na Silveira» é um lugar. */
-const BORN_AT = "(?:de|da|do)\\s+(?:(?:freguesia|localidade)\\s+d[aeo]\\s+)?";
+const BORN_AT = "(?:de|da|do)\\s+(?:(?:freguesia|localidade|aldeia|vila)\\s+d[aeo]\\s+)?";
 const NON_PLACES = [
   `${INSTITUTION}\\s+${NAMES}`,
   `${GNR_POST}\\s+${NAME}`,

@@ -79,6 +79,15 @@ describe("área geográfica", () => {
     expect(detectPlace("Casal residente em Runa e no Turcifal detido em Torres Vedras")).toMatchObject({ place: null, multipleFreguesias: false });
     expect(detectPlace("Homem residente na Silveira, em Santa Cruz, Torres Vedras").place?.placeName).toBe("Santa Cruz");
     expect(detectPlace("Militares do posto da GNR em Silveira detiveram um homem em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Militares do posto da GNR na Silveira detiveram um homem em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Militares do posto territorial da GNR no Turcifal detiveram um homem em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem que morava no Turcifal detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Suspeitos que viviam na Silveira detidos em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem que vivia no Turcifal detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem residente no lugar da Silveira detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem natural da vila do Maxial detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem natural da aldeia do Turcifal detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Fuga de gás natural na zona da Silveira, Torres Vedras").place?.placeName).toBe("Silveira");
   });
 });
 

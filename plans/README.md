@@ -67,3 +67,26 @@ Chosen direction (a default; change it before executing if you disagree): **"Azu
 - **Source health history**: `estado-das-fontes` and `npm run diagnose:incidents` show only the latest run, and most sources last ran on 2026-11-02. Keeping a short per-run history would show quietly failing sources.
 - **Review queue for hand-curated sources**: six sources are "Só manual" (PSP, ANEPC, JN, Badaladas, social, curated). A small admin/CLI queue for entering them would use the existing `ocorrencias-curadas` pipeline.
 - **Atom/RSS feed** for `/alertas` and new decisions: the site already publishes nine CSV exports, so a feed would let residents subscribe instead of revisiting. Trade-off: another public surface to keep correct.
+
+## Fourth audit: readability (2026-12-02, commit `72ec49d`)
+
+Requested focus: readability, so that each page gets the main point to the reader. Done directly, standard depth. Checked in the browser (not every page at both widths): home, Reuniões, Resumos, Segurança, Orçamento, Contratos, Dossiês and one dossier. Code only: Alertas, Métricas, Fontes, Estado das fontes, meeting detail, incident cards (no incidents in the window). NOT audited: Eleitos (partly read), Método, Privacidade, accessibility, dark mode, the map with live data, and all non-readability categories. Baseline at planning: typecheck and lint clean, 225 tests passing.
+
+| Plan | Title | Priority | Effort | Depends on | Status |
+|------|-------|----------|--------|------------|--------|
+| 014  | Headline amounts read at a glance | P1 | S | — | TODO |
+| 015  | Summary cards state each fact once | P1 | S | — | TODO |
+| 016  | Summaries open with the outcome | P1 | M | 015 | TODO |
+| 017  | Remove doubled labels and per-row dates | P2 | S | — | TODO |
+| 018  | Phone readers reach the content sooner | P1 | M | — | TODO |
+| 019  | Nest crime subcategories under their totals | P2 | M | — | TODO |
+| 020  | Dossier list shows each summary | P2 | S | — | TODO |
+| 021  | Shorter page introductions | P3 | S | 018 | TODO |
+
+- Execute in numeric order. 014 and 015 both edit `civic.tsx` and `tests/components.test.ts`; 014 and 018 both edit `page.tsx` and `contratos/page.tsx`; 016 and 019 both edit `tests/civic.test.ts`. If run in parallel, merge one at a time.
+- 016 keeps contract amounts exact inside summary sentences: a summary can be the only place the figure appears.
+
+### Direction options (not planned)
+
+- **"Em resumo" on Contratos and Reuniões**, like Orçamento already has. Trade-off: more generated wording to keep accurate.
+- **Hand-written short titles for major items**, clearly marked as editorial. Trade-off: someone has to maintain them.

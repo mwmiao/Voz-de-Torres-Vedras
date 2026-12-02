@@ -71,6 +71,11 @@ export default async function ContratosPage({ searchParams }: { searchParams: Pr
         <LastUpdated date={stats._max.updatedAt} className="mt-1" />
       </PageHead>
       <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <MetricCard label={`Contratos ${period}`.trim()} value={formatNumber(count)} note={filtered ? "Com os filtros escolhidos" : "Município e SMAS"} />
+          <MetricCard label={`Valor contratual somado ${period}`.trim()} value={formatEurShort(stats._sum.priceEur ?? 0)} exact={formatEur(stats._sum.priceEur ?? 0)} note={filtered ? "Soma dos contratos que correspondem aos filtros" : "Soma de todos os contratos registados"} />
+        </dl>
+
         <FilterPanel clearHref={filtered ? "/contratos" : undefined}>
           <form role="search" method="get" action="#lista" className="grid grid-cols-2 gap-3 lg:grid-cols-[2fr_auto_1fr_1fr_1fr_auto]">
             {params.fornecedor ? <input type="hidden" name="fornecedor" value={params.fornecedor} /> : null}
@@ -109,11 +114,6 @@ export default async function ContratosPage({ searchParams }: { searchParams: Pr
             A mostrar só os contratos de <strong>{params.fornecedor}</strong>. <Link href={withoutSupplier} className="underline">Ver todos os fornecedores</Link>
           </p>
         ) : null}
-
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <MetricCard label={`Contratos ${period}`.trim()} value={formatNumber(count)} note={filtered ? "Com os filtros escolhidos" : "Município e SMAS"} />
-          <MetricCard label={`Valor contratual somado ${period}`.trim()} value={formatEurShort(stats._sum.priceEur ?? 0)} exact={formatEur(stats._sum.priceEur ?? 0)} note={filtered ? "Soma dos contratos que correspondem aos filtros" : "Soma de todos os contratos registados"} />
-        </dl>
 
         <section aria-labelledby={anchor.lista}>
           <SectionHead id={anchor.lista} title={`Lista de contratos (${formatNumber(count)})`} action={<CsvLink href={`/dados/contratos.csv?${queryString(filters)}`} />} />

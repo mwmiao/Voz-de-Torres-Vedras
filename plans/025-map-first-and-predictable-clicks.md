@@ -68,6 +68,12 @@ Cluster marker (in `drawMarkers`):
 
 If the map is already at zoom 14 and two places are still grouped, `setView` fires no `zoomend`: nothing happens and a listener stays registered.
 
+Notes added after reviewing plan 024 (branch `advisor/024-map-selection-panel`, 42581e8):
+- The map of reveal functions is now called `reveals`, not `openers`, and the cluster marker registers itself in `drawn` for highlighting. The excerpts above predate this.
+- Reproduced in a browser: after «Mostrar no mapa» on an incident that stays grouped at zoom 14, pressing zoom out leaves the map at zoom 14, because the leftover listener sets the view again. The reveal fix in step 4 must stop this; add a browser test for it.
+- Leaflet does not turn Enter on a marker into `click`. Single markers got a `keypress` handler in plan 024; give the cluster marker the same, or Enter on a group does nothing.
+- In the build command below, use `$(pwd -W)` instead of `$PWD`: in Git Bash on Windows, `$PWD` made Prisma write the database outside the project.
+
 `fitArea()` frames the selected freguesia or the whole concelho; it runs only when the `freguesia` filter changes.
 
 **Rules that must survive**: `LOCATION_DISCLAIMER` stays visible next to the map (locations must stay visibly approximate); `METHOD_INTRO` stays on the page, visible without opening anything; status is never conveyed by colour alone; the filter form keeps working without JavaScript; UI text in European Portuguese.
@@ -85,7 +91,7 @@ If the map is already at zoom 14 and two places are still grouped, `setView` fir
 Build with a throwaway database (bash), never `data/voz-torres-vedras.db`:
 
 ```bash
-export DATABASE_URL="file:$PWD/data/build-check.db"
+export DATABASE_URL="file:$(pwd -W)/data/build-check.db"
 npx prisma migrate deploy && npm run data:bootstrap && npm run build
 ```
 

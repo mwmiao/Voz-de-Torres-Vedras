@@ -2,11 +2,13 @@ import type { Summary } from "@prisma/client";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { IncidentList } from "@/components/IncidentList";
 import { StackedTable, type StackedColumn } from "@/components/StackedTable";
 import { AlertCard, ScrollTable, SummaryBlock } from "@/components/civic";
 import { KindLabel, pageSections } from "@/components/labels";
 import { contractWhere } from "@/lib/filters";
 import { formatEur, formatEurShort } from "@/lib/format";
+import { INCIDENT_CATEGORY_LABEL, VERIFICATION_LABEL, type PublicIncident } from "@/lib/incidents";
 import { SUMMARY_UNAVAILABLE } from "@/lib/summaries";
 
 describe("pageSections", () => {
@@ -116,6 +118,48 @@ describe("formatEurShort", () => {
 
   it("mantém o valor exato abaixo de 10 000 €", () => {
     expect(formatEurShort(5_460)).toBe(formatEur(5460));
+  });
+});
+
+describe("IncidentList", () => {
+  const incident: PublicIncident = {
+    id: "i1",
+    category: "ROUBO",
+    tags: [],
+    summary: "Ocorrência fabricada para o teste.",
+    sourceName: "Fonte de teste",
+    sourceTier: "IMPRENSA",
+    author: null,
+    sourceUrl: "https://example.test/ocorrencia",
+    sourceLinkNote: null,
+    verificationStatus: "REPORTADO",
+    hasConflict: false,
+    phase: null,
+    lastCheckedAt: "2026-11-30T10:00:00.000Z",
+    references: [],
+    incidentStart: "2026-11-29T10:00:00.000Z",
+    incidentEnd: null,
+    hasTime: false,
+    publicationDate: "2026-11-29T12:00:00.000Z",
+    retrievalDate: "2026-11-30T10:00:00.000Z",
+    dateIsPublication: false,
+    freguesiaSlug: "maceira",
+    freguesiaName: "Maceira",
+    placeName: "Assenta",
+    precision: "LOCALIDADE",
+    latitude: 39.1,
+    longitude: -9.3,
+    radiusM: null,
+  };
+
+  it("cada linha é um <details> fechado com tipo, estado por extenso e lugar", () => {
+    const html = renderToStaticMarkup(createElement(IncidentList, { incidents: [incident], open: new Set<string>(), highlighted: null, onToggle: () => {} }));
+    expect(html).toContain("<details");
+    expect(html).not.toMatch(/<details[^>]* open/);
+    const summary = html.match(/<summary>.*?<\/summary>/s)?.[0];
+    expect(summary).toContain(INCIDENT_CATEGORY_LABEL.ROUBO);
+    expect(summary).toContain(VERIFICATION_LABEL.REPORTADO);
+    expect(summary).toContain("Assenta");
   });
 });
 

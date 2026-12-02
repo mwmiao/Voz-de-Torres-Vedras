@@ -223,6 +223,20 @@ describe("resumos", () => {
     expect(summary.simple).not.toContain("Nome Privado");
   });
 
+  it("concorda o verbo com sujeitos no plural", () => {
+    const contract = (awardingBody: string) => summarizeContract({
+      baseId: "1", title: "Aquisição de serviços de consultoria jurídica", awardingBody, supplierName: "Exemplo, Limitada",
+      supplierIsPerson: false, procedureType: "Ajuste Direto Regime Geral", priceEur: 1000 as never, signedAt: null, durationDays: null,
+      sources: [{ url: "https://www.base.gov.pt/x", official: true }],
+    })!;
+    expect(contract("SMAS de Torres Vedras").simple).toContain("Os SMAS de Torres Vedras celebraram-no");
+    expect(contract("Município de Torres Vedras").simple).toContain("celebrou-o");
+    for (const type of ["REGULAMENTO", "EDITAL"] as const) {
+      const summary = summarizeSource({ url: "https://www.smastv.pt/a.pdf", title: "Regulamento municipal de abastecimento público de água", name: "SMAS de Torres Vedras", type, publishedAt: null, official: true, data: null })!;
+      expect(summary.simple).toContain("Os SMAS de Torres Vedras publicaram este documento");
+    }
+  });
+
   it("abre um concurso com a data-limite", () => {
     const summary = summarizeSource({ url: "https://www.base.gov.pt/p", title: "Anúncio de procedimento: Empreitada de requalificação da escola básica", name: "Município de Torres Vedras", type: "CONCURSO", publishedAt: null, official: true, data: { dataLimite: "05/12/2026", precoBase: 100 } })!;
     expect(summary.simple?.startsWith("Data-limite indicada: 05/12/2026.")).toBe(true);

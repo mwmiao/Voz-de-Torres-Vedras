@@ -55,13 +55,18 @@ const PROCEDURE_RULES: [RegExp, string][] = [
   [/acordo-quadro/i, "Este contrato decorre de um acordo-quadro, que fixa condições prévias para compras futuras."],
 ];
 
+/** Nomes que pedem sujeito e verbo no plural. */
+const isPlural = (name: string) => /^(SMAS|Servi[çc]os)/i.test(name);
+
 /** "O Município de...", "Os SMAS..." em vez de um genérico "a entidade". */
 function subject(name: string): string {
   if (/^Munic[íi]pio/i.test(name)) return `O ${name}`;
-  if (/^(SMAS|Servi[çc]os)/i.test(name)) return `Os ${name}`;
+  if (isPlural(name)) return `Os ${name}`;
   if (/^(C[âa]mara|Assembleia|Uni[ãa]o|Freguesia)/i.test(name)) return `A ${name}`;
   return `A entidade ${name}`;
 }
+
+const published = (name: string) => `${subject(name)} ${isPlural(name) ? "publicaram" : "publicou"} este documento`;
 
 const firstMatch = (rules: [RegExp, string][], text: string) => rules.find(([pattern]) => pattern.test(text))?.[1] ?? null;
 
@@ -173,7 +178,7 @@ export function summarizeContract(contract: ContractInput): SummaryDraft | null 
   const when = contract.signedAt ? ` a ${formatDate(contract.signedAt)}` : "";
   const sentences = [
     `Contrato de ${formatEur(contract.priceEur)} com ${supplier}.`,
-    `${subject(contract.awardingBody)} celebrou-o${when}.`,
+    `${subject(contract.awardingBody)} ${isPlural(contract.awardingBody) ? "celebraram-no" : "celebrou-o"}${when}.`,
     `Tipo de procedimento: ${contract.procedureType}${contract.durationDays ? `, com prazo de ${contract.durationDays} dias` : ""}.`,
   ];
   return {
@@ -216,7 +221,7 @@ export function summarizeSource(source: SourceInput): SummaryDraft | null {
         entityType: "regulamento",
         status: "Publicado",
         ...(clear
-          ? { available: true, simple: `${subject(source.name)} publicou este documento${dateClause(source.publishedAt)}. O texto em vigor consta do documento oficial.`, meaning: "Um regulamento define regras aplicáveis no concelho. O texto oficial indica a quem se aplica e desde quando." }
+          ? { available: true, simple: `${published(source.name)}${dateClause(source.publishedAt)}. O texto em vigor consta do documento oficial.`, meaning: "Um regulamento define regras aplicáveis no concelho. O texto oficial indica a quem se aplica e desde quando." }
           : unavailable),
       };
     }
@@ -241,7 +246,7 @@ export function summarizeSource(source: SourceInput): SummaryDraft | null {
         ...base,
         entityType: "procedimento",
         status: "Publicado",
-        ...(clear ? { available: true, simple, meaning:"Um procedimento é a fase em que a entidade pública procura fornecedores, antes de celebrar um contrato." } : unavailable),
+        ...(clear ? { available: true, simple, meaning: "Um procedimento é a fase em que a entidade pública procura fornecedores, antes de celebrar um contrato." } : unavailable),
       };
     }
     case "ATA":
@@ -258,7 +263,7 @@ export function summarizeSource(source: SourceInput): SummaryDraft | null {
         ...base,
         entityType: "documento",
         status: "Publicado",
-        ...(clear ? { available: true, simple: `${subject(source.name)} publicou este documento${dateClause(source.publishedAt)}. O conteúdo completo consta do documento oficial.`, meaning } : unavailable),
+        ...(clear ? { available: true, simple: `${published(source.name)}${dateClause(source.publishedAt)}. O conteúdo completo consta do documento oficial.`, meaning } : unavailable),
       };
     }
     default:

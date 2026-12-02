@@ -74,13 +74,13 @@ export function isClearTitle(title: string): boolean {
   return words.length >= 4;
 }
 
-const OUTCOME_VERB: Record<Outcome, string | null> = {
-  APROVADO: "aprovou",
-  REPROVADO: "rejeitou",
-  ADIADO: "adiou",
-  RETIRADO: "retirou da discussão",
-  TOMADA_CONHECIMENTO: "tomou conhecimento de",
-  REMETIDO: "remeteu a comissão",
+const OUTCOME_PHRASE: Record<Outcome, string | null> = {
+  APROVADO: "aprovou este ponto",
+  REPROVADO: "rejeitou este ponto",
+  ADIADO: "adiou este ponto",
+  RETIRADO: "retirou este ponto da discussão",
+  TOMADA_CONHECIMENTO: "tomou conhecimento deste ponto",
+  REMETIDO: "remeteu este ponto a comissão",
   POR_PUBLICAR: null,
 };
 
@@ -95,11 +95,11 @@ export function summarizeDecision(decision: DecisionInput): SummaryDraft | null 
   const body = BODY_LABEL[decision.meeting.body];
   const date = formatDate(decision.meeting.date);
   const title = stripDot(decision.title);
-  const verb = OUTCOME_VERB[decision.outcome];
-  const sentences = verb
-    ? [`A ${body.replace("Executivo Municipal", "Câmara Municipal")} ${verb} o ponto «${title}», na reunião de ${date}.`]
-    : [`O ponto «${title}» esteve em apreciação na reunião de ${date}.`, "A deliberação ainda não está publicada, pelo que o resultado não é conhecido."];
-  if (["APROVADO", "REPROVADO"].includes(decision.outcome)) sentences.push(`Resultado da votação: ${voteSummary(decision)}.`);
+  const phrase = OUTCOME_PHRASE[decision.outcome];
+  const sentences = phrase
+    ? [`A ${body.replace("Executivo Municipal", "Câmara Municipal")} ${phrase} a ${date}.`]
+    : ["Resultado ainda não conhecido: a deliberação ainda não está publicada.", `O ponto esteve em apreciação a ${date} (${body}).`];
+  if (["APROVADO", "REPROVADO"].includes(decision.outcome)) sentences.push(`Votação: ${voteSummary(decision)}.`);
   if (decision.proposalRef) sentences.push(`Referência da proposta: ${decision.proposalRef}.`);
   return {
     entityType: "decisao",
@@ -128,14 +128,24 @@ export function summarizeMeeting(meeting: MeetingInput, now: Date): SummaryDraft
   const date = formatDate(meeting.date);
   const place = meeting.location ? `, em ${meeting.location}` : "";
   const future = meeting.date > now;
-  const sentences = [future ? `Está convocada uma reunião do ${body} para ${date}${place}.`.replace("do Assembleia", "da Assembleia") : `O ${body} reuniu a ${date}${place}.`.replace("O Assembleia", "A Assembleia")];
-  if (meeting.decisions.length > 0) {
-    const approved = meeting.decisions.filter((decision) => decision.outcome === "APROVADO").length;
-    const rejected = meeting.decisions.filter((decision) => decision.outcome === "REPROVADO").length;
-    sentences.push(`Estão registados ${meeting.decisions.length} pontos, com ${approved} aprovados e ${rejected} rejeitados.`);
+  const article = meeting.body === "ASSEMBLEIA_MUNICIPAL" ? "A" : "O";
+  const n = meeting.decisions.length;
+  const points = n === 1 ? "1 ponto registado" : `${n} pontos registados`;
+  const count = (outcome: Outcome) => meeting.decisions.filter((decision) => decision.outcome === outcome).length;
+  const sentences: string[] = [];
+  if (future) {
+    sentences.push(`Reunião convocada para ${date}${place}.`);
+    if (n > 0) sentences.push(`${points}.`);
   } else {
-    sentences.push("Os pontos desta reunião não estão transcritos aqui: a lista consta do documento oficial.");
+    if (n > 0) {
+      const approved = count("APROVADO");
+      const rejected = count("REPROVADO");
+      const pending = count("POR_PUBLICAR");
+      sentences.push(`${points}: ${approved} ${approved === 1 ? "aprovado" : "aprovados"}, ${rejected} ${rejected === 1 ? "rejeitado" : "rejeitados"}${pending ? `, ${pending} a aguardar publicação` : ""}.`);
+    }
+    sentences.push(`${article} ${body} reuniu a ${date}${place}.`);
   }
+  if (n === 0) sentences.push("Os pontos desta reunião não estão transcritos aqui: a lista consta do documento oficial.");
   return {
     entityType: "reuniao",
     entityKey: meeting.slug,
@@ -162,8 +172,8 @@ export function summarizeContract(contract: ContractInput): SummaryDraft | null 
   const supplier = contract.supplierIsPerson ? "uma pessoa singular, identificada no Portal BASE" : contract.supplierName;
   const when = contract.signedAt ? ` a ${formatDate(contract.signedAt)}` : "";
   const sentences = [
-    `${subject(contract.awardingBody)} celebrou um contrato com ${supplier}${when}, por ${formatEur(contract.priceEur)}.`,
-    `Objeto do contrato: ${title}.`,
+    `Contrato de ${formatEur(contract.priceEur)} com ${supplier}.`,
+    `${subject(contract.awardingBody)} celebrou-o${when}.`,
     `Tipo de procedimento: ${contract.procedureType}${contract.durationDays ? `, com prazo de ${contract.durationDays} dias` : ""}.`,
   ];
   return {
@@ -206,7 +216,7 @@ export function summarizeSource(source: SourceInput): SummaryDraft | null {
         entityType: "regulamento",
         status: "Publicado",
         ...(clear
-          ? { available: true, simple: `${subject(source.name)} publicou o documento «${stripDot(source.title)}»${dateClause(source.publishedAt)}. O texto em vigor consta do documento oficial.`, meaning: "Um regulamento define regras aplicáveis no concelho. O texto oficial indica a quem se aplica e desde quando." }
+          ? { available: true, simple: `${subject(source.name)} publicou este documento${dateClause(source.publishedAt)}. O texto em vigor consta do documento oficial.`, meaning: "Um regulamento define regras aplicáveis no concelho. O texto oficial indica a quem se aplica e desde quando." }
           : unavailable),
       };
     }
@@ -218,20 +228,20 @@ export function summarizeSource(source: SourceInput): SummaryDraft | null {
         entityType: "orcamento",
         status: "Publicado",
         ...(section && year
-          ? { available: true, simple: `A Câmara Municipal publicou o documento «${stripDot(source.title)}», da secção ${section}, referente a ${year}${dateClause(source.publishedAt)}. Os valores constam do documento oficial.`, meaning: firstMatch(BUDGET_MEANING, `${section} ${source.title}`) }
+          ? { available: true, simple: `Documento da secção ${section}, referente a ${year}. A Câmara Municipal publicou-o${dateClause(source.publishedAt)}. Os valores constam do documento oficial.`, meaning: firstMatch(BUDGET_MEANING, `${section} ${source.title}`) }
           : unavailable),
       };
     }
     case "CONCURSO": {
-      const price = typeof data.precoBase === "number" ? ` O preço base indicado é de ${formatEur(data.precoBase)}.` : "";
-      const deadline = typeof data.dataLimite === "string" ? ` A data-limite indicada é ${data.dataLimite}.` : "";
-      const title = source.title.replace(/^Anúncio de procedimento:\s*/, "");
-      const clear = isClearTitle(title);
+      const deadline = typeof data.dataLimite === "string" ? `Data-limite indicada: ${data.dataLimite}.` : "";
+      const price = typeof data.precoBase === "number" ? `Preço base indicado: ${formatEur(data.precoBase)}.` : "";
+      const simple = [deadline, price, `Procedimento publicado${dateClause(source.publishedAt)}.`].filter(Boolean).join(" ");
+      const clear = isClearTitle(source.title.replace(/^Anúncio de procedimento:\s*/, ""));
       return {
         ...base,
         entityType: "procedimento",
         status: "Publicado",
-        ...(clear ? { available: true, simple: `Foi publicado o procedimento «${stripDot(title)}»${dateClause(source.publishedAt)}.${price}${deadline}`, meaning: "Um procedimento é a fase em que a entidade pública procura fornecedores, antes de celebrar um contrato." } : unavailable),
+        ...(clear ? { available: true, simple, meaning:"Um procedimento é a fase em que a entidade pública procura fornecedores, antes de celebrar um contrato." } : unavailable),
       };
     }
     case "ATA":
@@ -248,7 +258,7 @@ export function summarizeSource(source: SourceInput): SummaryDraft | null {
         ...base,
         entityType: "documento",
         status: "Publicado",
-        ...(clear ? { available: true, simple: `${subject(source.name)} publicou o documento «${stripDot(source.title)}»${dateClause(source.publishedAt)}. O conteúdo completo consta do documento oficial.`, meaning } : unavailable),
+        ...(clear ? { available: true, simple: `${subject(source.name)} publicou este documento${dateClause(source.publishedAt)}. O conteúdo completo consta do documento oficial.`, meaning } : unavailable),
       };
     }
     default:

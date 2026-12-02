@@ -4,7 +4,7 @@ import { ineRows, parseCrimeYear, parsePopulation } from "../ingestion/parsers/i
 import { validateRecord } from "../ingestion/validators";
 import { isPersonSupplier } from "../src/lib/import/base";
 import { CRIME_DISCLAIMER, panorama, rateOf, type CrimeRow } from "../src/lib/safety";
-import { isClearTitle, summarizeContract, summarizeDecision, summarizeSource } from "../src/lib/summaries";
+import { isClearTitle, summarizeContract, summarizeDecision, summarizeMeeting, summarizeSource } from "../src/lib/summaries";
 import { compareValues } from "../src/lib/trends";
 
 const published = new Date("2026-10-28T12:00:00Z");
@@ -198,6 +198,43 @@ describe("resumos", () => {
       sources: [{ url: "https://www.base.gov.pt/x", official: true }],
     })!;
     expect(summary.simple).not.toContain("Nome Privado");
+  });
+
+  it("abre uma decisão com o resultado, sem repetir o título", () => {
+    const summary = summarizeDecision(decision)!;
+    expect(summary.simple?.startsWith("A Assembleia Municipal aprovou este ponto")).toBe(true);
+    expect(summary.simple).not.toContain("Taxa de IMI");
+  });
+
+  it("abre uma deliberação por publicar com o resultado desconhecido", () => {
+    const summary = summarizeDecision({ ...decision, outcome: "POR_PUBLICAR" })!;
+    expect(summary.simple?.startsWith("Resultado ainda não conhecido")).toBe(true);
+  });
+
+  it("abre um contrato com o valor, sem repetir o título nem nomear pessoas singulares", () => {
+    const title = "Aquisição de serviços de consultoria jurídica";
+    const summary = summarizeContract({
+      baseId: "1", title, awardingBody: "Município de Torres Vedras", supplierName: "Nome Privado",
+      supplierIsPerson: true, procedureType: "Ajuste Direto Regime Geral", priceEur: 1000 as never, signedAt: null, durationDays: null,
+      sources: [{ url: "https://www.base.gov.pt/x", official: true }],
+    })!;
+    expect(summary.simple?.startsWith("Contrato de ")).toBe(true);
+    expect(summary.simple).not.toContain(title);
+    expect(summary.simple).not.toContain("Nome Privado");
+  });
+
+  it("abre um concurso com a data-limite", () => {
+    const summary = summarizeSource({ url: "https://www.base.gov.pt/p", title: "Anúncio de procedimento: Empreitada de requalificação da escola básica", name: "Município de Torres Vedras", type: "CONCURSO", publishedAt: null, official: true, data: { dataLimite: "05/12/2026", precoBase: 100 } })!;
+    expect(summary.simple?.startsWith("Data-limite indicada: 05/12/2026.")).toBe(true);
+  });
+
+  it("abre uma reunião passada com a contagem dos pontos", () => {
+    const summary = summarizeMeeting({
+      slug: "am-2026-01-01", body: "ASSEMBLEIA_MUNICIPAL", date: new Date("2026-01-15T12:00:00Z"), title: "Sessão da Assembleia Municipal", location: null, status: "REALIZADA",
+      decisions: [{ outcome: "APROVADO" }, { outcome: "POR_PUBLICAR" }],
+      sources: [{ url: "https://www.am-tvedras.pt/edital.pdf", official: true }],
+    }, published)!;
+    expect(summary.simple?.startsWith("2 pontos registados: 1 aprovado, 0 rejeitados, 1 a aguardar publicação.")).toBe(true);
   });
 
   it("recusa títulos ambíguos", () => {

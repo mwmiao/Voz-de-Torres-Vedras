@@ -140,6 +140,9 @@ export default async function Home() {
                 <p className="text-xs font-semibold text-muted">
                   {SUMMARY_TYPE_LABEL[summary.entityType]}{summary.date ? ` · ${formatDate(summary.date)}` : ""}
                 </p>
+                <p className="mt-1 font-semibold leading-snug">
+                  {summary.href ? <Link href={summary.href} className="underline">{displayTitle(summary.title)}</Link> : displayTitle(summary.title)}
+                </p>
                 <p className="mt-1 text-sm">{summary.simple}</p>
                 <p className="mt-1 text-sm"><ExternalLink href={summary.sourceUrl}>Fonte oficial<span className="sr-only">: {summary.title}</span></ExternalLink></p>
               </li>

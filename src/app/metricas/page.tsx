@@ -66,7 +66,7 @@ export default async function MetricasPage() {
         title="Métricas"
         sections={nav}
       >
-        <p>Indicadores simples sobre a atividade municipal. Descrevem valores e variações, sem os avaliar. O ano em curso está incompleto, por isso as comparações usam o último ano fechado.</p>
+        <p>Contratos, reuniões, orçamento e documentos em números, sem avaliações. As variações comparam o último ano fechado, {complete}, com {previous}.</p>
         <LastUpdated date={updated} className="mt-1" />
       </PageHead>
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
@@ -88,7 +88,7 @@ export default async function MetricasPage() {
         </section>
 
         <section aria-labelledby={anchor.reunioes}>
-          <SectionHead id={anchor.reunioes} title="Reuniões e decisões">Inclui apenas o que foi transcrito de documentos oficiais. As decisões do Executivo Municipal estão incompletas, porque constam de PDF de acesso restrito a robôs.</SectionHead>
+          <SectionHead id={anchor.reunioes} title="Reuniões e decisões">Faltam decisões do Executivo Municipal, que constam de PDF de acesso restrito a robôs. Só conta o que foi transcrito de documentos oficiais.</SectionHead>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <MetricCard label={`Reuniões em ${complete}`} value={formatNumber(latestMetric(meetings, complete) ?? 0)} trend={compareValues(latestMetric(meetings, complete), latestMetric(meetings, previous), previous)} source={meetingSource} />
           </dl>

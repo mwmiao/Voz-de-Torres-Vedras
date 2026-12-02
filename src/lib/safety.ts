@@ -18,6 +18,25 @@ export const CRIME_LIMITATIONS = [
 
 export type CrimeRow = CrimeRecord & { category: CrimeCategory };
 
+/** Categorias que o INE apresenta dentro de outra: o valor da categoria acima já as inclui. */
+export const CATEGORY_PARENT: Record<string, string> = {
+  "12": "1", "111": "1", "127": "12", "12194": "12",
+  "28211_2840": "2", "2831_2832": "2", "41682": "4", "646": "6",
+};
+
+export type CategoryNode<T> = { item: T; children: CategoryNode<T>[] };
+
+/** Árvore pela ordem recebida. Sem o pai na lista, a categoria fica no topo. */
+export function categoryTree<T extends { category: { code: string } }>(items: T[]): CategoryNode<T>[] {
+  const nodes = new Map<string, CategoryNode<T>>(items.map((item) => [item.category.code, { item, children: [] }]));
+  const roots: CategoryNode<T>[] = [];
+  for (const node of nodes.values()) {
+    const parent = nodes.get(CATEGORY_PARENT[node.item.category.code]);
+    (parent ? parent.children : roots).push(node);
+  }
+  return roots;
+}
+
 /** Taxa a mostrar: a oficial, se existir; caso contrário, a calculada aqui. */
 export function rateOf(record: Pick<CrimeRecord, "officialRate" | "calculatedRate">): { value: number; official: boolean } | null {
   if (record.officialRate !== null) return { value: record.officialRate, official: true };

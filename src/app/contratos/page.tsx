@@ -7,7 +7,7 @@ import { CsvLink, KindLabel, LastUpdated, PageHead, pageSections } from "@/compo
 import { Receipt } from "@/components/Receipts";
 import { AWARDING_ENTITIES } from "@/lib/entities";
 import { contractOrder, contractWhere, pageNumber, queryString, type SearchParams } from "@/lib/filters";
-import { formatEur, formatNumber } from "@/lib/format";
+import { formatEur, formatEurShort, formatNumber } from "@/lib/format";
 import { contractsByProcedure, contractStats, listContractSignedDates, listContracts, listProcedureTypes, topContractCpvs, topContractSuppliers } from "@/lib/queries/contracts";
 import { listRecentTenders } from "@/lib/queries/sources";
 import { summaryMap } from "@/lib/summary-data";
@@ -112,7 +112,7 @@ export default async function ContratosPage({ searchParams }: { searchParams: Pr
 
         <dl className="grid gap-3 sm:grid-cols-2">
           <MetricCard label={`Contratos ${period}`.trim()} value={formatNumber(count)} note={filtered ? "Com os filtros escolhidos" : "Município e SMAS"} />
-          <MetricCard label={`Valor contratual somado ${period}`.trim()} value={formatEur(stats._sum.priceEur ?? 0)} note={filtered ? "Soma dos contratos que correspondem aos filtros" : "Soma de todos os contratos registados"} />
+          <MetricCard label={`Valor contratual somado ${period}`.trim()} value={formatEurShort(stats._sum.priceEur ?? 0)} exact={formatEur(stats._sum.priceEur ?? 0)} note={filtered ? "Soma dos contratos que correspondem aos filtros" : "Soma de todos os contratos registados"} />
         </dl>
 
         <section aria-labelledby={anchor.lista}>

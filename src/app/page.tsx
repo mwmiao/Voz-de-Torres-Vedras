@@ -5,7 +5,7 @@ import { OutcomeBadge } from "@/components/labels";
 import { Skyline } from "@/components/Skyline";
 import { groupAlerts, SEVERITY_ORDER } from "@/lib/alerts";
 import { displayTitle } from "@/lib/display-title";
-import { BODY_LABEL, formatDate, formatEur, formatNumber, formatTime } from "@/lib/format";
+import { BODY_LABEL, formatDate, formatEur, formatEurShort, formatNumber, formatTime } from "@/lib/format";
 import { latestMetric, metricSeries } from "@/lib/metrics";
 import { listActiveAlerts } from "@/lib/queries/alerts";
 import { listLatestContracts } from "@/lib/queries/contracts";
@@ -161,7 +161,8 @@ export default async function Home() {
           />
           <MetricCard
             label={`Valor dos contratos de ${lastYear}`}
-            value={formatEur(latestMetric(contractValue, lastYear) ?? 0)}
+            value={formatEurShort(latestMetric(contractValue, lastYear) ?? 0)}
+            exact={formatEur(latestMetric(contractValue, lastYear) ?? 0)}
             trend={compareValues(latestMetric(contractValue, lastYear), latestMetric(contractValue, beforeYear), beforeYear)}
             href="/metricas#contratos"
           />

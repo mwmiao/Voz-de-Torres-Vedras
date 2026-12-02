@@ -3,17 +3,20 @@
 import type { VerificationStatus } from "@prisma/client";
 import "./incidents.css";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { formatLongDay } from "@/lib/incident-format";
 import { EMPTY_MESSAGE, filterIncidents, INCIDENT_CATEGORIES, INCIDENT_CATEGORY_LABEL, LOCATION_DISCLAIMER, sourceNamesOf, VERIFICATION_LABEL, VERIFICATION_STATUSES, type PublicIncident } from "@/lib/incidents";
-import { IncidentCard } from "./IncidentCard";
 import { IncidentFilters, PRESETS, presetStart, type Filters } from "./IncidentFilters";
+import { IncidentList } from "./IncidentList";
 import { MapLegend } from "./MapLegend";
 
 const IncidentMap = dynamic(() => import("./IncidentMap"), {
   ssr: false,
   loading: () => <MapMessage>A carregar o mapa…</MapMessage>,
 });
+
+/** Um lugar escolhido no mapa: a lista mostra só estas ocorrências, abertas. */
+export type Selection = { key: string; title: string; location: string; ids: string[] };
 
 type Props = {
   incidents: PublicIncident[];
@@ -24,7 +27,7 @@ type Props = {
 
 function MapMessage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-[58vh] min-h-[320px] items-center justify-center rounded-lg border border-line bg-paper p-6 text-center text-sm text-muted md:h-[520px]" role="status">
+    <div className="flex h-[45vh] min-h-[320px] items-center justify-center rounded-lg border border-line bg-paper p-6 text-center text-sm text-muted md:h-[520px]" role="status">
       {children}
     </div>
   );
@@ -40,6 +43,12 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
   const [mapFailed, setMapFailed] = useState(false);
   const [focusRequest, setFocusRequest] = useState<{ id: string; seq: number } | null>(null);
   const [highlighted, setHighlighted] = useState<string | null>(null);
+  const [place, setPlace] = useState<Selection | null>(null);
+  /** Linha aberta na lista completa. */
+  const [expanded, setExpanded] = useState<string | null>(null);
+  /** Linhas que o visitante fechou num lugar escolhido, onde todas começam abertas. */
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  const listHeading = useRef<HTMLHeadingElement>(null);
   // Datas que não correspondem a um período rápido abrem logo a escolha de datas.
   const [initiallyCustom] = useState(() => initial.ate !== bounds.max || !PRESETS.some((preset) => presetStart(bounds, preset.days) === initial.de));
 
@@ -77,8 +86,24 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
     return Object.fromEntries(VERIFICATION_STATUSES.map((status) => [status, pool.filter((item) => item.verificationStatus === status).length]));
   }, [base, filters.tipo, filters.fonte]);
 
+  const shown = useMemo(() => (place ? visible.filter((item) => place.ids.includes(item.id)) : visible), [visible, place]);
+  const open = useMemo(
+    () => new Set(place ? shown.map((item) => item.id).filter((id) => !closed.has(id)) : expanded ? [expanded] : []),
+    [place, shown, closed, expanded],
+  );
+  const selectedIds = useMemo(() => place?.ids ?? (expanded ? [expanded] : []), [place, expanded]);
+
+  // Depois de escolher um lugar no mapa, o foco passa para o título da lista.
+  useEffect(() => {
+    if (!place?.key) return;
+    listHeading.current?.focus({ preventScroll: true });
+    listHeading.current?.scrollIntoView({ block: "nearest" });
+  }, [place?.key]);
+
   const update = (patch: Partial<Filters>) => {
     setHighlighted(null);
+    setPlace(null);
+    setExpanded(null);
     setFilters((current) => ({ ...current, ...patch }));
   };
   const selectedName = freguesias.find((item) => item.slug === filters.area)?.name;
@@ -92,14 +117,42 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
   );
   const unconfirmedVisible = visible.filter((item) => item.verificationStatus === "NAO_CONFIRMADO" || item.verificationStatus === "EM_APURAMENTO").length;
 
-  const showInList = (id: string) => {
-    setHighlighted(id);
-    const card = document.getElementById(`ocorrencia-${id}`);
-    card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    card?.focus({ preventScroll: true });
+  const selectPlace = (next: Selection) => {
+    setPlace(next);
+    setClosed(new Set());
+    setExpanded(null);
+    setHighlighted(null);
+  };
+
+  const clearPlace = () => {
+    if (!place) return;
+    setPlace(null);
+    const marker = document.querySelector<HTMLElement>(`[data-selection="${CSS.escape(place.key)}"]`);
+    // Se o marcador entretanto se juntou a um grupo, o foco fica no título da lista.
+    (marker ?? listHeading.current)?.focus({ preventScroll: true });
+  };
+
+  const toggle = (id: string) => {
+    if (place) {
+      setClosed((current) => {
+        const next = new Set(current);
+        if (!next.delete(id)) next.add(id);
+        return next;
+      });
+      return;
+    }
+    const next = expanded === id ? null : id;
+    setExpanded(next);
+    setHighlighted(next);
+  };
+
+  const closeOnEscape = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape") clearPlace();
   };
 
   const showOnMap = (id: string) => {
+    setPlace(null);
+    setExpanded(id);
     setHighlighted(id);
     setFocusRequest((current) => ({ id, seq: (current?.seq ?? 0) + 1 }));
     // «start» respeita o espaço do cabeçalho fixo (scroll-padding-top).
@@ -153,7 +206,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
             <span>{LOCATION_DISCLAIMER}</span>
           </p>
           <p id="mapa-instrucoes" className="sr-only">
-            Mapa interativo. Use a tecla Tab para percorrer os marcadores e Enter para abrir os detalhes. Cada marcador indica o estado de verificação. A lista de ocorrências, a seguir ao mapa, tem a mesma informação.
+            Mapa interativo. Use a tecla Tab para percorrer os marcadores e Enter para mostrar as ocorrências na lista. Cada marcador indica o estado de verificação. A lista de ocorrências, a seguir ao mapa, tem a mesma informação.
           </p>
           {mapFailed ? (
             <MapMessage>Não foi possível carregar o mapa. A lista de ocorrências continua disponível.</MapMessage>
@@ -162,28 +215,33 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
               incidents={visible}
               freguesia={filters.area}
               focusRequest={focusRequest}
-              onShowInList={showInList}
+              selectedIds={selectedIds}
+              onSelect={selectPlace}
+              onClear={clearPlace}
               onFreguesia={(slug) => update({ area: slug === filters.area ? "" : slug })}
               onError={() => setMapFailed(true)}
             />
           )}
         </div>
 
-        <section aria-labelledby="lista-ocorrencias" className="min-w-0">
-          <h3 id="lista-ocorrencias" className="text-sm font-semibold">Lista de ocorrências</h3>
+        <section aria-labelledby="lista-ocorrencias" className="min-w-0" onKeyDown={closeOnEscape}>
+          <h3 ref={listHeading} id="lista-ocorrencias" tabIndex={-1} className="text-sm font-semibold">{place ? place.title : "Lista de ocorrências"}</h3>
+          {place ? (
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted">
+                {shown.length === 1 ? "1 ocorrência" : `${shown.length} ocorrências`} · Localização aproximada ({place.location})
+              </p>
+              <button type="button" className="btn-quiet btn-small" onClick={clearPlace}>Voltar à lista completa</button>
+            </div>
+          ) : null}
           {visible.length === 0 ? (
             <div className="mt-2 rounded-lg border border-line bg-surface p-4">
               <p className="font-medium">{filters.tipo || filters.estado || filters.fonte || !fullWindow ? "Nenhuma ocorrência corresponde aos filtros escolhidos." : EMPTY_MESSAGE}</p>
               {filters.tipo || filters.estado || filters.fonte || !fullWindow ? <p className="mt-1 text-sm text-muted">Experimente outro tipo, outro estado ou as últimas duas semanas completas.</p> : null}
             </div>
           ) : (
-            <ol className="mt-2 space-y-3 lg:max-h-[488px] lg:overflow-y-auto lg:pr-1">
-              {visible.map((incident) => (
-                <li key={incident.id}>
-                  <IncidentCard incident={incident} highlighted={highlighted === incident.id} onShowOnMap={mapFailed ? undefined : () => showOnMap(incident.id)} />
-                </li>
-              ))}
-            </ol>
+            // A chave repõe o deslocamento da lista quando se muda de lugar.
+            <IncidentList key={place?.key ?? "todas"} incidents={shown} open={open} highlighted={highlighted} onToggle={toggle} onShowOnMap={mapFailed ? undefined : showOnMap} />
           )}
         </section>
       </div>

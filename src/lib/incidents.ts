@@ -1,4 +1,5 @@
 import type { Agreement, GeoPrecision, IncidentCategory, IncidentPhase, Prisma, SourceTier, VerificationStatus } from "@prisma/client";
+import { searchKey } from "./search";
 
 /** O mapa nunca mostra ocorrências com mais de duas semanas. */
 export const WINDOW_DAYS = 14;
@@ -266,8 +267,17 @@ export function visibilityProblem(incident: { archivedAt: Date | null; archiveRe
 }
 
 /** Indícios que a extração encontra no texto, guardados como palavras-chave e nunca como texto. */
-export const INCIDENT_FLAGS = ["grave", "menores", "violencia", "desmentido", "em-desenvolvimento", "data-da-publicacao"] as const;
+export const INCIDENT_FLAGS = ["grave", "menores", "violencia", "desmentido", "em-desenvolvimento", "data-da-publicacao", "violencia-domestica"] as const;
 export type IncidentFlag = (typeof INCIDENT_FLAGS)[number];
+
+/** Violência doméstica como tipo, etiqueta ou indício guardado: nestes casos o lugar nunca passa da freguesia. */
+export function isDomesticViolence(item: { category: IncidentCategory; tags?: readonly string[]; flags?: readonly string[] }): boolean {
+  return (
+    item.category === "VIOLENCIA_DOMESTICA" ||
+    Boolean(item.flags?.includes("violencia-domestica")) ||
+    Boolean(item.tags?.some((tag) => searchKey(tag) === "violencia domestica"))
+  );
+}
 
 /** Listas gravadas como texto, porque o SQLite não tem listas: o separador de cada campo fica só aqui. */
 const SEPARATOR = { tags: ", ", flags: ",", doubts: "; ", reviewReasons: "; " } as const;

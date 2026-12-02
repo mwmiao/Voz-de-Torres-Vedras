@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Incident, IncidentLogAction, IncidentReference, PrismaClient, UpdateStatus } from "@prisma/client";
-import { decodeFlags, decodeList, encodeList, WINDOW_DAYS } from "@/lib/incidents";
+import { decodeFlags, decodeList, encodeList, INCIDENT_CATEGORY_LABEL, isDomesticViolence, WINDOW_DAYS } from "@/lib/incidents";
 import { isUnofficial } from "@/lib/source-tiers";
 import { assessIncident, fingerprintSimilarity, isNearDuplicate, matchClaim, thresholdsFromEnv, type AssessInput, type Thresholds } from "@/lib/verification";
 import { sha256 } from "../fetchers/http";
+import { freguesiaPlace, neutralSummary } from "../parsers/ocorrencias";
 import type { IncidentPlace, IncidentRecord, IncidentRejection, IncidentRemoval } from "../types";
 import type { ApplyContext } from "./context";
 
@@ -28,6 +29,39 @@ export async function applyIncidentRejection(context: ApplyContext, record: Inci
 }
 
 const placeFields = ({ freguesiaSlug, placeName, precision, latitude, longitude, radiusM }: IncidentPlace) => ({ freguesiaSlug, placeName, precision, latitude, longitude, radiusM });
+
+/** A freguesia que substitui um lugar mais preciso, ou nulo se o lugar já não passa da freguesia. */
+const coarserPlace = ({ precision, freguesiaSlug }: Pick<IncidentPlace, "precision" | "freguesiaSlug">) =>
+  precision === "FREGUESIA" || precision === "CONCELHO" ? null : freguesiaPlace(freguesiaSlug);
+
+/** Violência doméstica na ocorrência gravada ou no tipo afirmado por alguma das suas fontes. */
+function isDomesticIncident(incident: Incident, references: IncidentReference[]): boolean {
+  return (
+    isDomesticViolence({ category: incident.category, tags: decodeList("tags", incident.tags), flags: decodeFlags(incident.flags) }) ||
+    references.some((item) => item.claim.replace(/^Desmente: /, "").startsWith(`${INCIDENT_CATEGORY_LABEL.VIOLENCIA_DOMESTICA} ·`))
+  );
+}
+
+/** Os indícios gravados, com o de violência doméstica uma só vez. */
+const withDomesticFlag = (flags: string) => encodeList("flags", [...new Set([...decodeList("flags", flags), "violencia-domestica"])]);
+
+/**
+ * Violência doméstica em qualquer fonte da ocorrência: o lugar guardado desce para a freguesia,
+ * com o resumo refeito, e o indício fica gravado para as próximas recolhas.
+ */
+async function enforceDomesticPrecision(db: PrismaClient, incidentId: string): Promise<boolean> {
+  // Inclui as fontes removidas: continuam a dizer de que caso se trata.
+  const incident = await db.incident.findUniqueOrThrow({ where: { id: incidentId }, include: { references: true } });
+  if (!isDomesticIncident(incident, incident.references)) return false;
+  const flags = withDomesticFlag(incident.flags);
+  const place = coarserPlace(incident);
+  if (flags === incident.flags && !place) return false;
+  await db.incident.update({
+    where: { id: incidentId },
+    data: { flags, ...(place ? { ...placeFields(place), geographicArea: place.placeName, summary: neutralSummary(incident.category, place) } : {}) },
+  });
+  return true;
+}
 
 /** Uma ocorrência gravada, com as suas fontes, nos termos da avaliação. */
 export function assessmentInput(incident: Incident, references: IncidentReference[]): Omit<AssessInput, "now"> {
@@ -121,9 +155,15 @@ export async function applyIncident(context: ApplyContext, record: IncidentRecor
       },
     });
     // Só autoridades e imprensa podem tornar a localização ou a hora mais precisas.
-    if (match.agreement === "ACRESCENTA" && !isUnofficial(record.sourceTier) && record.category !== "VIOLENCIA_DOMESTICA") {
-      await db.incident.update({ where: { id: incident.id }, data: { ...placeFields(record), geographicArea: record.placeName, hasTime: record.hasTime || incident.hasTime, incidentStart: record.hasTime ? start : incident.incidentStart } });
+    if (match.agreement === "ACRESCENTA" && !isUnofficial(record.sourceTier)) {
+      // Em violência doméstica, de um lado ou do outro, o lugar não é refinado; a hora pode ser.
+      const domestic = isDomesticViolence(record) || isDomesticIncident(incident, incident.references);
+      const refinedPlace = domestic ? {} : { ...placeFields(record), geographicArea: record.placeName, summary: neutralSummary(incident.category, record) };
+      await db.incident.update({ where: { id: incident.id }, data: { ...refinedPlace, hasTime: record.hasTime || incident.hasTime, incidentStart: record.hasTime ? start : incident.incidentStart } });
     }
+    // O indício pode vir só das etiquetas do relato, que a ocorrência não guarda: fica gravado nela.
+    if (isDomesticViolence(record)) await db.incident.update({ where: { id: incident.id }, data: { flags: withDomesticFlag(incident.flags) } });
+    await enforceDomesticPrecision(db, incident.id);
     if (duplicateOf) await logIncident(context, "DUPLICADO", record.sourceUrl, `repete ${duplicateOf}: não conta como fonte independente`, incident.key);
     else await logIncident(context, "ATUALIZADO", incident.key, `nova fonte (${record.sourceName}): ${match.agreement.toLowerCase()}, ${match.reason}`, record.sourceUrl);
     return "UPDATED";
@@ -198,20 +238,26 @@ async function updatePrimary(context: ApplyContext, existing: Incident, record: 
   }
   // Uma publicação não oficial editada a fundo deixa de ser a mesma afirmação.
   const changed = isUnofficial(existing.sourceTier) && existing.textFingerprint !== "" && fingerprintSimilarity(existing.textFingerprint, record.textFingerprint) < SUBSTANTIAL_CHANGE;
+  // Um caso de violência doméstica continua a sê-lo, e na freguesia, mesmo que a publicação mude.
+  const references = await db.incidentReference.findMany({ where: { incidentId: existing.id } });
+  const domestic = isDomesticIncident(existing, references);
+  const coarse = domestic ? coarserPlace(record) : null;
+  const place: IncidentPlace = coarse ?? record;
+  const flags = encodeList("flags", record.flags);
   const data = {
     category: record.category,
     tags: encodeList("tags", record.tags),
-    summary: record.summary,
+    summary: coarse ? neutralSummary(record.category, coarse) : record.summary,
     incidentStart: record.incidentStart,
     hasTime: record.hasTime,
     phase: record.phase,
     sourceLinkPublic: record.linkPublic,
     sourceLinkNote: record.linkNote,
     engagement: record.engagement,
-    flags: encodeList("flags", record.flags),
+    flags: domestic ? withDomesticFlag(flags) : flags,
     doubts: encodeList("doubts", record.doubts),
-    ...placeFields(record),
-    geographicArea: record.placeName,
+    ...placeFields(place),
+    geographicArea: place.placeName,
   };
   const contentHash = hashOf(data);
   if (contentHash === existing.contentHash && !changed) {
@@ -258,6 +304,11 @@ export async function reconcileIncidents(
   { now, runStartedAt, thresholds = thresholdsFromEnv(), decisions = readReviewDecisions() }: { now: Date; runStartedAt: Date; thresholds?: Thresholds; decisions?: Map<string, ReviewDecision> },
 ): Promise<{ updated: number; archived: number; pending: number }> {
   const context = { db, sourceId: "revisao", now };
+  // Sem filtro de data nem de arquivo: as ocorrências antigas continuam na lista e no CSV.
+  const precise = await db.incident.findMany({ where: { precision: { in: ["LOCALIDADE", "AREA_PUBLICA", "ZONA_APROXIMADA"] } }, select: { id: true, key: true } });
+  for (const { id, key } of precise) {
+    if (await enforceDomesticPrecision(db, id)) await logIncident(context, "ATUALIZADO", key, "lugar reduzido à freguesia: violência doméstica");
+  }
   const incidents = await db.incident.findMany({
     where: { archivedAt: null, incidentStart: { gte: new Date(now.getTime() - (WINDOW_DAYS + 1) * DAY_MS) } },
     include: { references: true },

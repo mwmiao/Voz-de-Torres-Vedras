@@ -6,6 +6,7 @@ import {
   CONCELHO_POINT,
   FREGUESIA_POINTS,
   INCIDENT_CATEGORY_LABEL,
+  isDomesticViolence,
   lisbonDay,
   LOCALIDADES,
   PRECISION_RADIUS_M,
@@ -321,9 +322,9 @@ function isInsideConcelho(place: IncidentPlace): boolean {
 }
 
 /** Políticas de lugar: violência doméstica só ao nível da freguesia, áreas públicas só de fontes fiáveis. */
-function safePlace(place: IncidentPlace, category: IncidentCategory, tier: SourceTier): IncidentPlace {
+function safePlace(place: IncidentPlace, domestic: boolean, tier: SourceTier): IncidentPlace {
   // Em violência doméstica, uma localidade pequena pode identificar as pessoas: fica a freguesia.
-  const tooPrecise = category === "VIOLENCIA_DOMESTICA" || (place.precision === "AREA_PUBLICA" && !isReliable(tier));
+  const tooPrecise = domestic || (place.precision === "AREA_PUBLICA" && !isReliable(tier));
   if (!tooPrecise || place.precision === "FREGUESIA" || place.precision === "CONCELHO") return place;
   return freguesiaPlace(place.freguesiaSlug) ?? place;
 }
@@ -340,7 +341,11 @@ export function assembleIncident(source: IncidentSource, facts: IncidentFacts, n
   const start = facts.incidentStart ?? source.publishedAt;
   if (start.getTime() < now.getTime() - (WINDOW_DAYS + 1) * DAY_MS) return reject(source.url, `ocorrência com mais de ${WINDOW_DAYS} dias`);
 
-  const place = safePlace(facts.place, facts.category, source.sourceTier);
+  const domestic = isDomesticViolence(facts);
+  const place = safePlace(facts.place, domestic, source.sourceTier);
+  const dated: IncidentFlag[] = facts.incidentStart ? facts.flags : [...facts.flags, "data-da-publicacao"];
+  // O indício fica gravado: o lugar continua limitado à freguesia mesmo que a etiqueta desapareça.
+  const flags: IncidentFlag[] = domestic ? [...new Set<IncidentFlag>([...dated, "violencia-domestica"])] : dated;
   const fingerprint = facts.fingerprint ?? { title: `${facts.category} ${place.placeName}`, full: `${facts.category} ${place.placeName}` };
   // Em redes sociais e fontes comunitárias, a ligação só é publicada sem dados pessoais e quando pode ser arquivada.
   const linkNote = !isArchivable(source.url)
@@ -369,7 +374,7 @@ export function assembleIncident(source: IncidentSource, facts: IncidentFacts, n
     textFingerprint: titleFingerprint(fingerprint.full),
     phase: facts.phase,
     denies: facts.denies,
-    flags: facts.incidentStart ? facts.flags : [...facts.flags, "data-da-publicacao"],
+    flags,
     doubts: facts.doubts,
     linkPublic: linkNote === null,
     linkNote,

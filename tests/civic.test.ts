@@ -237,6 +237,19 @@ describe("resumos", () => {
     }
   });
 
+  it("não duplica o ponto final quando o nome do fornecedor já acaba em ponto", () => {
+    const simple = (supplierName: string) => summarizeContract({
+      baseId: "1", title: "Aquisição de serviços de consultoria jurídica", awardingBody: "Município de Torres Vedras", supplierName,
+      supplierIsPerson: false, procedureType: "Ajuste Direto Regime Geral", priceEur: 1000 as never, signedAt: null, durationDays: null,
+      sources: [{ url: "https://www.base.gov.pt/x", official: true }],
+    })!.simple;
+    const dotted = simple("Exemplo S.A. ");
+    expect(dotted?.startsWith("Contrato de ")).toBe(true);
+    expect(dotted).toContain("com Exemplo S.A. O Município");
+    expect(dotted).not.toContain("..");
+    expect(simple("Exemplo, Limitada")).toContain("com Exemplo, Limitada. ");
+  });
+
   it("abre um concurso com a data-limite", () => {
     const summary = summarizeSource({ url: "https://www.base.gov.pt/p", title: "Anúncio de procedimento: Empreitada de requalificação da escola básica", name: "Município de Torres Vedras", type: "CONCURSO", publishedAt: null, official: true, data: { dataLimite: "05/12/2026", precoBase: 100 } })!;
     expect(summary.simple?.startsWith("Data-limite indicada: 05/12/2026.")).toBe(true);

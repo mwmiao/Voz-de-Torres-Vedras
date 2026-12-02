@@ -174,10 +174,10 @@ export function summarizeContract(contract: ContractInput): SummaryDraft | null 
   const sourceUrl = contract.sources.find((source) => source.official)?.url;
   if (!sourceUrl) return null;
   const title = stripDot(contract.title);
-  const supplier = contract.supplierIsPerson ? "uma pessoa singular, identificada no Portal BASE" : contract.supplierName;
+  const supplier = contract.supplierIsPerson ? "uma pessoa singular, identificada no Portal BASE" : contract.supplierName.trim();
   const when = contract.signedAt ? ` a ${formatDate(contract.signedAt)}` : "";
   const sentences = [
-    `Contrato de ${formatEur(contract.priceEur)} com ${supplier}.`,
+    `Contrato de ${formatEur(contract.priceEur)} com ${supplier}${supplier.endsWith(".") ? "" : "."}`,
     `${subject(contract.awardingBody)} ${isPlural(contract.awardingBody) ? "celebraram-no" : "celebrou-o"}${when}.`,
     `Tipo de procedimento: ${contract.procedureType}${contract.durationDays ? `, com prazo de ${contract.durationDays} dias` : ""}.`,
   ];

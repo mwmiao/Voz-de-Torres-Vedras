@@ -68,6 +68,17 @@ describe("área geográfica", () => {
     expect(detectPlace("Homem residente na Silveira detido em Santa Cruz, Torres Vedras").place?.placeName).toBe("Santa Cruz");
     expect(detectPlace("Fogo num posto de combustível na Silveira, Torres Vedras").place?.placeName).toBe("Silveira");
     expect(detectPlace("Acidente junto à escola da Silveira, Torres Vedras").place?.placeName).toBe("Silveira");
+    expect(detectPlace("Fuga de gás natural na Silveira, Torres Vedras").place?.placeName).toBe("Silveira");
+    expect(detectPlace("Homem natural da Silveira detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem residente na zona da Silveira detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem residente na aldeia do Turcifal detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem residente na vila do Maxial detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem que mora no Turcifal detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Homem que vive no Turcifal detido em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Suspeitos que moram na Silveira detidos em Torres Vedras").place).toBeNull();
+    expect(detectPlace("Casal residente em Runa e no Turcifal detido em Torres Vedras")).toMatchObject({ place: null, multipleFreguesias: false });
+    expect(detectPlace("Homem residente na Silveira, em Santa Cruz, Torres Vedras").place?.placeName).toBe("Santa Cruz");
+    expect(detectPlace("Militares do posto da GNR em Silveira detiveram um homem em Torres Vedras").place).toBeNull();
   });
 });
 

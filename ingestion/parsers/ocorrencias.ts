@@ -86,9 +86,19 @@ const OF = "(?:d[aeo]s?\\s+(?:freguesia\\s+d[aeo]\\s+)?)";
 /** Um ou mais nomes seguidos, como em «de Runa e do Maxial». */
 const NAMES = `${OF}${NAME}(?:\\s*(?:,|\\se)\\s*${OF}?${NAME})*`;
 const INSTITUTION = "(?:bombeiros(?:\\s+(?:voluntarios|municipais|sapadores))?|corporacao(?:\\s+de\\s+bombeiros)?|posto(?:\\s+territorial)?(?:\\s+d[ae]\\s+gnr)?|destacamento(?:\\s+territorial)?|esquadra(?:\\s+d[ae]\\s+psp)?|gnr|psp|centro\\s+de\\s+saude|hospital|junta(?:\\s+de)?)";
-const RESIDENT = "(?:residentes?|moradora?s?|moradores|natural|naturais|reside|residem|residia|com\\s+residencia)";
-const RESIDENT_AT = "(?:(?:em|na|no|nas|nos)\\s+freguesia\\s+|(?:em|na|no|nas|nos|de|da|do)\\s+(?:freguesia\\s+d[aeo]\\s+|localidade\\s+d[aeo]\\s+)?)?";
-const NON_PLACES = [`${INSTITUTION}\\s+${NAMES}`, `${RESIDENT}\\s+${RESIDENT_AT}${NAME}`].map((phrase) => new RegExp(`(?<![a-z0-9])${phrase}(?![a-z0-9])`, "g"));
+/** O posto «em» um lugar também é o nome da instituição. */
+const GNR_POST = "posto(?:\\s+territorial)?\\s+d[ae]\\s+gnr\\s+em";
+const RESIDENT = "(?:residentes?|moradora?s?|moradores|reside|residem|residia|mora|moram|vive|vivem|com\\s+residencia)";
+const RESIDENT_AT = "(?:(?:em|na|no|nas|nos)\\s+freguesia\\s+|(?:em|na|no|nas|nos|de|da|do)\\s+(?:(?:freguesia|localidade|zona|aldeia|vila)\\s+d[aeo]\\s+)?)?";
+/** «Natural» só indica a origem antes de «de», «da» ou «do»: «gás natural na Silveira» é um lugar. */
+const BORN_AT = "(?:de|da|do)\\s+(?:(?:freguesia|localidade)\\s+d[aeo]\\s+)?";
+const NON_PLACES = [
+  `${INSTITUTION}\\s+${NAMES}`,
+  `${GNR_POST}\\s+${NAME}`,
+  // Várias moradas só se juntam com «e»: depois de uma vírgula pode vir o lugar da ocorrência.
+  `${RESIDENT}\\s+${RESIDENT_AT}${NAME}(?:\\s+e\\s+${RESIDENT_AT}${NAME})*`,
+  `(?:natural|naturais)\\s+${BORN_AT}${NAME}(?:\\s+e\\s+(?:${BORN_AT})?${NAME})*`,
+].map((phrase) => new RegExp(`(?<![a-z0-9])${phrase}(?![a-z0-9])`, "g"));
 
 // Nomes de instituições («Bombeiros do Maxial») e moradas de pessoas («residente no Turcifal») não dizem onde aconteceu.
 /** Troca essas expressões por espaços, para as posições no texto não mudarem. */

@@ -71,7 +71,7 @@ export function IncidentCard({ incident, highlighted, onShowOnMap }: { incident:
         </dd>
         <dt className="text-muted">Fonte</dt>
         <dd>
-          {incident.sourceName}<span className="text-muted">(nível {SOURCE_TIER_NUMBER[incident.sourceTier]}: {SOURCE_TIER_LABEL[incident.sourceTier].toLowerCase()})</span>, publicado a {formatShortDate(incident.publicationDate)}
+          {incident.sourceName} <span className="text-muted">(nível {SOURCE_TIER_NUMBER[incident.sourceTier]}: {SOURCE_TIER_LABEL[incident.sourceTier].toLowerCase()})</span>, publicado a {formatShortDate(incident.publicationDate)}
           {incident.author ? <span className="block text-muted">Autoria indicada na fonte: {incident.author}</span> : null}
         </dd>
         <dt className="text-muted">Verificado</dt>

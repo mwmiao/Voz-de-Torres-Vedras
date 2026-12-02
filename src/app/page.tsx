@@ -18,7 +18,7 @@ import { compareValues } from "@/lib/trends";
 export const dynamic = "force-dynamic";
 
 const TASKS = [
-  { href: "/reunioes", title: "O que foi decidido", text: "Reuniões, votos e documentos" },
+  { href: "/reunioes#decisoes", title: "O que foi decidido", text: "Reuniões, votos e documentos" },
   { href: "/contratos", title: "Como se gasta o dinheiro", text: "Contratos e orçamento" },
   { href: "/alertas", title: "Alertas atuais", text: "Água, trânsito, tempo e serviços" },
   { href: "/dossies", title: "Assuntos em curso", text: "Dossiês: hospital, habitação, impostos" },
@@ -94,7 +94,7 @@ export default async function Home() {
                   <li key={task.href}>
                     <Link href={task.href} className="task-link">
                       <span className="block font-semibold">{task.title}</span>
-                      <span className="block text-sm text-muted">{task.text}</span>
+                      <span className="hidden text-sm text-muted sm:block">{task.text}</span>
                     </Link>
                   </li>
                 ))}
@@ -102,7 +102,7 @@ export default async function Home() {
             </nav>
           </div>
         </section>
-        <Skyline className="relative mt-2 block h-24 w-full md:h-32" />
+        <Skyline className="relative mt-2 hidden h-24 w-full sm:block md:h-32" />
       </div>
 
       <section aria-labelledby="alertas-ativos" className="mx-auto max-w-6xl px-4 pt-6">

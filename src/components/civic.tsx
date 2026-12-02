@@ -129,7 +129,7 @@ export function MetricCard({ label, value, exact, trend, note, source, updated, 
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-1 numeral text-3xl font-semibold">{href ? <Link href={href} className="no-underline hover:underline">{value}</Link> : value}</dd>
       {exact && exact !== value ? <dd className="mt-0.5 text-xs text-muted">Valor exato: {exact}</dd> : null}
-      {trend ?<dd className="mt-1"><TrendText trend={trend} /></dd> : null}
+      {trend ? <dd className="mt-1"><TrendText trend={trend} /></dd> : null}
       {note ? <dd className="mt-1 text-xs text-muted">{note}</dd> : null}
       {source ? <dd className="mt-2 text-xs">Fonte: <ExternalLink href={source.href}>{source.label}</ExternalLink></dd> : null}
       {updated ? <dd className="mt-0.5 text-xs text-muted">Última atualização: {formatDate(updated)}</dd> : null}

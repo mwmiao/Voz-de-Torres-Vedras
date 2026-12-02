@@ -186,6 +186,40 @@ describe("violência doméstica: nunca mais preciso do que a freguesia", () => {
     expect(await applyIncident(incidentContext(), edited)).toBe("UNCHANGED");
   });
 
+  it("uma segunda fonte com a violência doméstica só nas etiquetas reduz o caso à freguesia", async () => {
+    await cleanIncidents();
+    const tagged = report("https://www.badaladas.pt/detido", "Detido em Santa Cruz, Torres Vedras", "Hoje em Santa Cruz, Torres Vedras, num caso de violência doméstica.");
+    expect(tagged.category).toBe("SEGURANCA_PUBLICA");
+    expect(tagged.tags).toContain("Violência doméstica");
+    await applyIncident(incidentContext(), assault);
+    expect((await only()).precision).toBe("LOCALIDADE");
+    await applyIncident(incidentContext(), tagged);
+    const incident = await only();
+    expect(incident.references).toHaveLength(1);
+    expect(incident).toMatchObject({ category: "AGRESSAO", precision: "FREGUESIA", placeName: "Silveira", radiusM: null });
+    expect(incident.flags.split(",")).toContain("violencia-domestica");
+    expect(incident.summary).not.toContain("Santa Cruz");
+  });
+
+  it("uma fonte adicional relida com violência doméstica reduz o caso à freguesia", async () => {
+    await cleanIncidents();
+    const url = "https://www.badaladas.pt/segunda";
+    const title = "Agressão em Santa Cruz, Torres Vedras";
+    await applyIncident(incidentContext(), assault);
+    await applyIncident(incidentContext(), report(url, title, "Hoje em Santa Cruz, Torres Vedras, uma agressão."));
+    const before = await only();
+    expect(before.references.map((item) => item.url)).toEqual([url]);
+    expect(before.precision).toBe("LOCALIDADE");
+
+    const edited = report(url, title, "Hoje em Santa Cruz, Torres Vedras, uma agressão num caso de violência doméstica.");
+    expect(await applyIncident(incidentContext(), edited)).toBe("UPDATED");
+    const incident = await only();
+    expect(incident).toMatchObject({ precision: "FREGUESIA", placeName: "Silveira", radiusM: null });
+    expect(incident.flags.split(",")).toContain("violencia-domestica");
+    expect(incident.summary).not.toContain("Santa Cruz");
+    expect(await applyIncident(incidentContext(), edited)).toBe("UNCHANGED");
+  });
+
   it("a reconciliação corrige ocorrências antigas gravadas com a localidade", async () => {
     await cleanIncidents();
     const start = new Date(now.getTime() - 40 * 86_400_000);

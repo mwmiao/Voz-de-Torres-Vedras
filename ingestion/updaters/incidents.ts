@@ -63,6 +63,18 @@ async function enforceDomesticPrecision(db: PrismaClient, incidentId: string): P
   return true;
 }
 
+/**
+ * Uma fonte adicional indica violência doméstica, talvez só nas etiquetas, que não ficam gravadas com ela:
+ * o indício fica na ocorrência e o lugar desce para a freguesia. Devolve se alguma coisa mudou.
+ */
+async function markDomestic(db: PrismaClient, incidentId: string): Promise<boolean> {
+  const { flags } = await db.incident.findUniqueOrThrow({ where: { id: incidentId }, select: { flags: true } });
+  const marked = withDomesticFlag(flags);
+  if (marked !== flags) await db.incident.update({ where: { id: incidentId }, data: { flags: marked } });
+  const lowered = await enforceDomesticPrecision(db, incidentId);
+  return lowered || marked !== flags;
+}
+
 /** Uma ocorrência gravada, com as suas fontes, nos termos da avaliação. */
 export function assessmentInput(incident: Incident, references: IncidentReference[]): Omit<AssessInput, "now"> {
   return {
@@ -118,7 +130,9 @@ export async function applyIncident(context: ApplyContext, record: IncidentRecor
     const data = { linkPublic: record.linkPublic, engagement: record.engagement, retrievalDate: now, removedAt: null };
     const changed = data.linkPublic !== reference.linkPublic || data.engagement !== reference.engagement || reference.removedAt !== null;
     await db.incidentReference.update({ where: { id: reference.id }, data });
-    return changed ? "UPDATED" : "UNCHANGED";
+    // A publicação pode ter mudado e passar a indicar violência doméstica: a ocorrência fica a sabê-lo.
+    const lowered = isDomesticViolence(record) && (await markDomestic(db, reference.incidentId));
+    return changed || lowered ? "UPDATED" : "UNCHANGED";
   }
 
   // 3. Outra fonte sobre uma ocorrência já registada.
@@ -161,9 +175,8 @@ export async function applyIncident(context: ApplyContext, record: IncidentRecor
       const refinedPlace = domestic ? {} : { ...placeFields(record), geographicArea: record.placeName, summary: neutralSummary(incident.category, record) };
       await db.incident.update({ where: { id: incident.id }, data: { ...refinedPlace, hasTime: record.hasTime || incident.hasTime, incidentStart: record.hasTime ? start : incident.incidentStart } });
     }
-    // O indício pode vir só das etiquetas do relato, que a ocorrência não guarda: fica gravado nela.
-    if (isDomesticViolence(record)) await db.incident.update({ where: { id: incident.id }, data: { flags: withDomesticFlag(incident.flags) } });
-    await enforceDomesticPrecision(db, incident.id);
+    if (isDomesticViolence(record)) await markDomestic(db, incident.id);
+    else await enforceDomesticPrecision(db, incident.id);
     if (duplicateOf) await logIncident(context, "DUPLICADO", record.sourceUrl, `repete ${duplicateOf}: não conta como fonte independente`, incident.key);
     else await logIncident(context, "ATUALIZADO", incident.key, `nova fonte (${record.sourceName}): ${match.agreement.toLowerCase()}, ${match.reason}`, record.sourceUrl);
     return "UPDATED";

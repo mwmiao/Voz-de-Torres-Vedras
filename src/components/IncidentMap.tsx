@@ -262,7 +262,12 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
           const first = group.incidents[0];
           const marker = L.marker(group.latlng, { icon: markerIcon(status, group.incidents.length, offset), keyboard: true, riseOnHover: true }).addTo(markers.current!);
           const ids = group.incidents.map((item) => item.id);
-          marker.on("click", () => callbacks.current.onSelect({ key: group.key, title: first.placeName, location: PRECISION_LABEL[first.precision].toLowerCase(), ids }));
+          const select = () => callbacks.current.onSelect({ key: group.key, title: first.placeName, location: PRECISION_LABEL[first.precision].toLowerCase(), ids });
+          marker.on("click", select);
+          // O Leaflet não transforma o Enter num marcador em clique.
+          marker.on("keypress", (event) => {
+            if ((event as L.LeafletKeyboardEvent).originalEvent.key === "Enter") select();
+          });
           label(marker, group.key, `${VERIFICATION_LABEL[status]}: ${plural(group.incidents.length)} em ${first.placeName}. Mostrar na lista`);
           drawn.current.push({ marker, ids });
           for (const id of ids) reveals.current.set(id, () => instance.panTo(group.latlng));

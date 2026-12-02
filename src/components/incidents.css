@@ -99,9 +99,9 @@
   outline-offset: 2px;
 }
 
-/* Marcador das ocorrências mostradas na lista. */
+/* Marcador das ocorrências mostradas na lista. Depois de um clique, o Leaflet esconde o contorno com um estilo no próprio elemento. */
 .incident-marker.is-selected {
-  outline: 4px solid #f5b700;
+  outline: 4px solid #f5b700 !important;
   outline-offset: 2px;
   z-index: 1000 !important;
 }

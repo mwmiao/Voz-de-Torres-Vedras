@@ -74,7 +74,26 @@ const OTHER_CONCELHOS = ["lourinha", "mafra", "sobral de monte agraco", "cadaval
 /** Só conta um nome de lugar precedido de uma preposição: «Silveira» também é um apelido. */
 const LOCATIVE = "(?:em|na|no|nas|nos|de|da|do|das|dos|freguesia d[aeo]|localidade d[aeo]|lugar d[aeo]|zona d[aeo])";
 
-const placeRegex = (pattern: string) => new RegExp(`(?:^|[^a-z0-9])${LOCATIVE}\\s+${pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^a-z0-9])`, "g");
+const escapeRegex = (pattern: string) => pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const placeRegex = (pattern: string) => new RegExp(`(?:^|[^a-z0-9])${LOCATIVE}\\s+${escapeRegex(pattern)}(?=$|[^a-z0-9])`, "g");
+
+/** Todos os nomes de lugar conhecidos, os mais longos primeiro. */
+const NAME = `(?:${[...LOCALIDADES.flatMap((item) => item.patterns), ...FREGUESIAS.flatMap((item) => item.patterns), ...OTHER_CONCELHOS, "torres vedras"]
+  .sort((a, b) => b.length - a.length)
+  .map(escapeRegex)
+  .join("|")})`;
+const OF = "(?:d[aeo]s?\\s+(?:freguesia\\s+d[aeo]\\s+)?)";
+/** Um ou mais nomes seguidos, como em «de Runa e do Maxial». */
+const NAMES = `${OF}${NAME}(?:\\s*(?:,|\\se)\\s*${OF}?${NAME})*`;
+const INSTITUTION = "(?:bombeiros(?:\\s+(?:voluntarios|municipais|sapadores))?|corporacao(?:\\s+de\\s+bombeiros)?|posto(?:\\s+territorial)?(?:\\s+d[ae]\\s+gnr)?|destacamento(?:\\s+territorial)?|esquadra(?:\\s+d[ae]\\s+psp)?|gnr|psp|centro\\s+de\\s+saude|hospital|junta(?:\\s+de)?)";
+const RESIDENT = "(?:residentes?|moradora?s?|moradores|natural|naturais|reside|residem|residia|com\\s+residencia)";
+const RESIDENT_AT = "(?:(?:em|na|no|nas|nos)\\s+freguesia\\s+|(?:em|na|no|nas|nos|de|da|do)\\s+(?:freguesia\\s+d[aeo]\\s+|localidade\\s+d[aeo]\\s+)?)?";
+const NON_PLACES = [`${INSTITUTION}\\s+${NAMES}`, `${RESIDENT}\\s+${RESIDENT_AT}${NAME}`].map((phrase) => new RegExp(`(?<![a-z0-9])${phrase}(?![a-z0-9])`, "g"));
+
+// Nomes de instituições («Bombeiros do Maxial») e moradas de pessoas («residente no Turcifal») não dizem onde aconteceu.
+/** Troca essas expressões por espaços, para as posições no texto não mudarem. */
+const withoutNonPlaces = (key: string) => NON_PLACES.reduce((text, regex) => text.replace(regex, (match) => " ".repeat(match.length)), key);
+
 const mentions = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])${pattern}(?=$|[^a-z0-9])`).test(key);
 const mentionsAsPlace = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])(?:em|na|no|nas|nos|concelho d[aeo]|freguesia d[aeo]|zona d[aeo])\\s+${pattern}(?=$|[^a-z0-9])`).test(key);
 
@@ -122,16 +141,17 @@ export function detectPlace(text: string): PlaceDetection {
   const key = searchKey(text).replaceAll("-", " ");
   const concelho = mentions(key, "torres vedras");
   const found: { index: number; place: IncidentPlace }[] = [];
+  const located = withoutNonPlaces(key);
   for (const localidade of LOCALIDADES) {
     for (const pattern of localidade.patterns) {
       // A cidade só conta com expressões como «cidade de Torres Vedras», que já incluem a preposição.
       const regex = localidade.name.startsWith("Torres Vedras") ? new RegExp(pattern, "g") : placeRegex(pattern);
-      for (const match of key.matchAll(regex)) found.push({ index: match.index, place: localidadePlace(localidade.name)! });
+      for (const match of located.matchAll(regex)) found.push({ index: match.index, place: localidadePlace(localidade.name)! });
     }
   }
   for (const freguesia of FREGUESIAS) {
     for (const pattern of freguesia.patterns) {
-      for (const match of key.matchAll(placeRegex(pattern))) found.push({ index: match.index, place: freguesiaPlace(freguesia.slug)! });
+      for (const match of located.matchAll(placeRegex(pattern))) found.push({ index: match.index, place: freguesiaPlace(freguesia.slug)! });
     }
   }
   found.sort((a, b) => a.index - b.index);

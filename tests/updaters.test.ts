@@ -4,9 +4,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildIncident } from "../ingestion/parsers/ocorrencias";
 import { exportSnapshot, loadSnapshot } from "../ingestion/snapshot";
-import type { ContractRecord, DocumentRecord } from "../ingestion/types";
+import type { ContractRecord, DocumentRecord, IncidentRecord } from "../ingestion/types";
 import { applyRecord, retireMissingOfficials, type ApplyContext } from "../ingestion/updaters/apply";
+import { applyIncident, reconcileIncidents } from "../ingestion/updaters/incidents";
 
 const directory = mkdtempSync(path.join(tmpdir(), "voz-db-"));
 
@@ -133,6 +135,126 @@ describe("atualização de registos", () => {
     expect(await retireMissingOfficials(context(), ["Ana Exemplo"], "https://www.cm-tvedras.pt/o/composicaocm")).toBe(1);
     expect((await db.official.findUniqueOrThrow({ where: { slug: "rui-exemplo" } })).active).toBe(false);
     expect((await db.official.findUniqueOrThrow({ where: { slug: "ana-exemplo" } })).active).toBe(true);
+  });
+});
+
+describe("violência doméstica: nunca mais preciso do que a freguesia", () => {
+  const incidents = database("ocorrencias.db");
+  const now = new Date("2026-11-02T10:00:00Z");
+  const incidentContext = () => context({ db: incidents, now });
+  const report = (url: string, title: string, text: string) => buildIncident({ url, title, text, published: now, sourceName: new URL(url).hostname, sourceTier: "IMPRENSA", now }) as IncidentRecord;
+  const domestic = report("https://www.badaladas.pt/vd", "Violência doméstica na Silveira, Torres Vedras", "Caso registado hoje na freguesia da Silveira, Torres Vedras.");
+  const assault = report("https://www.jn.pt/agressao", "Agressão em Santa Cruz, Torres Vedras", "Hoje em Santa Cruz, Torres Vedras, uma agressão.");
+
+  const cleanIncidents = async () => {
+    await incidents.incidentReference.deleteMany();
+    await incidents.incidentLog.deleteMany();
+    await incidents.incident.deleteMany();
+  };
+  const only = async () => {
+    expect(await incidents.incident.count()).toBe(1);
+    return incidents.incident.findFirstOrThrow({ include: { references: true } });
+  };
+
+  afterAll(() => incidents.$disconnect());
+
+  it("uma segunda fonte com a localidade não torna o caso mais preciso", async () => {
+    await cleanIncidents();
+    await applyIncident(incidentContext(), domestic);
+    await applyIncident(incidentContext(), assault);
+    const incident = await only();
+    expect(incident).toMatchObject({ precision: "FREGUESIA", placeName: "Silveira" });
+    expect(incident.references.map((item) => item.agreement)).toEqual(["ACRESCENTA"]);
+  });
+
+  it("uma segunda fonte de violência doméstica reduz o caso à freguesia, também depois de a primeira mudar", async () => {
+    await cleanIncidents();
+    await applyIncident(incidentContext(), assault);
+    expect((await only()).precision).toBe("LOCALIDADE");
+    await applyIncident(incidentContext(), domestic);
+    const incident = await only();
+    expect(incident.precision).toBe("FREGUESIA");
+    expect(incident.summary).toContain("Silveira");
+    expect(incident.summary).not.toContain("Santa Cruz");
+
+    const edited = report(assault.sourceUrl, "Agressão em Santa Cruz, Torres Vedras, sob investigação", "Hoje em Santa Cruz, Torres Vedras, uma agressão.");
+    expect(await applyIncident(incidentContext(), edited)).toBe("UPDATED");
+    const updated = await only();
+    expect(updated).toMatchObject({ precision: "FREGUESIA", placeName: "Silveira", geographicArea: "Silveira", radiusM: null });
+    expect(updated.flags.split(",")).toContain("violencia-domestica");
+    expect(updated.summary).not.toContain("Santa Cruz");
+    expect(await applyIncident(incidentContext(), edited)).toBe("UNCHANGED");
+  });
+
+  it("uma segunda fonte com a violência doméstica só nas etiquetas reduz o caso à freguesia", async () => {
+    await cleanIncidents();
+    const tagged = report("https://www.badaladas.pt/detido", "Detido em Santa Cruz, Torres Vedras", "Hoje em Santa Cruz, Torres Vedras, num caso de violência doméstica.");
+    expect(tagged.category).toBe("SEGURANCA_PUBLICA");
+    expect(tagged.tags).toContain("Violência doméstica");
+    await applyIncident(incidentContext(), assault);
+    expect((await only()).precision).toBe("LOCALIDADE");
+    await applyIncident(incidentContext(), tagged);
+    const incident = await only();
+    expect(incident.references).toHaveLength(1);
+    expect(incident).toMatchObject({ category: "AGRESSAO", precision: "FREGUESIA", placeName: "Silveira", radiusM: null });
+    expect(incident.flags.split(",")).toContain("violencia-domestica");
+    expect(incident.summary).not.toContain("Santa Cruz");
+  });
+
+  it("uma fonte adicional relida com violência doméstica reduz o caso à freguesia", async () => {
+    await cleanIncidents();
+    const url = "https://www.badaladas.pt/segunda";
+    const title = "Agressão em Santa Cruz, Torres Vedras";
+    await applyIncident(incidentContext(), assault);
+    await applyIncident(incidentContext(), report(url, title, "Hoje em Santa Cruz, Torres Vedras, uma agressão."));
+    const before = await only();
+    expect(before.references.map((item) => item.url)).toEqual([url]);
+    expect(before.precision).toBe("LOCALIDADE");
+
+    const edited = report(url, title, "Hoje em Santa Cruz, Torres Vedras, uma agressão num caso de violência doméstica.");
+    expect(await applyIncident(incidentContext(), edited)).toBe("UPDATED");
+    const incident = await only();
+    expect(incident).toMatchObject({ precision: "FREGUESIA", placeName: "Silveira", radiusM: null });
+    expect(incident.flags.split(",")).toContain("violencia-domestica");
+    expect(incident.summary).not.toContain("Santa Cruz");
+    expect(await applyIncident(incidentContext(), edited)).toBe("UNCHANGED");
+  });
+
+  it("a reconciliação corrige ocorrências antigas gravadas com a localidade", async () => {
+    await cleanIncidents();
+    const start = new Date(now.getTime() - 40 * 86_400_000);
+    const url = "https://www.badaladas.pt/antiga";
+    const row = await incidents.incident.create({
+      data: {
+        key: url,
+        category: "VIOLENCIA_DOMESTICA",
+        summary: "Caso de violência doméstica na zona de Santa Cruz.",
+        sourceName: "Badaladas",
+        sourceTier: "IMPRENSA",
+        independenceKey: "badaladas.pt",
+        incidentStart: start,
+        verificationStatus: "REPORTADO",
+        firstReportedAt: start,
+        lastCheckedAt: start,
+        freguesiaSlug: "silveira",
+        placeName: "Santa Cruz",
+        precision: "LOCALIDADE",
+        latitude: 39.1351,
+        longitude: -9.3817,
+        radiusM: 900,
+        contentHash: "antigo",
+        sourceId: "teste",
+        sourceUrl: url,
+        publicationDate: start,
+        retrievalDate: start,
+        geographicArea: "Santa Cruz",
+      },
+    });
+    await reconcileIncidents(incidents, { now, runStartedAt: now, decisions: new Map() });
+    const incident = await incidents.incident.findUniqueOrThrow({ where: { id: row.id } });
+    expect(incident).toMatchObject({ precision: "FREGUESIA", placeName: "Silveira", geographicArea: "Silveira", radiusM: null, flags: "violencia-domestica", contentHash: "antigo" });
+    expect(incident.summary).toBe("Caso de violência doméstica na área da freguesia de Silveira.");
+    expect((await incidents.incidentLog.findMany()).map((entry) => entry.reason)).toEqual(["lugar reduzido à freguesia: violência doméstica"]);
   });
 });
 

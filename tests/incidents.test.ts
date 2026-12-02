@@ -365,6 +365,16 @@ describe("montagem única de relatos", () => {
     expect(assembleIncident(source(), facts({ personalData: ["idade"] }), now)).toMatchObject({ linkPublic: false, linkNote: expect.stringMatching(/dados pessoais/) });
   });
 
+  it("com a etiqueta de violência doméstica, o lugar não passa da freguesia", () => {
+    const record = assembleIncident(source({ sourceTier: "IMPRENSA", url: "https://www.badaladas.pt/a" }), facts({ category: "SEGURANCA_PUBLICA", tags: ["Violência doméstica"] }), now) as IncidentRecord;
+    expect(record).toMatchObject({ precision: "FREGUESIA", placeName: "Silveira" });
+    expect(record.flags).toContain("violencia-domestica");
+  });
+
+  it("sem violência doméstica, a localidade mantém-se", () => {
+    expect(assembleIncident(source({ sourceTier: "IMPRENSA", url: "https://www.badaladas.pt/a" }), facts(), now)).toMatchObject({ precision: "LOCALIDADE", placeName: "Santa Cruz", flags: [] });
+  });
+
   it("recusa um registo comunitário sem data ou só com o concelho, como num artigo", () => {
     expect(assembleIncident(source(), facts({ incidentStart: null }), now)).toMatchObject({ kind: "incident-rejected", reason: "sem data da ocorrência" });
     const concelho = { freguesiaSlug: CONCELHO, placeName: "Concelho de Torres Vedras", precision: "CONCELHO" as const, latitude: 39.1049, longitude: -9.2604, radiusM: null };

@@ -75,7 +75,7 @@ Requested focus: readability, so that each page gets the main point to the reade
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
 | 014  | Headline amounts read at a glance | P1 | S | — | DONE (merged into `advisor/readability-plans`, dbc05e8) |
-| 015  | Summary cards state each fact once | P1 | S | — | TODO |
+| 015  | Summary cards state each fact once | P1 | S | — | DONE (merged into `advisor/readability-plans`, a619a3e) |
 | 016  | Summaries open with the outcome | P1 | M | 015 | TODO |
 | 017  | Remove doubled labels and per-row dates | P2 | S | — | TODO |
 | 018  | Phone readers reach the content sooner | P1 | M | — | TODO |

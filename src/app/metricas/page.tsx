@@ -66,7 +66,7 @@ export default async function MetricasPage() {
         title="Métricas"
         sections={nav}
       >
-        <p>Contratos, reuniões, orçamento e documentos em números, sem avaliações. As variações comparam o último ano fechado, {complete}, com {previous}.</p>
+        <p>Contratos, reuniões, orçamento e documentos em números, sem avaliações. As variações comparam o último ano fechado, {complete}, com {previous}; {year} ainda está incompleto.</p>
         <LastUpdated date={updated} className="mt-1" />
       </PageHead>
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">

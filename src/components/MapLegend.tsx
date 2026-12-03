@@ -1,7 +1,7 @@
 import { STATUS_CLASS, STATUS_ICON } from "@/lib/incident-status";
 import { VERIFICATION_HELP, VERIFICATION_LABEL, VERIFICATION_STATUSES, WINDOW_DAYS } from "@/lib/incidents";
 
-/** Legenda visível: estados, localização aproximada e limite de 14 dias. */
+/** Legenda: estados e localização aproximada à vista; concelho inteiro e limite de 14 dias nas explicações. */
 export function MapLegend() {
   return (
     <section aria-labelledby="legenda-ocorrencias" className="rounded-lg border border-line bg-surface p-3">
@@ -18,14 +18,6 @@ export function MapLegend() {
         <li className="flex items-center gap-2">
           <span aria-hidden="true" className="inline-block size-6 shrink-0 rounded-full border-2 border-dashed border-record bg-record/10" />
           <span className="font-semibold">Localização aproximada</span>
-        </li>
-        <li className="flex items-center gap-2">
-          <span aria-hidden="true" className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded border-2 border-dashed border-record px-1 text-xs font-bold text-record">TV</span>
-          <span className="font-semibold">Concelho inteiro</span>
-        </li>
-        <li className="flex items-center gap-2">
-          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-6 shrink-0 text-record" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="2" y="3" width="12" height="11" rx="1.5" /><path d="M2 6.5h12M5 1.5v3M11 1.5v3" /></svg>
-          <span className="font-semibold">Limite de {WINDOW_DAYS} dias</span>
         </li>
       </ul>
       <details className="mt-2 text-sm">

@@ -70,7 +70,6 @@ export async function IncidentSection({ id, params }: { id: string; params: Sear
           Só os últimos {WINDOW_DAYS} dias: {formatLongDay(range.min)} a {formatLongDay(range.max)}
         </p>
         <h2 id={id} className="mt-2 font-serif text-2xl font-semibold">Ocorrências recentes</h2>
-        <p className="mt-1 max-w-3xl">{METHOD_INTRO}</p>
       </div>
 
       {incidents.length === 0 ? (
@@ -87,6 +86,8 @@ export async function IncidentSection({ id, params }: { id: string; params: Sear
           bounds={{ min: range.min, max: range.max }}
         />
       )}
+
+      <p className="max-w-3xl text-sm">{METHOD_INTRO}</p>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1 text-xs text-muted">

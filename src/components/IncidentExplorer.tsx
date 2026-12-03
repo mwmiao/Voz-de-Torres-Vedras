@@ -175,14 +175,12 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
         sourceOptions={sourceOptions}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-record-soft px-4 py-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div role="status" aria-live="polite">
-          <p className="font-semibold">
-            {plural(visible.length)}
-            {unconfirmedVisible > 0 ? <span className="font-normal">, das quais {unconfirmedVisible} sem confirmação</span> : null}
-          </p>
           <p className="text-sm">
-            {areaName} · {filters.tipo ? INCIDENT_CATEGORY_LABEL[filters.tipo as keyof typeof INCIDENT_CATEGORY_LABEL] : "todos os tipos"} ·{" "}
+            <strong className="text-base font-semibold">{plural(visible.length)}</strong>
+            {unconfirmedVisible > 0 ? `, das quais ${unconfirmedVisible} sem confirmação` : null} · {areaName} ·{" "}
+            {filters.tipo ? INCIDENT_CATEGORY_LABEL[filters.tipo as keyof typeof INCIDENT_CATEGORY_LABEL] : "todos os tipos"} ·{" "}
             {filters.estado ? VERIFICATION_LABEL[filters.estado as VerificationStatus] : "todos os estados"} ·{" "}
             {filters.fonte ? `fonte: ${filters.fonte}` : "todas as fontes"} ·{" "}
             {range.from === range.to ? formatLongDay(range.from) : `${formatLongDay(range.from)} a ${formatLongDay(range.to)}`}
@@ -197,14 +195,8 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
         ) : null}
       </div>
 
-      <MapLegend />
-
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div id="mapa-ocorrencias" className="space-y-2">
-          <p className="flex gap-2 text-sm">
-            <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0 text-record" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v4M8 4.8v.2" /></svg>
-            <span>{LOCATION_DISCLAIMER}</span>
-          </p>
           <p id="mapa-instrucoes" className="sr-only">
             Mapa interativo. Use a tecla Tab para percorrer os marcadores e Enter para mostrar as ocorrências na lista. Cada marcador indica o estado de verificação. A lista de ocorrências, a seguir ao mapa, tem a mesma informação.
           </p>
@@ -222,6 +214,10 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
               onError={() => setMapFailed(true)}
             />
           )}
+          <p className="flex gap-2 text-sm">
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0 text-record" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v4M8 4.8v.2" /></svg>
+            <span>{LOCATION_DISCLAIMER}</span>
+          </p>
         </div>
 
         <section aria-labelledby="lista-ocorrencias" className="min-w-0" onKeyDown={closeOnEscape}>
@@ -245,6 +241,8 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
           )}
         </section>
       </div>
+
+      <MapLegend />
     </div>
   );
 }

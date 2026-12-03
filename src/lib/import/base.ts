@@ -9,14 +9,20 @@ export type BaseRecord = {
   tipoContrato?: string[] | null;
   tipoprocedimento?: string | null;
   objectoContrato?: string | null;
-  adjudicante?: string[] | null;
-  adjudicatarios?: string[] | null;
+  adjudicante?: BaseEntity[] | null;
+  adjudicatarios?: BaseEntity[] | null;
   dataPublicacao?: string | null;
   dataCelebracaoContrato?: string | null;
   precoContratual?: number | string | null;
+  /** Formato antigo: «código - designação». */
   cpv?: string[] | null;
+  /** Formato novo. */
+  CPV?: { cpvID?: string | null; cpvdescricao?: string | null; CPVObjeto?: string | null }[] | null;
   prazoExecucao?: number | string | null;
 };
+
+/** O conjunto de dados já descreveu uma entidade como texto «NIF - Nome» e como objeto. */
+type BaseEntity = string | { nifEntContrato?: string | null; descEntContrato?: string | null };
 
 export type NormalizedContract = {
   baseId: string;
@@ -52,18 +58,34 @@ function decodeEntities(text: string): string {
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, " ");
 }
 
-/** Entradas no formato "NIF - Nome". */
-function splitEntity(entry: string): { nif: string; name: string } {
+const entityName = (name: string) => decodeEntities(name.trim().replace(/\s+/g, " "));
+
+/** Entradas no formato "NIF - Nome", ou já separadas num objeto. */
+function splitEntity(entry: BaseEntity): { nif: string; name: string } {
+  if (typeof entry !== "string") return { nif: entry.nifEntContrato?.trim() ?? "", name: entityName(entry.descEntContrato ?? "") };
   const index = entry.indexOf(" - ");
-  if (index < 0) return { nif: "", name: decodeEntities(entry.trim()) };
-  return { nif: entry.slice(0, index).trim(), name: decodeEntities(entry.slice(index + 3).trim().replace(/\s+/g, " ")) };
+  if (index < 0) return { nif: "", name: entityName(entry) };
+  return { nif: entry.slice(0, index).trim(), name: entityName(entry.slice(index + 3)) };
 }
 
-/** Datas em dd/mm/aaaa. */
+/** Código e designação da categoria principal. */
+function mainCpv(record: BaseRecord): { code: string; label: string } | null {
+  const item = record.CPV?.find((entry) => entry.CPVObjeto === "Principal") ?? record.CPV?.[0];
+  if (item?.cpvID) return { code: item.cpvID.trim(), label: entityName(item.cpvdescricao ?? "") };
+  if (!record.cpv?.[0]) return null;
+  const { nif, name } = splitEntity(record.cpv[0]);
+  return { code: nif, label: name };
+}
+
+/** Datas em dd/mm/aaaa ou aaaa-mm-dd: o conjunto de dados já usou os dois formatos. */
 export function parseDate(value: string | null | undefined): Date | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value?.trim() ?? "");
-  if (!match) return null;
-  return new Date(Date.UTC(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 12));
+  const text = value?.trim() ?? "";
+  const slashed = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]|$)/.exec(text);
+  const parts = slashed ? [slashed[3], slashed[2], slashed[1]] : iso ? [iso[1], iso[2], iso[3]] : null;
+  if (!parts) return null;
+  const [year, month, day] = parts.map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12));
 }
 
 /** NIF iniciado por 1, 2 ou 3 identifica uma pessoa singular. */
@@ -96,7 +118,7 @@ export function normalizeBaseRecord(record: BaseRecord): NormalizedContract | nu
   const baseId = String(record.idcontrato);
   if (!baseId || !Number.isFinite(price)) return null;
 
-  const cpv = record.cpv?.[0] ? splitEntity(record.cpv[0]) : null;
+  const cpv = mainCpv(record);
   const duration = Number(record.prazoExecucao);
 
   return {
@@ -111,8 +133,8 @@ export function normalizeBaseRecord(record: BaseRecord): NormalizedContract | nu
     supplierIsPerson: hasPerson,
     procedureType: decodeEntities(record.tipoprocedimento ?? "Não indicado"),
     contractType: record.tipoContrato?.[0] ?? null,
-    cpvCode: cpv?.nif ?? null,
-    cpvLabel: cpv?.name ?? null,
+    cpvCode: cpv?.code ?? null,
+    cpvLabel: cpv?.label ?? null,
     priceEur: price,
     signedAt: parseDate(record.dataCelebracaoContrato),
     publishedAt: parseDate(record.dataPublicacao),

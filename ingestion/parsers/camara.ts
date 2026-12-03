@@ -49,7 +49,7 @@ export function isMeetingEdital(title: string): boolean {
 export function parseEditalMeeting(html: string, url: string, title: string): MeetingRecord | null {
   const $ = cheerio.load(html);
   const text = cleanText($(".paginaDetail").first().text());
-  const pattern = new RegExp(`no dia (\\d{1,2}) de ${MONTH_PATTERN} de (\\d{4})[^.]*?pelas (\\d{1,2})h(\\d{2})?m?,?\\s*(?:(?:no|na|nas|nos) (.+?)(?:, na qual|, com a seguinte|\\.|;))?`, "i");
+  const pattern = new RegExp(`no dia (\\d{1,2}) de ${MONTH_PATTERN} de (\\d{4})[^.]*?pelas (\\d{1,2})h(\\d{2})?m?,?\\s*(?:(?:no|na|nas|nos) (?!qual\\b)(.+?)(?:, na qual|, com a seguinte|\\.|;))?`, "i");
   const match = pattern.exec(text);
   if (!match) return null;
   const [, day, month, year, hour, minute, location] = match;

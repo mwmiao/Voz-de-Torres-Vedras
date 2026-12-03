@@ -105,7 +105,7 @@ const NON_PLACES = [
 const withoutNonPlaces = (key: string) => NON_PLACES.reduce((text, regex) => text.replace(regex, (match) => " ".repeat(match.length)), key);
 
 const mentions = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])${pattern}(?=$|[^a-z0-9])`).test(key);
-const mentionsAsPlace = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])(?:em|na|no|nas|nos|concelho d[aeo]|freguesia d[aeo]|zona d[aeo])\\s+${pattern}(?=$|[^a-z0-9])`).test(key);
+const mentionsAsPlace = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])(?:em|na|no|nas|nos|concelho d[aeo]s?|freguesia d[aeo]s?|zona d[aeo]s?)\\s+${pattern}(?=$|[^a-z0-9])`).test(key);
 
 export const mentionsConcelho = (text: string) => mentions(searchKey(text), "torres vedras");
 
@@ -242,8 +242,11 @@ export function detectPhase(text: string, category: IncidentCategory): IncidentP
   return null;
 }
 
-/** A fonte nega que a ocorrência tenha acontecido como foi descrita. */
-export const DENIAL = /desment|nao se confirm|falso alarme|nao ha registo|sem registo de|informacao falsa|nao corresponde a verdade|e falsa\b/;
+/**
+ * A fonte nega que a ocorrência tenha acontecido como foi descrita. «Sem registo de feridos» não nega nada:
+ * «não há registo» só conta quando é da própria ocorrência.
+ */
+export const DENIAL = /desment|nao se confirm|falso alarme|nao ha (?:qualquer )?registo de (?:qualquer )?(?:ocorrencia|incendio|acidente|assalto|roubo|furto|agress)|informacao falsa|nao corresponde a verdade|e falsa\b/;
 
 /** Indícios guardados como palavras-chave, nunca como texto. */
 export function detectFlags(text: string): IncidentFlag[] {

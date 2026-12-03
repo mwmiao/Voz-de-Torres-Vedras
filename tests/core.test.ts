@@ -82,6 +82,25 @@ describe("Portal BASE", () => {
     expect(contract?.supplierNif).toBeNull();
   });
 
+  it("lê o formato com entidades e categorias em objetos e datas em aaaa-mm-dd", () => {
+    const current = {
+      ...record,
+      adjudicante: [{ nifEntContrato: "502173653", descEntContrato: "Município de Torres Vedras" }],
+      adjudicatarios: [{ nifEntContrato: "504774697", descEntContrato: "Joaquim Fernandes Marques &amp; Filho, S.A." }],
+      dataCelebracaoContrato: "2026-03-11",
+      dataPublicacao: "2026-03-12",
+      cpv: undefined,
+      CPV: [
+        { cpvID: "45000000-7", cpvdescricao: "Construção", CPVObjeto: "Secundário" },
+        { cpvID: "45214210-5", cpvdescricao: "Construção de escolas primárias", CPVObjeto: "Principal" },
+      ],
+    };
+    expect(normalizeBaseRecord(current)).toEqual(normalizeBaseRecord({ ...record, dataPublicacao: "12/03/2026" }));
+    const person = normalizeBaseRecord({ ...current, adjudicatarios: [{ nifEntContrato: "-", descEntContrato: "Maria Exemplo" }] });
+    expect(person?.supplierIsPerson).toBe(true);
+    expect(JSON.stringify(person)).not.toContain("Maria");
+  });
+
   it("reconhece NIF e datas", () => {
     expect(isPersonNif("212345678")).toBe(true);
     expect(isPersonNif("502173653")).toBe(false);

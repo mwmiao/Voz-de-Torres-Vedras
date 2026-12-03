@@ -15,9 +15,10 @@ type Props = {
   focusRequest: { id: string; seq: number } | null;
   /** Ocorrências escolhidas: os respetivos marcadores ficam destacados. */
   selectedIds: string[];
+  /** Lugar escolhido no mapa, se houver. */
+  selectedKey: string | null;
   onSelect: (selection: Selection) => void;
   onClear: () => void;
-  onFreguesia: (slug: string) => void;
   onError: () => void;
 };
 
@@ -26,6 +27,7 @@ const CLUSTER_PX = 46;
 const BOUNDS: [L.LatLngTuple, L.LatLngTuple] = [[38.99, -9.44], [39.23, -9.11]];
 const INK = "#1b4965";
 const CONCELHO_KEY = "concelho";
+const AREA_PREFIX = "area:";
 
 type Group = { key: string; latlng: L.LatLng; incidents: PublicIncident[] };
 /** Um lugar pode ter vários estados: cada estado tem o seu marcador, lado a lado. */
@@ -93,7 +95,7 @@ function markerIcon(status: VerificationStatus | null, count: number, offsetX = 
   });
 }
 
-export default function IncidentMap({ incidents, freguesia, focusRequest, selectedIds, onSelect, onClear, onFreguesia, onError }: Props) {
+export default function IncidentMap({ incidents, freguesia, focusRequest, selectedIds, selectedKey, onSelect, onClear, onError }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const boundaries = useRef<L.GeoJSON | null>(null);
@@ -104,10 +106,10 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
   /** Marcadores desenhados, com as ocorrências de cada um, para destacar os escolhidos. */
   const drawn = useRef<{ marker: L.Marker; ids: string[] }[]>([]);
   const concelhoButton = useRef<HTMLButtonElement | null>(null);
-  const callbacks = useRef({ onSelect, onClear, onFreguesia, onError });
-  const state = useRef({ incidents, freguesia, selectedIds });
-  callbacks.current = { onSelect, onClear, onFreguesia, onError };
-  state.current = { incidents, freguesia, selectedIds };
+  const callbacks = useRef({ onSelect, onClear, onError });
+  const state = useRef({ incidents, freguesia, selectedIds, selectedKey });
+  callbacks.current = { onSelect, onClear, onError };
+  state.current = { incidents, freguesia, selectedIds, selectedKey };
 
   // O mapa é criado uma vez; os dados mudam depois por camadas.
   useEffect(() => {
@@ -142,6 +144,23 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
       return button;
     };
     control.addTo(instance);
+    // Fica por baixo dos botões de zoom: desfaz a escolha e volta ao enquadramento inicial.
+    const reset = new L.Control({ position: "topright" });
+    reset.onAdd = () => {
+      const button = L.DomUtil.create("button", "leaflet-bar incident-reset");
+      button.type = "button";
+      button.textContent = "Ver tudo";
+      button.setAttribute("aria-label", "Ver o concelho inteiro");
+      L.DomEvent.disableClickPropagation(button);
+      L.DomEvent.on(button, "click", () => {
+        callbacks.current.onClear();
+        fitArea();
+        // O marcador que recebia o foco pode desaparecer com o redesenho: o foco fica no botão.
+        button.focus({ preventScroll: true });
+      });
+      return button;
+    };
+    reset.addTo(instance);
     markers.current = L.layerGroup().addTo(instance);
     map.current = instance;
 
@@ -161,7 +180,7 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
           style: () => ({ color: INK, weight: 1, opacity: 0.6, fillOpacity: 0.04 }),
           onEachFeature: (feature, layer) => {
             layer.bindTooltip(String(feature.properties?.name ?? ""), { sticky: true, direction: "top" });
-            layer.on("click", () => callbacks.current.onFreguesia(String(feature.properties?.slug ?? "")));
+            layer.on("click", () => selectArea(String(feature.properties?.slug ?? ""), String(feature.properties?.name ?? "")));
           },
         }).addTo(instance);
         boundaries.current.bringToBack();
@@ -172,7 +191,12 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
         if (alive) callbacks.current.onError();
       });
 
-    instance.on("zoomend", () => drawMarkers());
+    instance.on("zoomend", () => {
+      // O nível de zoom fica visível no elemento, para os testes no navegador.
+      instance.getContainer().dataset.zoom = String(instance.getZoom());
+      drawMarkers();
+    });
+    instance.getContainer().dataset.zoom = String(instance.getZoom());
     return () => {
       alive = false;
       instance.remove();
@@ -194,7 +218,17 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
       // Ocorrência só com a freguesia: a área inteira fica assinalada, com tracejado.
       else if (withIncidents.has(slug)) path.setStyle({ weight: 1.5, opacity: 0.8, fillOpacity: 0.1, fillColor: INK, dashArray: "4 4" });
       else path.setStyle({ weight: 1, opacity: 0.6, fillOpacity: 0.04, fillColor: INK, dashArray: undefined });
+      // Freguesia escolhida no mapa: o mesmo contorno da filtrada, sem esbater as outras.
+      if (state.current.selectedKey === AREA_PREFIX + slug) path.setStyle({ weight: 3, opacity: 1, fillOpacity: 0.12, fillColor: INK, dashArray: undefined });
     });
+  }
+
+  /** Um clique na área mostra as ocorrências na lista, sem filtrar; um segundo clique desfaz. */
+  function selectArea(slug: string, name: string) {
+    const key = AREA_PREFIX + slug;
+    if (state.current.selectedKey === key) return callbacks.current.onClear();
+    const ids = state.current.incidents.filter((item) => item.freguesiaSlug === slug).map((item) => item.id);
+    callbacks.current.onSelect({ key, title: `Freguesia de ${name}`, location: "freguesia", ids });
   }
 
   function concelhoIncidents() {
@@ -276,16 +310,29 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
         const bounds = L.latLngBounds(members.map((place) => place.latlng));
         const all = members.flatMap((place) => place.byStatus.flatMap((group) => group.incidents));
         const names = [...new Set(members.map((place) => place.byStatus[0].incidents[0].placeName))];
-        const marker = L.marker(bounds.getCenter(), { icon: markerIcon(null, all.length), keyboard: true })
-          .on("click", () => instance.fitBounds(bounds.pad(0.6), { maxZoom: 14 }))
-          .addTo(markers.current);
-        label(marker, members.map((place) => place.key).join(";"), `${plural(all.length)} em ${names.join(", ")} (${statusBreakdown(all)}). Aproximar o mapa`);
-        drawn.current.push({ marker, ids: all.map((item) => item.id) });
+        const marker = L.marker(bounds.getCenter(), { icon: markerIcon(null, all.length), keyboard: true }).addTo(markers.current);
+        const key = `grupo:${members.map((place) => place.key).join("|")}`;
+        const ids = all.map((item) => item.id);
+        const select = () => {
+          callbacks.current.onSelect({ key, title: names.join(", "), location: "vários lugares", ids });
+          instance.fitBounds(bounds.pad(0.6), { maxZoom: 14 });
+        };
+        marker.on("click", select);
+        marker.on("keypress", (event) => {
+          if ((event as L.LeafletKeyboardEvent).originalEvent.key === "Enter") select();
+        });
+        label(marker, key, `${plural(all.length)} em ${names.join(", ")} (${statusBreakdown(all)}). Mostrar na lista e aproximar`);
+        drawn.current.push({ marker, ids });
         // Uma ocorrência num grupo mostra-se depois de aproximar: o redesenho regista o marcador próprio.
         for (const incident of all) {
           reveals.current.set(incident.id, () => {
-            instance.once("zoomend", () => reveals.current.get(incident.id)?.());
-            instance.setView([incident.latitude, incident.longitude], 14);
+            const target = L.latLng(incident.latitude, incident.longitude);
+            // Já perto, o zoom não muda e não há «zoomend» por que esperar: basta deslocar o mapa.
+            if (instance.getZoom() >= 14) instance.panTo(target);
+            else {
+              instance.once("zoomend", () => reveals.current.get(incident.id)?.());
+              instance.setView(target, 14);
+            }
           });
         }
       }
@@ -311,7 +358,7 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
   useEffect(() => {
     paintSelection();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedIds]);
+  }, [selectedIds, selectedKey]);
 
   // Só a mudança de área reenquadra o mapa: mudar o tipo ou as datas não perde o zoom do visitante.
   useEffect(() => fitArea(), [freguesia]);
@@ -339,6 +386,8 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
       role="region"
       aria-label="Mapa de ocorrências recentes no concelho de Torres Vedras"
       aria-describedby="mapa-instrucoes"
+      // Recebe o foco quando o marcador de onde se partiu já não existe.
+      tabIndex={-1}
       onKeyDown={(event) => {
         if (event.key === "Escape") callbacks.current.onClear();
       }}

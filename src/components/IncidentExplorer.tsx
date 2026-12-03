@@ -117,6 +117,8 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
   );
   const unconfirmedVisible = visible.filter((item) => item.verificationStatus === "NAO_CONFIRMADO" || item.verificationStatus === "EM_APURAMENTO").length;
 
+  const areaSlug = place?.key.startsWith("area:") ? place.key.slice("area:".length) : "";
+
   const selectPlace = (next: Selection) => {
     setPlace(next);
     setClosed(new Set());
@@ -128,8 +130,8 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
     if (!place) return;
     setPlace(null);
     const marker = document.querySelector<HTMLElement>(`[data-selection="${CSS.escape(place.key)}"]`);
-    // Se o marcador entretanto se juntou a um grupo, o foco fica no título da lista.
-    (marker ?? listHeading.current)?.focus({ preventScroll: true });
+    // Uma área não tem marcador, e um grupo pode ter-se desfeito: o foco fica no mapa.
+    (marker ?? document.querySelector<HTMLElement>("#mapa-ocorrencias .incident-map") ?? listHeading.current)?.focus({ preventScroll: true });
   };
 
   const toggle = (id: string) => {
@@ -208,9 +210,9 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
               freguesia={filters.area}
               focusRequest={focusRequest}
               selectedIds={selectedIds}
+              selectedKey={place?.key ?? null}
               onSelect={selectPlace}
               onClear={clearPlace}
-              onFreguesia={(slug) => update({ area: slug === filters.area ? "" : slug })}
               onError={() => setMapFailed(true)}
             />
           )}
@@ -230,7 +232,12 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
               <button type="button" className="btn-quiet btn-small" onClick={clearPlace}>Voltar à lista completa</button>
             </div>
           ) : null}
-          {visible.length === 0 ? (
+          {areaSlug && areaSlug !== filters.area ? (
+            <button type="button" className="btn-quiet btn-small mt-2" onClick={() => update({ area: areaSlug })}>Filtrar por esta freguesia</button>
+          ) : null}
+          {areaSlug && shown.length === 0 ? (
+            <p className="mt-2 rounded-lg border border-line bg-surface p-4 font-medium">Sem ocorrências nesta freguesia com os filtros atuais.</p>
+          ) : visible.length === 0 ? (
             <div className="mt-2 rounded-lg border border-line bg-surface p-4">
               <p className="font-medium">{filters.tipo || filters.estado || filters.fonte || !fullWindow ? "Nenhuma ocorrência corresponde aos filtros escolhidos." : EMPTY_MESSAGE}</p>
               {filters.tipo || filters.estado || filters.fonte || !fullWindow ? <p className="mt-1 text-sm text-muted">Experimente outro tipo, outro estado ou as últimas duas semanas completas.</p> : null}

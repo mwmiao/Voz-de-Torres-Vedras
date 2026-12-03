@@ -90,3 +90,29 @@ Requested focus: readability, so that each page gets the main point to the reade
 
 - **"Em resumo" on Contratos and Reuniões**, like Orçamento already has. Trade-off: more generated wording to keep accurate.
 - **Hand-written short titles for major items**, clearly marked as editorial. Trade-off: someone has to maintain them.
+
+## Fifth audit: the Segurança map (2026-12-02, commit `ad3a8d6`)
+
+Requested focus: the recent-occurrences map and list on `/seguranca` (usability and interaction), and estimating locations from reports. Done directly. Checked in a browser on a production build with example data (1366×768 and 390×664). Privacy and parsing findings reproduced on a throwaway database. NOT audited: annual crime statistics, screen reader behaviour, dark mode, real touch gestures, the deployed site. Baseline: typecheck and lint clean, 239 tests passing (with locally installed packages older than the lockfile: run `npm ci` first).
+
+| Plan | Title | Priority | Effort | Depends on | Status |
+|------|-------|----------|--------|------------|--------|
+| 022  | Domestic violence cases never go below the parish | P1 | S | — | DONE (merged into `main`, PR #20, 52d99a9) |
+| 023  | Institution names and residences no longer place an incident | P1 | S | 022 | DONE (merged into `main`, PR #21, fdff376) |
+| 024  | Synced compact list instead of map popups | P1 | M | — | DONE (branch `advisor/024-map-selection-panel`, 42581e8, merged into `advisor/readability-plans`) |
+| 025  | Map first; area and group clicks are predictable and reversible | P1 | M | 024 | TODO |
+| 026  | Recognise more villages and neighbourhoods | P2 | M | 022, 023 | TODO (needs permission to download OpenStreetMap data) |
+
+- Two independent tracks: 022 → 023 → 026 (ingestion) and 024 → 025 (interface). The tracks can run in parallel.
+- 022 and 023 describe privacy gaps and this repository is public: merge their fixes together with, or before, publishing these plan files.
+
+### Direction options (not planned)
+
+- **Show incident type on markers** (finding not selected): markers show only verification status. Must stay readable without colour.
+- **Road-line highlight** for reports that name only a road (EN8-2, A8): honest where a pin would not be. Needs a static road file from OpenStreetMap.
+- **Named public places** (beaches, ports, industrial parks) as 400 m areas from a hand-checked list, reliable sources only.
+- **Show the basis of a location**: which place name the source used.
+
+### Considered and rejected
+
+- Street or address geocoding, or an external geocoding service: suggests certainty the reports do not support and risks pointing at homes.

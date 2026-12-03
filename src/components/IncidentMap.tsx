@@ -2,19 +2,21 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useRef } from "react";
 import type { VerificationStatus } from "@prisma/client";
 import { STATUS_CLASS, statusSvg } from "@/lib/incident-status";
-import { BOUNDARIES_URL, CONCELHO_NAME, CONCELHO_POINT, PRECISION_LABEL, VERIFICATION_LABEL, VERIFICATION_STATUSES, type PublicIncident } from "@/lib/incidents";
-import { IncidentPopup, type PopupContent } from "./IncidentPopup";
+import { BOUNDARIES_URL, CONCELHO_NAME, PRECISION_LABEL, VERIFICATION_LABEL, VERIFICATION_STATUSES, type PublicIncident } from "@/lib/incidents";
+import type { Selection } from "./IncidentExplorer";
 
 type Props = {
   incidents: PublicIncident[];
   freguesia: string;
   /** Pedido da lista para mostrar uma ocorrência; `seq` permite repetir o mesmo pedido. */
   focusRequest: { id: string; seq: number } | null;
-  onShowInList: (id: string) => void;
+  /** Ocorrências escolhidas: os respetivos marcadores ficam destacados. */
+  selectedIds: string[];
+  onSelect: (selection: Selection) => void;
+  onClear: () => void;
   onFreguesia: (slug: string) => void;
   onError: () => void;
 };
@@ -23,13 +25,13 @@ type Props = {
 const CLUSTER_PX = 46;
 const BOUNDS: [L.LatLngTuple, L.LatLngTuple] = [[38.99, -9.44], [39.23, -9.11]];
 const INK = "#1b4965";
+const CONCELHO_KEY = "concelho";
 
 type Group = { key: string; latlng: L.LatLng; incidents: PublicIncident[] };
 /** Um lugar pode ter vários estados: cada estado tem o seu marcador, lado a lado. */
 type Place = { key: string; latlng: L.LatLng; byStatus: Group[]; count: number };
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-const POPUP_OPTIONS = { maxWidth: 320, minWidth: 240, autoPanPadding: L.point(24, 24) };
 const plural = (count: number) => (count === 1 ? "1 ocorrência" : `${count} ocorrências`);
 const placeKey = (incident: Pick<PublicIncident, "latitude" | "longitude">) => `${incident.latitude},${incident.longitude}`;
 const groupKey = (incident: Pick<PublicIncident, "latitude" | "longitude" | "verificationStatus">) => `${placeKey(incident)}|${incident.verificationStatus}`;
@@ -88,26 +90,24 @@ function markerIcon(status: VerificationStatus | null, count: number, offsetX = 
     html: `<span aria-hidden="true">${status ? statusSvg(status) : ""}${badge}</span>`,
     iconSize: [size, size],
     iconAnchor: [size / 2 - offsetX, size / 2],
-    popupAnchor: [offsetX, -size / 2],
   });
 }
 
-export default function IncidentMap({ incidents, freguesia, focusRequest, onShowInList, onFreguesia, onError }: Props) {
+export default function IncidentMap({ incidents, freguesia, focusRequest, selectedIds, onSelect, onClear, onFreguesia, onError }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const boundaries = useRef<L.GeoJSON | null>(null);
   const markers = useRef<L.LayerGroup | null>(null);
   const zones = useRef<L.LayerGroup | null>(null);
-  /** Como abrir os detalhes de cada ocorrência, conforme o lugar onde ficou desenhada. */
-  const openers = useRef(new Map<string, () => void>());
+  /** Como mostrar no mapa cada ocorrência, conforme o lugar onde ficou desenhada. */
+  const reveals = useRef(new Map<string, () => void>());
+  /** Marcadores desenhados, com as ocorrências de cada um, para destacar os escolhidos. */
+  const drawn = useRef<{ marker: L.Marker; ids: string[] }[]>([]);
   const concelhoButton = useRef<HTMLButtonElement | null>(null);
-  /** Popup aberto: o elemento onde o React desenha o conteúdo, e o que fazer ao fechar. */
-  const [open, setOpen] = useState<(PopupContent & { element: HTMLElement }) | null>(null);
-  const current = useRef<{ popup: L.Popup; onClose: () => void } | null>(null);
-  const callbacks = useRef({ onShowInList, onFreguesia, onError });
-  const state = useRef({ incidents, freguesia, selectedId: focusRequest?.id ?? null });
-  callbacks.current = { onShowInList, onFreguesia, onError };
-  state.current = { incidents, freguesia, selectedId: focusRequest?.id ?? null };
+  const callbacks = useRef({ onSelect, onClear, onFreguesia, onError });
+  const state = useRef({ incidents, freguesia, selectedIds });
+  callbacks.current = { onSelect, onClear, onFreguesia, onError };
+  state.current = { incidents, freguesia, selectedIds };
 
   // O mapa é criado uma vez; os dados mudam depois por camadas.
   useEffect(() => {
@@ -136,7 +136,8 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
       button.type = "button";
       button.hidden = true;
       L.DomEvent.disableClickPropagation(button);
-      L.DomEvent.on(button, "click", () => openConcelho());
+      L.DomEvent.on(button, "click", () => selectConcelho());
+      button.dataset.selection = CONCELHO_KEY;
       concelhoButton.current = button;
       return button;
     };
@@ -164,7 +165,7 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
           },
         }).addTo(instance);
         boundaries.current.bringToBack();
-        styleBoundaries();
+        paintSelection();
         fitArea();
       })
       .catch(() => {
@@ -172,18 +173,6 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
       });
 
     instance.on("zoomend", () => drawMarkers());
-    instance.on("popupclose", (event) => {
-      if (current.current?.popup !== event.popup) return;
-      const { onClose } = current.current;
-      current.current = null;
-      setOpen(null);
-      onClose();
-    });
-    instance.on("popupopen", (event) => {
-      const close = event.popup.getElement()?.querySelector<HTMLAnchorElement>(".leaflet-popup-close-button");
-      close?.setAttribute("aria-label", "Fechar detalhes");
-      close?.setAttribute("title", "Fechar detalhes");
-    });
     return () => {
       alive = false;
       instance.remove();
@@ -208,33 +197,35 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
     });
   }
 
-  /** Todos os popups abrem por aqui: o conteúdo é desenhado pelo React, no elemento do Leaflet. */
-  function openPopup(content: PopupContent, latlng: L.LatLngExpression, offset: L.Point, onClose: () => void) {
-    const instance = map.current;
-    if (!instance) return;
-    instance.closePopup();
-    const element = document.createElement("div");
-    const popup = L.popup({ ...POPUP_OPTIONS, offset }).setLatLng(latlng).setContent(element);
-    current.current = { popup, onClose };
-    popup.openOn(instance);
-    setOpen({ ...content, element });
-  }
-
   function concelhoIncidents() {
     return state.current.incidents.filter((item) => item.precision === "CONCELHO");
   }
 
+  function fitConcelho() {
+    map.current?.fitBounds(boundaries.current?.getBounds() ?? BOUNDS, { padding: [12, 12] });
+  }
+
   /** Ocorrências sem freguesia: o concelho inteiro fica realçado, sem marcador. */
-  function openConcelho() {
-    const instance = map.current;
+  function selectConcelho() {
     const items = concelhoIncidents();
-    if (!instance || items.length === 0) return;
-    instance.fitBounds(boundaries.current?.getBounds() ?? BOUNDS, { padding: [12, 12] });
-    boundaries.current?.eachLayer((layer) => (layer as L.Path).setStyle({ weight: 2.5, opacity: 1, dashArray: "6 4", fillOpacity: 0.12, fillColor: INK }));
-    openPopup({ title: CONCELHO_NAME, location: "concelho: a fonte não indica a freguesia", incidents: items }, CONCELHO_POINT, L.point(0, 7), () => {
-      styleBoundaries();
-      concelhoButton.current?.focus({ preventScroll: true });
-    });
+    if (!map.current || items.length === 0) return;
+    fitConcelho();
+    callbacks.current.onSelect({ key: CONCELHO_KEY, title: CONCELHO_NAME, location: "concelho: a fonte não indica a freguesia", ids: items.map((item) => item.id) });
+  }
+
+  /** Destaca os marcadores das ocorrências escolhidas; só com o concelho, realça o concelho inteiro. */
+  function paintSelection() {
+    const ids = new Set(state.current.selectedIds);
+    for (const item of drawn.current) {
+      const selected = item.ids.some((id) => ids.has(id));
+      const element = item.marker.getElement();
+      element?.classList.toggle("is-selected", selected);
+      element?.setAttribute("aria-pressed", String(selected));
+    }
+    const chosen = state.current.incidents.filter((item) => ids.has(item.id));
+    if (chosen.length > 0 && chosen.every((item) => item.precision === "CONCELHO")) {
+      boundaries.current?.eachLayer((layer) => (layer as L.Path).setStyle({ weight: 2.5, opacity: 1, dashArray: "6 4", fillOpacity: 0.12, fillColor: INK }));
+    } else styleBoundaries();
   }
 
   function drawConcelhoButton() {
@@ -244,8 +235,8 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
     button.hidden = items.length === 0;
     const text = `Concelho inteiro: ${plural(items.length)} sem freguesia indicada`;
     button.innerHTML = `<span aria-hidden="true" class="incident-concelho__count">${items.length}</span> ${escape(text)}`;
-    button.setAttribute("aria-label", `${text} (${statusBreakdown(items)}). Abrir detalhes`);
-    for (const incident of items) openers.current.set(incident.id, openConcelho);
+    button.setAttribute("aria-label", `${text} (${statusBreakdown(items)}). Mostrar na lista`);
+    for (const incident of items) reveals.current.set(incident.id, fitConcelho);
   }
 
   function drawMarkers() {
@@ -253,7 +244,8 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
     if (!instance || !markers.current || !zones.current) return;
     markers.current.clearLayers();
     zones.current.clearLayers();
-    openers.current.clear();
+    reveals.current.clear();
+    drawn.current = [];
     drawConcelhoButton();
     const places = groupByPlace(state.current.incidents);
     for (const place of places) {
@@ -269,18 +261,16 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
           const offset = (index - (place.byStatus.length - 1) / 2) * 40;
           const first = group.incidents[0];
           const marker = L.marker(group.latlng, { icon: markerIcon(status, group.incidents.length, offset), keyboard: true, riseOnHover: true }).addTo(markers.current!);
-          const show = () =>
-            openPopup({ title: first.placeName, location: PRECISION_LABEL[first.precision].toLowerCase(), incidents: group.incidents }, group.latlng, L.point(offset, -11), () =>
-              marker.getElement()?.focus({ preventScroll: true }),
-            );
-          marker.on("click", show);
-          label(marker, `${VERIFICATION_LABEL[status]}: ${plural(group.incidents.length)} em ${first.placeName}. Abrir detalhes`);
-          for (const incident of group.incidents) {
-            openers.current.set(incident.id, () => {
-              instance.panTo(group.latlng);
-              show();
-            });
-          }
+          const ids = group.incidents.map((item) => item.id);
+          const select = () => callbacks.current.onSelect({ key: group.key, title: first.placeName, location: PRECISION_LABEL[first.precision].toLowerCase(), ids });
+          marker.on("click", select);
+          // O Leaflet não transforma o Enter num marcador em clique.
+          marker.on("keypress", (event) => {
+            if ((event as L.LeafletKeyboardEvent).originalEvent.key === "Enter") select();
+          });
+          label(marker, group.key, `${VERIFICATION_LABEL[status]}: ${plural(group.incidents.length)} em ${first.placeName}. Mostrar na lista`);
+          drawn.current.push({ marker, ids });
+          for (const id of ids) reveals.current.set(id, () => instance.panTo(group.latlng));
         });
       } else {
         const bounds = L.latLngBounds(members.map((place) => place.latlng));
@@ -289,20 +279,24 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
         const marker = L.marker(bounds.getCenter(), { icon: markerIcon(null, all.length), keyboard: true })
           .on("click", () => instance.fitBounds(bounds.pad(0.6), { maxZoom: 14 }))
           .addTo(markers.current);
-        label(marker, `${plural(all.length)} em ${names.join(", ")} (${statusBreakdown(all)}). Aproximar o mapa`);
-        // Uma ocorrência num grupo abre-se depois de aproximar: o redesenho regista o marcador próprio.
+        label(marker, members.map((place) => place.key).join(";"), `${plural(all.length)} em ${names.join(", ")} (${statusBreakdown(all)}). Aproximar o mapa`);
+        drawn.current.push({ marker, ids: all.map((item) => item.id) });
+        // Uma ocorrência num grupo mostra-se depois de aproximar: o redesenho regista o marcador próprio.
         for (const incident of all) {
-          openers.current.set(incident.id, () => {
-            instance.once("zoomend", () => openers.current.get(incident.id)?.());
+          reveals.current.set(incident.id, () => {
+            instance.once("zoomend", () => reveals.current.get(incident.id)?.());
             instance.setView([incident.latitude, incident.longitude], 14);
           });
         }
       }
     }
+    paintSelection();
   }
 
-  function label(marker: L.Marker, text: string) {
+  /** `key` identifica o marcador, para lhe devolver o foco quando se volta à lista completa. */
+  function label(marker: L.Marker, key: string, text: string) {
     const element = marker.getElement();
+    element?.setAttribute("data-selection", key);
     element?.setAttribute("role", "button");
     element?.setAttribute("aria-label", text);
     element?.setAttribute("title", text);
@@ -310,13 +304,14 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
 
   // Filtros: redesenha marcadores e destaca a área escolhida.
   useEffect(() => {
-    const instance = map.current;
-    if (!instance) return;
-    instance.closePopup();
-    drawMarkers();
-    styleBoundaries();
+    if (map.current) drawMarkers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [incidents, freguesia]);
+
+  useEffect(() => {
+    paintSelection();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedIds]);
 
   // Só a mudança de área reenquadra o mapa: mudar o tipo ou as datas não perde o zoom do visitante.
   useEffect(() => fitArea(), [freguesia]);
@@ -332,42 +327,21 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, onShow
     else if (!selected) instance.fitBounds(boundaries.current?.getBounds() ?? BOUNDS, { padding: [12, 12] });
   }
 
-  // Escolha feita na lista: mostra o lugar e abre os detalhes.
+  // Escolha feita na lista: mostra o lugar no mapa.
   useEffect(() => {
-    if (focusRequest) openers.current.get(focusRequest.id)?.();
+    if (focusRequest) reveals.current.get(focusRequest.id)?.();
   }, [focusRequest]);
-
-  // Depois de o React desenhar o conteúdo, o Leaflet volta a medir o popup.
-  useEffect(() => {
-    current.current?.popup.update();
-  }, [open]);
 
   return (
     <div
       ref={container}
-      className="incident-map h-[58vh] min-h-[320px] w-full rounded-lg border border-line md:h-[520px]"
+      className="incident-map h-[45vh] min-h-[320px] w-full rounded-lg border border-line md:h-[520px]"
       role="region"
       aria-label="Mapa de ocorrências recentes no concelho de Torres Vedras"
       aria-describedby="mapa-instrucoes"
       onKeyDown={(event) => {
-        if (event.key === "Escape") map.current?.closePopup();
+        if (event.key === "Escape") callbacks.current.onClear();
       }}
-    >
-      {open
-        ? createPortal(
-            <IncidentPopup
-              title={open.title}
-              location={open.location}
-              incidents={open.incidents}
-              selectedId={focusRequest?.id ?? null}
-              onShowInList={(id) => {
-                map.current?.closePopup();
-                callbacks.current.onShowInList(id);
-              }}
-            />,
-            open.element,
-          )
-        : null}
-    </div>
+    />
   );
 }

@@ -99,102 +99,63 @@
   outline-offset: 2px;
 }
 
-.incident-popup {
+/* Marcador das ocorrências mostradas na lista. Depois de um clique, o Leaflet esconde o contorno com um estilo no próprio elemento. */
+.incident-marker.is-selected {
+  outline: 4px solid #f5b700 !important;
+  outline-offset: 2px;
+  z-index: 1000 !important;
+}
+
+/* ---------- Lista compacta: uma linha por ocorrência, que se abre no cartão ---------- */
+
+.incident-row {
+  border: 1px solid var(--color-line);
+  border-left: 4px solid var(--color-record);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.incident-row.status-nao-confirmado {
+  border-left: 4px dashed var(--color-ink);
+}
+
+.incident-row.status-em-apuramento {
+  border-left: 4px dashed var(--color-attention);
+}
+
+.incident-row.is-highlighted {
+  outline: 2px solid var(--color-record);
+}
+
+.incident-row > summary {
+  min-height: 56px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.incident-row__head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  vertical-align: middle;
   font-size: 0.875rem;
-  line-height: 1.4;
 }
 
-.incident-popup ul {
-  max-height: min(300px, 45vh);
-  overflow-x: hidden;
-  overflow-y: auto;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.incident-popup p {
-  margin: 0.2rem 0;
-}
-
-.incident-popup__title {
-  font-size: 1rem;
+.incident-row__status {
+  color: var(--color-muted);
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
-.incident-popup__item {
-  border-top: 1px solid var(--color-line);
-  padding: 0.5rem 0;
-}
-
-.incident-popup__item.is-selected {
-  border-left: 3px solid var(--color-record);
-  background: var(--color-record-soft);
-  padding-left: 0.5rem;
-}
-
-.incident-popup__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 0.5rem;
-}
-
-.incident-popup__type {
-  font-weight: 600;
-}
-
-.incident-popup__status {
-  border: 1px solid var(--color-line);
-  border-radius: 4px;
-  padding: 0 0.3rem;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-}
-
-.incident-popup__meta {
+.incident-row__meta {
+  display: block;
   color: var(--color-muted);
   font-size: 0.8rem;
 }
 
-.incident-popup__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.4rem !important;
-}
-
-.incident-popup__source,
-.incident-popup__list {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  border: 1px solid var(--color-edge);
-  border-radius: 6px;
-  background: var(--color-surface);
-  padding: 0.3rem 0.7rem;
-  font-weight: 600;
-  color: var(--color-ink) !important;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.leaflet-popup-content {
-  margin: 0.75rem 1rem;
-}
-
-.leaflet-container .leaflet-popup-content-wrapper {
-  border: 1px solid var(--color-edge);
-  border-left: 3px solid var(--color-record);
-  border-radius: 3px;
-}
-
-.leaflet-container a.leaflet-popup-close-button {
-  width: 36px;
-  height: 36px;
-  font-size: 1.4rem;
-  line-height: 36px;
+.incident-row > .incident-card {
+  border-width: 1px 0 0;
 }
 
 /* ---------- Estados de verificação: forma, ícone e texto, nunca só a cor ---------- */
@@ -369,15 +330,4 @@
   border-radius: 999px;
   background: var(--color-record);
   color: #fff;
-}
-
-.incident-popup .status-badge {
-  margin-bottom: 0.4rem;
-}
-
-.incident-popup__conflict {
-  border: 1px dashed var(--color-muted);
-  border-radius: 4px;
-  padding: 0.2rem 0.4rem;
-  font-weight: 600;
 }

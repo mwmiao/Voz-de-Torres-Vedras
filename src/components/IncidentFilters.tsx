@@ -34,7 +34,8 @@ export function IncidentFilters({ filters, update, freguesias, bounds, range, hy
     <form method="get" action="/seguranca#ocorrencias" className="rounded-lg border border-line bg-surface p-3" onSubmit={(event) => hydrated && event.preventDefault()}>
       <fieldset>
         <legend className="sr-only">Filtrar ocorrências</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        {/* Num ecrã largo, o período fica ao lado das listas, para o mapa aparecer mais cedo. */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_auto]">
           <label className="text-sm font-medium">
             A minha área
             <select name="area" value={filters.area} onChange={(event) => update({ area: event.target.value })} className="field mt-1">
@@ -51,19 +52,19 @@ export function IncidentFilters({ filters, update, freguesias, bounds, range, hy
               ))}
             </select>
           </label>
-        </div>
-        <div className="mt-3">
-          <p id="periodo-rotulo" className="text-sm font-medium">Período <span className="font-normal text-muted">(máximo de {WINDOW_DAYS} dias)</span></p>
-          <div role="group" aria-labelledby="periodo-rotulo" className="mt-1 flex flex-wrap gap-2">
-            {PRESETS.map((preset) => {
-              const from = presetStart(bounds, preset.days);
-              const active = range.from === from && range.to === bounds.max;
-              return (
-                <button key={preset.days} type="button" aria-pressed={active} onClick={() => update({ de: from, ate: bounds.max })} className={`chip ${active ? "chip--active" : ""}`}>
-                  {preset.label}
-                </button>
-              );
-            })}
+          <div className="sm:col-span-2 lg:col-span-1">
+            <p id="periodo-rotulo" className="text-sm font-medium">Período <span className="font-normal text-muted">(máximo de {WINDOW_DAYS} dias)</span></p>
+            <div role="group" aria-labelledby="periodo-rotulo" className="mt-1 flex flex-wrap gap-2">
+              {PRESETS.map((preset) => {
+                const from = presetStart(bounds, preset.days);
+                const active = range.from === from && range.to === bounds.max;
+                return (
+                  <button key={preset.days} type="button" aria-pressed={active} onClick={() => update({ de: from, ate: bounds.max })} className={`chip ${active ? "chip--active" : ""}`}>
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
         <details className="mt-3" open={initiallyOpen}>

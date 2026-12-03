@@ -162,7 +162,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <IncidentFilters
         filters={filters}
         update={update}
@@ -177,9 +177,9 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
         sourceOptions={sourceOptions}
       />
 
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div role="status" aria-live="polite">
-          <p className="text-sm">
+      <div className="text-sm">
+        <div role="status" aria-live="polite" className="inline">
+          <p className="inline">
             <strong className="text-base font-semibold">{plural(visible.length)}</strong>
             {unconfirmedVisible > 0 ? `, das quais ${unconfirmedVisible} sem confirmação` : null} · {areaName} ·{" "}
             {filters.tipo ? INCIDENT_CATEGORY_LABEL[filters.tipo as keyof typeof INCIDENT_CATEGORY_LABEL] : "todos os tipos"} ·{" "}
@@ -188,9 +188,9 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
             {range.from === range.to ? formatLongDay(range.from) : `${formatLongDay(range.from)} a ${formatLongDay(range.to)}`}
           </p>
         </div>
-        {visible.length > 0 ? <a href="#lista-ocorrencias" className="text-sm underline">Saltar o mapa e ver a lista</a> : null}
+        {visible.length > 0 ? <>{" "}<a href="#lista-ocorrencias" className="ml-2 whitespace-nowrap underline">Saltar o mapa e ver a lista</a></> : null}
         {concelhoOnly > 0 ? (
-          <p className="w-full text-sm">
+          <p className="mt-1">
             {concelhoOnly === 1 ? "1 ocorrência não tem freguesia indicada na fonte e só aparece" : `${concelhoOnly} ocorrências não têm freguesia indicada na fonte e só aparecem`} com «Todo o concelho».{" "}
             <button type="button" className="underline" onClick={() => update({ area: "" })}>Ver todo o concelho</button>
           </p>

@@ -100,7 +100,7 @@ Requested focus: the recent-occurrences map and list on `/seguranca` (usability 
 | 022  | Domestic violence cases never go below the parish | P1 | S | — | DONE (merged into `main`, PR #20, 52d99a9) |
 | 023  | Institution names and residences no longer place an incident | P1 | S | 022 | DONE (merged into `main`, PR #21, fdff376) |
 | 024  | Synced compact list instead of map popups | P1 | M | — | DONE (branch `advisor/024-map-selection-panel`, 42581e8, merged into `advisor/readability-plans`) |
-| 025  | Map first; area and group clicks are predictable and reversible | P1 | M | 024 | DONE (branch `advisor/025-map-first`; drag checked only with emulated touch, not on a real phone) |
+| 025  | Map first; area and group clicks are predictable and reversible | P1 | M | 024 | DONE (merged into `main`, PR #23, 3ee4909; drag checked only with emulated touch, not on a real phone) |
 | 026  | Recognise more villages and neighbourhoods | P2 | M | 022, 023 | TODO (needs permission to download OpenStreetMap data) |
 
 - Two independent tracks: 022 → 023 → 026 (ingestion) and 024 → 025 (interface). The tracks can run in parallel.

@@ -89,7 +89,7 @@ test.describe("Segurança", () => {
     const initial = await mapZoom(page);
     await chooseGroup(page);
     await expect.poll(() => mapZoom(page)).toBe("14");
-    const reset = page.getByRole("button", { name: "Ver o concelho inteiro" });
+    const reset = page.getByRole("button", { name: "Ver tudo: o concelho inteiro" });
     const box = (await reset.boundingBox())!;
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
     await reset.click();
@@ -188,6 +188,16 @@ test.describe("Segurança num telemóvel", () => {
   test("o mapa aparece cedo", async ({ page }) => {
     await openMap(page);
     expect((await page.locator(".incident-map").boundingBox())!.y).toBeLessThan(1000);
+  });
+
+  test("o primeiro enquadramento é o mesmo de «Ver tudo»", async ({ page }) => {
+    await openMap(page);
+    // Espera que acabem as animações antes de ler o nível de zoom.
+    await page.waitForTimeout(1000);
+    const first = await mapZoom(page);
+    await page.getByRole("button", { name: "Ver tudo: o concelho inteiro" }).click();
+    await page.waitForTimeout(1000);
+    expect(await mapZoom(page)).toBe(first);
   });
 
   test("depois de escolher o grupo, nada tapa a ligação à fonte", async ({ page }) => {

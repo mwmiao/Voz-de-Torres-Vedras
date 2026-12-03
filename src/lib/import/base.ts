@@ -59,9 +59,10 @@ function splitEntity(entry: string): { nif: string; name: string } {
   return { nif: entry.slice(0, index).trim(), name: decodeEntities(entry.slice(index + 3).trim().replace(/\s+/g, " ")) };
 }
 
-/** Datas em dd/mm/aaaa. */
+/** Datas em dd/mm/aaaa ou aaaa-mm-dd, com ou sem hora: o conjunto de dados usa os dois formatos. */
 export function parseDate(value: string | null | undefined): Date | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value?.trim() ?? "");
+  const text = value?.trim().replace(/^(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1") ?? "";
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})(?:[ T]\d{2}:\d{2}\S*)?$/.exec(text);
   if (!match) return null;
   return new Date(Date.UTC(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 12));
 }

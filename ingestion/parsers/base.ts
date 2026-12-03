@@ -43,9 +43,10 @@ export function parseAnnouncements(rows: RawAnnouncement[]): DocumentRecord[] {
         numero: row.nAnuncio,
         entidade: row.designacaoEntidade,
         modelo: row.modeloAnuncio,
-        tipos: row.tiposContrato,
+        tipos: row.tiposContrato && [...new Set(row.tiposContrato)],
         precoBase: row.PrecoBase === undefined ? undefined : Number(row.PrecoBase),
-        dataLimite: row.DataLimitePropostas,
+        // Mostrado tal como está nos resumos: sempre em dd/mm/aaaa.
+        dataLimite: row.DataLimitePropostas?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1"),
         pecas: row.PecasProcedimento,
       },
     }));

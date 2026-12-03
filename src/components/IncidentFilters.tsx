@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { formatLongDay } from "@/lib/incident-format";
 import { INCIDENT_CATEGORIES, INCIDENT_CATEGORY_LABEL, VERIFICATION_LABEL, VERIFICATION_STATUSES, WINDOW_DAYS } from "@/lib/incidents";
 
@@ -27,11 +28,13 @@ type Props = {
 
 /** Filtros da área, do tipo, do estado, da fonte e do período, também sem JavaScript (formulário GET). */
 export function IncidentFilters({ filters, update, freguesias, bounds, range, hydrated, changed, initiallyCustom, typeCounts, statusCounts, sourceOptions }: Props) {
+  // Abre logo se o endereço já traz um destes filtros; depois é o visitante que decide.
+  const [initiallyOpen] = useState(() => Boolean(filters.estado || filters.fonte || initiallyCustom));
   return (
-    <form method="get" action="/seguranca#ocorrencias" className="rounded-lg border border-line bg-surface p-4" onSubmit={(event) => hydrated && event.preventDefault()}>
+    <form method="get" action="/seguranca#ocorrencias" className="rounded-lg border border-line bg-surface p-3" onSubmit={(event) => hydrated && event.preventDefault()}>
       <fieldset>
         <legend className="sr-only">Filtrar ocorrências</legend>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm font-medium">
             A minha área
             <select name="area" value={filters.area} onChange={(event) => update({ area: event.target.value })} className="field mt-1">
@@ -48,23 +51,6 @@ export function IncidentFilters({ filters, update, freguesias, bounds, range, hy
               ))}
             </select>
           </label>
-          <label className="text-sm font-medium">
-            Estado de verificação
-            <select name="estado" value={filters.estado} onChange={(event) => update({ estado: event.target.value })} className="field mt-1">
-              <option value="">Todos</option>
-              {VERIFICATION_STATUSES.map((status) => (
-                <option key={status} value={status}>{VERIFICATION_LABEL[status]} ({statusCounts[status]})</option>
-              ))}
-            </select>
-          </label>
-          <label className="text-sm font-medium">
-            Fonte
-            <select name="fonte" value={filters.fonte} onChange={(event) => update({ fonte: event.target.value })} className="field mt-1">
-              <option value="">Todas as fontes</option>
-              {sourceOptions.map((name) => <option key={name} value={name}>{name}</option>)}
-              {filters.fonte && !sourceOptions.includes(filters.fonte) ? <option value={filters.fonte}>{filters.fonte}</option> : null}
-            </select>
-          </label>
         </div>
         <div className="mt-3">
           <p id="periodo-rotulo" className="text-sm font-medium">Período <span className="font-normal text-muted">(máximo de {WINDOW_DAYS} dias)</span></p>
@@ -79,21 +65,41 @@ export function IncidentFilters({ filters, update, freguesias, bounds, range, hy
               );
             })}
           </div>
-          <details className="mt-2" open={initiallyCustom}>
-            <summary className="cursor-pointer text-sm text-record underline">Escolher outras datas</summary>
-            <div className="mt-2 grid max-w-md grid-cols-2 gap-3">
-              <label className="text-sm font-medium">
-                De
-                <input type="date" name="de" value={filters.de} min={bounds.min} max={bounds.max} onChange={(event) => update({ de: event.target.value || bounds.min })} className="field mt-1" aria-describedby="limite-datas" />
-              </label>
-              <label className="text-sm font-medium">
-                Até
-                <input type="date" name="ate" value={filters.ate} min={bounds.min} max={bounds.max} onChange={(event) => update({ ate: event.target.value || bounds.max })} className="field mt-1" aria-describedby="limite-datas" />
-              </label>
-            </div>
-            <p id="limite-datas" className="mt-1 text-xs text-muted">Entre {formatLongDay(bounds.min)} e {formatLongDay(bounds.max)}. Datas anteriores não estão disponíveis no mapa.</p>
-          </details>
         </div>
+        <details className="mt-3" open={initiallyOpen}>
+          <summary className="cursor-pointer text-sm text-record underline">Mais filtros</summary>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm font-medium">
+              Estado de verificação
+              <select name="estado" value={filters.estado} onChange={(event) => update({ estado: event.target.value })} className="field mt-1">
+                <option value="">Todos</option>
+                {VERIFICATION_STATUSES.map((status) => (
+                  <option key={status} value={status}>{VERIFICATION_LABEL[status]} ({statusCounts[status]})</option>
+                ))}
+              </select>
+            </label>
+            <label className="text-sm font-medium">
+              Fonte
+              <select name="fonte" value={filters.fonte} onChange={(event) => update({ fonte: event.target.value })} className="field mt-1">
+                <option value="">Todas as fontes</option>
+                {sourceOptions.map((name) => <option key={name} value={name}>{name}</option>)}
+                {filters.fonte && !sourceOptions.includes(filters.fonte) ? <option value={filters.fonte}>{filters.fonte}</option> : null}
+              </select>
+            </label>
+          </div>
+          <p className="mt-3 text-sm font-medium">Escolher outras datas</p>
+          <div className="mt-1 grid max-w-md grid-cols-2 gap-3">
+            <label className="text-sm font-medium">
+              De
+              <input type="date" name="de" value={filters.de} min={bounds.min} max={bounds.max} onChange={(event) => update({ de: event.target.value || bounds.min })} className="field mt-1" aria-describedby="limite-datas" />
+            </label>
+            <label className="text-sm font-medium">
+              Até
+              <input type="date" name="ate" value={filters.ate} min={bounds.min} max={bounds.max} onChange={(event) => update({ ate: event.target.value || bounds.max })} className="field mt-1" aria-describedby="limite-datas" />
+            </label>
+          </div>
+          <p id="limite-datas" className="mt-1 text-xs text-muted">Entre {formatLongDay(bounds.min)} e {formatLongDay(bounds.max)}. Datas anteriores não estão disponíveis no mapa.</p>
+        </details>
         {!hydrated || changed ? (
           <div className="mt-3 flex flex-wrap gap-2">
             {hydrated ? null : <button type="submit" className="btn">Aplicar filtros</button>}

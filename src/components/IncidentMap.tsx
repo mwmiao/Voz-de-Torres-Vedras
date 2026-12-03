@@ -150,7 +150,8 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
       const button = L.DomUtil.create("button", "leaflet-bar incident-reset");
       button.type = "button";
       button.textContent = "Ver tudo";
-      button.setAttribute("aria-label", "Ver o concelho inteiro");
+      // O nome começa pelo texto visível, para o comando por voz o encontrar.
+      button.setAttribute("aria-label", "Ver tudo: o concelho inteiro");
       L.DomEvent.disableClickPropagation(button);
       L.DomEvent.on(button, "click", () => {
         callbacks.current.onClear();
@@ -367,11 +368,12 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
   function fitArea() {
     const instance = map.current;
     const selected = state.current.freguesia;
-    if (!instance) return;
-    const layer = boundaries.current?.getLayers().find((item) => (item as L.GeoJSON & { feature: GeoJSON.Feature }).feature.properties?.slug === selected) as L.Polygon | undefined;
+    // Sem os limites vale o enquadramento de partida: uma animação para outro, ainda a decorrer quando eles chegam, anulava o final.
+    if (!instance || !boundaries.current) return;
+    const layer = boundaries.current.getLayers().find((item) => (item as L.GeoJSON & { feature: GeoJSON.Feature }).feature.properties?.slug === selected) as L.Polygon | undefined;
     if (selected && layer) instance.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 14 });
     // Com os limites carregados, o concelho ocupa o mapa todo, também num ecrã estreito.
-    else if (!selected) instance.fitBounds(boundaries.current?.getBounds() ?? BOUNDS, { padding: [12, 12] });
+    else if (!selected) instance.fitBounds(boundaries.current.getBounds(), { padding: [12, 12] });
   }
 
   // Escolha feita na lista: mostra o lugar no mapa.

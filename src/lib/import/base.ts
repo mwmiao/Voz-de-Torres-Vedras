@@ -77,15 +77,12 @@ function mainCpv(record: BaseRecord): { code: string; label: string } | null {
   return { code: nif, label: name };
 }
 
-/** Datas em dd/mm/aaaa ou aaaa-mm-dd: o conjunto de dados já usou os dois formatos. */
+/** Datas em dd/mm/aaaa ou aaaa-mm-dd, com ou sem hora: o conjunto de dados usa os dois formatos. */
 export function parseDate(value: string | null | undefined): Date | null {
-  const text = value?.trim() ?? "";
-  const slashed = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
-  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]|$)/.exec(text);
-  const parts = slashed ? [slashed[3], slashed[2], slashed[1]] : iso ? [iso[1], iso[2], iso[3]] : null;
-  if (!parts) return null;
-  const [year, month, day] = parts.map(Number);
-  return new Date(Date.UTC(year, month - 1, day, 12));
+  const text = value?.trim().replace(/^(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1") ?? "";
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})(?:[ T]\d{2}:\d{2}\S*)?$/.exec(text);
+  if (!match) return null;
+  return new Date(Date.UTC(Number(match[3]), Number(match[2]) - 1, Number(match[1]), 12));
 }
 
 /** NIF iniciado por 1, 2 ou 3 identifica uma pessoa singular. */

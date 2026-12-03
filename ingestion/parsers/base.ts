@@ -28,12 +28,6 @@ export type RawModification = {
   modifDataPublicacao?: string;
 };
 
-/** A data-limite é mostrada tal como fica gravada: sempre em dd/mm/aaaa. Um texto que não é data fica como veio. */
-function dayMonthYear(value: string | undefined): string | undefined {
-  const date = parseDate(value);
-  return date ? date.toISOString().slice(0, 10).split("-").reverse().join("/") : value;
-}
-
 export function parseAnnouncements(rows: RawAnnouncement[]): DocumentRecord[] {
   return rows
     .filter((row) => MUNICIPAL_NIFS.includes(String(row.nifEntidade)) && row.url && row.descricaoAnuncio)
@@ -51,7 +45,8 @@ export function parseAnnouncements(rows: RawAnnouncement[]): DocumentRecord[] {
         modelo: row.modeloAnuncio,
         tipos: row.tiposContrato && [...new Set(row.tiposContrato)],
         precoBase: row.PrecoBase === undefined ? undefined : Number(row.PrecoBase),
-        dataLimite: dayMonthYear(row.DataLimitePropostas),
+        // Mostrado tal como está nos resumos: sempre em dd/mm/aaaa.
+        dataLimite: row.DataLimitePropostas?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1"),
         pecas: row.PecasProcedimento,
       },
     }));

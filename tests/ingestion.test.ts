@@ -153,6 +153,16 @@ describe("Portal BASE", () => {
     expect(records[0].data?.precoBase).toBe(100.5);
   });
 
+  it("lê os anúncios com datas em aaaa-mm-dd e tipos repetidos como os de antes", () => {
+    const row = { nifEntidade: "502173653", descricaoAnuncio: "Aluguer de fardamento", url: "https://files.diariodarepublica.pt/a.pdf" };
+    const [antes, agora] = parseAnnouncements([
+      { ...row, dataPublicacao: "20/04/2026", DataLimitePropostas: "17/05/2026", tiposContrato: ["Aquisição de bens móveis"] },
+      { ...row, dataPublicacao: "2026-04-20", DataLimitePropostas: "2026-05-17", tiposContrato: ["Aquisição de bens móveis", "Aquisição de bens móveis"] },
+    ]);
+    expect(agora.publishedAt?.toISOString()).toBe("2026-04-20T12:00:00.000Z");
+    expect(agora).toEqual(antes);
+  });
+
   it("só aceita modificações de contratos conhecidos", () => {
     const records = parseModifications(
       [

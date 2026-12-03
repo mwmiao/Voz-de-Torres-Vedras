@@ -104,7 +104,11 @@ describe("Portal BASE", () => {
   it("reconhece NIF e datas", () => {
     expect(isPersonNif("212345678")).toBe(true);
     expect(isPersonNif("502173653")).toBe(false);
+    for (const value of ["31/12/2026", "2026-12-31", "31/12/2026 00:00:00", "2026-12-31T23:59:00"]) {
+      expect(parseDate(value)?.toISOString()).toBe("2026-12-31T12:00:00.000Z");
+    }
     expect(parseDate("31-12-2026")).toBeNull();
+    expect(parseDate("2026-12-31abc")).toBeNull();
   });
 });
 

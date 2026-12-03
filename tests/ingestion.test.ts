@@ -7,6 +7,8 @@ import { filterJsonArray } from "../ingestion/fetchers/open-data";
 import { canonicalUrl, dateFromPath, lisbonDate } from "../ingestion/normalizers";
 import { parseEditalPage, parseFinance, parseMedia } from "../ingestion/parsers/assembleia";
 import { parseAnnouncements, parseModifications } from "../ingestion/parsers/base";
+import { detectFlags, detectPlace, titleFingerprint } from "../ingestion/parsers/ocorrencias";
+import { matchClaim } from "../src/lib/verification";
 import { parseAtasIndex, parseComposicao, parseContratacao, parseEditaisIndex, parseEditalMeeting, parseGestao, parseRegulamentos } from "../ingestion/parsers/camara";
 import { diffFields } from "../ingestion/updaters/diff";
 import { assertMinimum, validateRecord } from "../ingestion/validators";
@@ -298,5 +300,37 @@ describe("cache HTTP resistente", () => {
     http.saveCache();
     expect(Object.keys(readSaved(dir))).toHaveLength(1);
     expect(existsSync(path.join(dir, "http.json.tmp"))).toBe(false);
+  });
+});
+
+describe("regressões da atualização de dados de 3 de dezembro", () => {
+  it("lê anúncios com datas em aaaa-mm-dd, sem tipos repetidos", () => {
+    const [record] = parseAnnouncements([
+      { nifEntidade: "502173653", url: "https://files.diariodarepublica.pt/a.pdf", descricaoAnuncio: "Aquisição de livros", dataPublicacao: "2026-04-20", DataLimitePropostas: "2026-05-17", tiposContrato: ["Aquisição de bens móveis", "Aquisição de bens móveis"] },
+    ]);
+    expect(record.publishedAt?.toISOString()).toBe("2026-04-20T12:00:00.000Z");
+    expect(record.data).toMatchObject({ dataLimite: "17/05/2026", tipos: ["Aquisição de bens móveis"] });
+  });
+
+  it("reconhece «no concelho das Caldas da Rainha»", () => {
+    expect(detectPlace("Colisão no concelho das Caldas da Rainha; ferido levado ao hospital de Torres Vedras.").otherConcelhos).toEqual(["caldas da rainha"]);
+  });
+
+  it("«sem registo de feridos» não é um desmentido", () => {
+    expect(detectFlags("Incêndio numa lavandaria, sem registo de feridos.")).not.toContain("desmentido");
+    expect(detectFlags("Não há registo de feridos.")).not.toContain("desmentido");
+    expect(detectFlags("Não há registo de qualquer assalto, diz a GNR.")).toContain("desmentido");
+  });
+
+  it("não junta ocorrências diferentes que só indicam o concelho", () => {
+    const claim = (title: string) => ({ id: title, category: "INCENDIO" as const, freguesiaSlug: "concelho", placeName: "Concelho de Torres Vedras", precision: "CONCELHO" as const, incidentStart: new Date("2026-11-19T12:00:00Z"), hasTime: false, titleFingerprint: titleFingerprint(title) });
+    const house = claim("Incêndio em habitação deixa casal e dois filhos desalojados em Torres Vedras");
+    expect(matchClaim(claim("Incêndio deflagra em lavandaria em Torres Vedras"), [house])).toBeNull();
+    expect(matchClaim(claim("Incêndio em habitação desaloja casal em Torres Vedras"), [house])?.agreement).toBe("CORROBORA");
+  });
+
+  it("não toma «na qual» por local de uma reunião", () => {
+    const html = `<div class="paginaDetail"><p>Torna público que no dia 24 de novembro de 2026, pelas 9h30, na qual haverá um período de intervenção.</p></div>`;
+    expect(parseEditalMeeting(html, "https://www.cm-tvedras.pt/e", "Edital")?.location).toBeNull();
   });
 });

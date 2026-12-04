@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { Agreement, GeoPrecision, IncidentCategory, IncidentPhase, SourceTier } from "@prisma/client";
 import { classifySourceTier, type AccountEntry } from "@/lib/source-tiers";
-import { type IncidentPlace, type IngestRecord } from "../types";
+import { type CollectStats, type IncidentPlace, type IngestRecord } from "../types";
 import { assertContains, assertMinimum } from "../validators";
 import { assembleIncident, buildIncident, concelhoPlace, firstSentence, looksLikeIncident, type ArticleInput, freguesiaPlace, localidadePlace, mentionsConcelho } from "../parsers/ocorrencias";
 import { GNR_LIST, parseGnrDetail, parseGnrList } from "../parsers/gnr";
@@ -44,10 +44,14 @@ type ArticleAdapter = {
 function articleCollector(adapter: ArticleAdapter): Collector {
   return async (input) => {
     const records: IngestRecord[] = [];
-    const stats = { found: 0, considered: 0 };
+    const stats: CollectStats = { found: 0, considered: 0 };
     const seen = new Set<string>();
     const listed = new Set<string>();
-    for (const stub of await adapter.list(input)) {
+    const stubs = await adapter.list(input);
+    for (const { published } of stubs) {
+      if (published && (!stats.newestAt || published > stats.newestAt)) stats.newestAt = published;
+    }
+    for (const stub of stubs) {
       if (seen.has(stub.url) || !recent(stub.published, input.now)) continue;
       seen.add(stub.url);
       stats.found += 1;

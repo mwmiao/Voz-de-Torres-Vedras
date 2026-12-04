@@ -26,6 +26,11 @@ export function findLastIncidentRun(sourceIds: string[]) {
   return db.dataUpdateLog.findFirst({ where: { sourceId: { in: sourceIds }, status: { not: "ERRO" } }, orderBy: { retrievalDate: "desc" } });
 }
 
+/** Quantas destas origens falharam, no todo ou em parte, na última recolha. */
+export function countTroubledSources(sourceIds: string[]) {
+  return db.dataSourceState.count({ where: { id: { in: sourceIds }, lastStatus: { in: ["ERRO", "PARCIAL"] } } });
+}
+
 /** Tudo o que não está retido para revisão, incluindo o arquivo. */
 export function listIncidentsForExport() {
   return db.incident.findMany({ where: { heldForReview: false }, include: { references: true }, orderBy: { incidentStart: "desc" } });

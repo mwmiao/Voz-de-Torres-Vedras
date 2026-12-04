@@ -11,7 +11,7 @@ import { PrismaClient, type SourceRunStatus } from "@prisma/client";
 import { FREQUENT_GROUPS, SOURCE_CATALOG, type SourceDefinition } from "@/lib/source-catalog";
 import { PoliteHttp } from "./fetchers/http";
 import { AFTER_GROUP } from "./groups";
-import { isDue, selectSources } from "./select";
+import { isDue, selectSources, staleMessage } from "./select";
 import { COLLECTORS } from "./sources";
 import type { CollectStats, IngestRecord } from "./types";
 import { deriveAll } from "./derive";
@@ -85,6 +85,11 @@ async function runSource(db: PrismaClient, http: PoliteHttp, source: SourceDefin
 
     summary.status = summary.failed > 0 ? "PARCIAL" : "OK";
     if (errors.length > 0) summary.message = errors.slice(0, 3).join(" | ");
+    const stale = staleMessage(source, summary.stats, now);
+    if (stale) {
+      summary.status = "PARCIAL";
+      summary.message = summary.message ? `${stale} | ${summary.message}` : stale;
+    }
     await db.dataSourceState.update({
       where: { id: source.id },
       data: {

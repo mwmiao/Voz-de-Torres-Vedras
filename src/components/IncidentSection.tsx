@@ -22,9 +22,10 @@ import {
   windowStart,
 } from "@/lib/incidents";
 import { toPublicIncident } from "@/lib/public-incident";
-import { countArchivedSince, countHeldSince, countOlderIncidents, findLastIncidentRun, listOlderIncidents, listPublicIncidents } from "@/lib/queries/incidents";
+import { countArchivedSince, countHeldSince, countOlderIncidents, countTroubledSources, findLastIncidentRun, listOlderIncidents, listPublicIncidents } from "@/lib/queries/incidents";
 
-const INCIDENT_SOURCES = SOURCE_CATALOG.filter((source) => source.group === "ocorrencias").map((source) => source.id);
+// Só as origens consultadas na rede: o registo à mão é um ficheiro local, lido em cada ciclo.
+const INCIDENT_SOURCES = SOURCE_CATALOG.filter((source) => source.group === "ocorrencias" && source.mode === "automatic" && source.method !== "TRANSCRICAO").map((source) => source.id);
 
 const OLDER_SHOWN = 10;
 
@@ -46,13 +47,14 @@ export async function IncidentSection({ id, params }: { id: string; params: Sear
   const range = clampRange(now, params.de, params.ate);
   // Início da janela com uma hora de margem para a hora de verão: o corte exato faz-se pelo dia civil de Lisboa.
   const since = windowStart(now);
-  const [rows, olderThanWindow, older, archivedRecent, held, lastRun] = await Promise.all([
+  const [rows, olderThanWindow, older, archivedRecent, held, lastRun, troubled] = await Promise.all([
     listPublicIncidents(now),
     countOlderIncidents(now),
     listOlderIncidents(now, OLDER_SHOWN),
     countArchivedSince(since),
     countHeldSince(since),
     findLastIncidentRun(INCIDENT_SOURCES),
+    countTroubledSources(INCIDENT_SOURCES),
   ]);
 
   const incidents = rows.filter((row) => !visibilityProblem(row, now)).map(toPublicIncident);
@@ -92,6 +94,7 @@ export async function IncidentSection({ id, params }: { id: string; params: Sear
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1 text-xs text-muted">
           {lastRun ? <p>Fontes consultadas pela última vez a {formatDateTime(lastRun.retrievalDate)}.</p> : <p>As fontes de ocorrências ainda não foram consultadas.</p>}
+          {troubled > 0 ? <p>{troubled === 1 ? "1 fonte teve problemas na última recolha: podem faltar ocorrências." : `${troubled} fontes tiveram problemas na última recolha: podem faltar ocorrências.`} <ExternalLink href="/estado-das-fontes">Ver estado das fontes</ExternalLink></p> : null}
           {archivedRecent > 0 ? <p>{archivedRecent === 1 ? "1 ocorrência recente foi arquivada por não se ter confirmado, ter sido apagada ou contrariada." : `${archivedRecent} ocorrências recentes foram arquivadas por não se terem confirmado, terem sido apagadas ou contrariadas.`}</p> : null}
           {held > 0 ? <p>{held === 1 ? "1 registo aguarda revisão e não é mostrado." : `${held} registos aguardam revisão e não são mostrados.`}</p> : null}
         </div>

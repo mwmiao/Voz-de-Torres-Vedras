@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { PoliteHttp } from "../ingestion/fetchers/http";
 import { canonicalArticleUrl, parseRssFeed } from "../ingestion/parsers/noticias-rss";
 import { buildIncident } from "../ingestion/parsers/ocorrencias";
-import { isDue, selectSources } from "../ingestion/select";
+import { isDue, selectSources, staleMessage } from "../ingestion/select";
 import { COLLECTORS, newsFeedCollector, type CollectorInput } from "../ingestion/sources";
 import type { IncidentRecord, IngestRecord } from "../ingestion/types";
 import { filterIncidents } from "../src/lib/incidents";
@@ -261,5 +261,34 @@ describe("frequência e versão das origens", () => {
     expect(isDue(source("ocorrencias-curadas"), { lastSuccessAt: at, configVersion: 2 }, at)).toBe(true);
     expect(isDue(source("onfm-torres-vedras"), { lastSuccessAt: at, configVersion: 2 }, at, true)).toBe(true);
     expect(isDue(source("onfm-torres-vedras"), null, at)).toBe(true);
+  });
+});
+
+describe("origens caladas", () => {
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000);
+  const stats = (newestAt?: Date) => ({ found: 0, considered: 0, newestAt });
+
+  it("não assinala uma origem sem limite de dias", () => {
+    expect(staleMessage({}, stats(daysAgo(30)), now)).toBeNull();
+  });
+
+  it("não assinala uma origem com artigos dentro do limite", () => {
+    expect(staleMessage({ staleAfterDays: 3 }, stats(daysAgo(1)), now)).toBeNull();
+  });
+
+  it("assinala há quantos dias a origem não tem artigos novos", () => {
+    expect(staleMessage({ staleAfterDays: 3 }, stats(daysAgo(13)), now)).toContain("13 dias");
+  });
+
+  it("assinala uma origem que não devolveu artigos com data", () => {
+    expect(staleMessage({ staleAfterDays: 3 }, stats(), now)).toBe("a origem não devolveu artigos com data");
+  });
+
+  it("guarda a data do artigo mais recente, mesmo fora da janela de 14 dias", async () => {
+    const url = "https://onfm.pt/tag/torres-vedras/feed/";
+    const { input } = fakeInput({ [url]: feed(item({ title: "Furto antigo em Runa", text: "Furto em Runa.", date: "Mon, 05 Oct 2026 10:00:00 +0000" })) });
+    const collected = (await newsFeedCollector({ feedUrl: url, sourceName: "ON FM", maxPages: 1, concelhoImplied: true })(input)) as { stats: { found: number; newestAt?: Date } };
+    expect(collected.stats.found).toBe(0);
+    expect(collected.stats.newestAt).toEqual(new Date("2026-10-05T10:00:00Z"));
   });
 });

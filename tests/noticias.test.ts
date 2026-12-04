@@ -6,6 +6,8 @@ import { PrismaClient } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { newsTopic } from "../ingestion/parsers/noticias-topicos";
 import { exportSnapshot } from "../ingestion/snapshot";
+import type { NewsRecord } from "../ingestion/types";
+import { applyRecord, type ApplyContext } from "../ingestion/updaters/apply";
 import { dedupeHeadlines } from "../src/lib/news";
 
 describe("escolha das notícias", () => {
@@ -43,12 +45,47 @@ describe("títulos repetidos", () => {
   });
 });
 
+/** Base de dados vazia numa pasta temporária. */
+function testDatabase() {
+  const directory = mkdtempSync(path.join(tmpdir(), "voz-noticias-"));
+  const url = `file:${path.join(directory, "teste.db").replaceAll("\\", "/")}`;
+  execSync("npx prisma migrate deploy", { env: { ...process.env, DATABASE_URL: url }, stdio: "ignore" });
+  return { directory, db: new PrismaClient({ datasourceUrl: url }) };
+}
+
 describe("cópia pública", () => {
+  it("não leva o título nem a ligação na mensagem de uma gravação falhada", async () => {
+    const { db } = testDatabase();
+    try {
+      const now = new Date("2026-12-04T12:00:00Z");
+      const record: NewsRecord = {
+        kind: "news",
+        sourceUrl: "https://onfm.pt/2026/12/04/incendio-numa-lavandaria/",
+        title: "Incêndio numa lavandaria em Torres Vedras",
+        sourceName: "ON FM",
+        sourceId: "noticias-onfm",
+        topic: "SEGURANCA",
+        // Uma data inválida faz o Prisma recusar a gravação.
+        publishedAt: new Date("inválida"),
+      };
+      const { kind: _kind, sourceUrl, ...fields } = record;
+      const original = await db.newsItem.create({ data: { ...fields, url: sourceUrl, retrievalDate: now } }).then(() => "", (error: Error) => error.message);
+      // Sem isto, o teste passaria mesmo que o erro original nunca citasse os dados.
+      expect(original).toContain(record.title);
+
+      const context: ApplyContext = { db, sourceId: record.sourceId, runId: "execucao-teste", now, baseline: false };
+      const thrown = await applyRecord(context, record).then(() => null, (error: Error) => error);
+      expect(thrown?.message).toBe("Falha ao gravar uma notícia (noticias-onfm).");
+      expect(thrown?.message).not.toContain(record.title);
+      expect(thrown?.message).not.toContain("incendio-numa-lavandaria");
+      expect(thrown?.cause).toBeUndefined();
+    } finally {
+      await db.$disconnect();
+    }
+  }, 60_000);
+
   it("não leva os títulos das notícias", async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "voz-noticias-"));
-    const url = `file:${path.join(directory, "teste.db").replaceAll("\\", "/")}`;
-    execSync("npx prisma migrate deploy", { env: { ...process.env, DATABASE_URL: url }, stdio: "ignore" });
-    const db = new PrismaClient({ datasourceUrl: url });
+    const { directory, db } = testDatabase();
     try {
       const now = new Date("2026-12-04T12:00:00Z");
       await db.newsItem.create({

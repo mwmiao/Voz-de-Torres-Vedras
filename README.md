@@ -93,7 +93,7 @@ Em máquinas com pouca memória, usa `INGEST_DISABLED_SOURCES=base-contratos`. P
 
 ## Segurança
 
-Os cabeçalhos de segurança, incluindo uma Content-Security-Policy, estão em [next.config.ts](next.config.ts). A app é só de leitura e não recolhe dados pessoais. Nomes, moradas, matrículas e contactos nunca são publicados. Resumo em [SECURITY.md](SECURITY.md).
+Os cabeçalhos de segurança, incluindo uma Content-Security-Policy, estão em [next.config.ts](next.config.ts). A app é só de leitura e não recolhe dados pessoais. Nomes, moradas, matrículas e contactos nunca são publicados, com uma ressalva: os títulos das notícias recentes são os dos próprios meios, não são revistos antes de aparecer e podem ser escondidos. Resumo em [SECURITY.md](SECURITY.md).
 
 ## Documentação técnica
 

@@ -22,7 +22,14 @@ export function canonicalArticleUrl(href: string): string | null {
   }
 }
 
-const textOf = (html: string) => cleanText(cheerio.load(html).text());
+/** Os sites põem código e os nomes das suas próprias áreas à volta do artigo: sai tudo. */
+function textOf(html: string): string {
+  const $ = cheerio.load(html);
+  $("script, style, noscript, iframe").remove();
+  return cleanText($.text())
+    .replace(/\s*O conteúdo [\s\S]{1,400}? aparece primeiro em [^.]{1,40}\.?$/, "")
+    .replace(/^On Fm\s*[–-]\s*Torres Vedras\s*\|\s*Região Oeste\s*/i, "");
+}
 
 /** RSS 2.0 de sites WordPress: título, ligação, autor, data, categorias e texto. */
 export function parseRssFeed(xml: string): FeedItem[] {

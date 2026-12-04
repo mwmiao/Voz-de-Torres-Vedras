@@ -98,6 +98,25 @@ describe("feeds RSS", () => {
     });
   });
 
+  const textFrom = (content: string) => parseRssFeed(feed(item({ title: "Notícia", text: content })))[0].text;
+
+  it("retira o código de scripts e estilos do texto", () => {
+    expect(textFrom("<script>setREVStartSize({a:1})</script>Texto.<style>.a{}</style>")).toBe("Texto.");
+  });
+
+  it("retira o rodapé «aparece primeiro em», mesmo com pontos no título", () => {
+    expect(textFrom("Texto. O conteúdo Um título. Com ponto aparece primeiro em ON FM.")).toBe("Texto.");
+  });
+
+  it("retira o nome da área da ON FM no início do texto", () => {
+    expect(textFrom("On Fm – Torres Vedras | Região Oeste A concorrente emocionou-se.")).toBe("A concorrente emocionou-se.");
+    expect(textFrom("On Fm-Torres Vedras | Região Oeste O cantor partilhou a novidade.")).toBe("O cantor partilhou a novidade.");
+  });
+
+  it("mantém um artigo que apenas fala de «O conteúdo»", () => {
+    expect(textFrom("O conteúdo do contentor ardeu. Ninguém ficou ferido.")).toBe("O conteúdo do contentor ardeu. Ninguém ficou ferido.");
+  });
+
   it("normaliza o URL para o mesmo artigo entrar uma vez", () => {
     expect(canonicalArticleUrl("http://onfm.pt/2026/11/02/x?utm_medium=rss&fbclid=1")).toBe("https://onfm.pt/2026/11/02/x/");
     expect(canonicalArticleUrl("https://onfm.pt/2026/11/02/x/#comentarios")).toBe("https://onfm.pt/2026/11/02/x/");

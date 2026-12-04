@@ -4,7 +4,7 @@ import type { VerificationStatus } from "@prisma/client";
 import "./incidents.css";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { formatLongDay } from "@/lib/incident-format";
+import { formatLongDay, noMarkerNote } from "@/lib/incident-format";
 import { EMPTY_MESSAGE, filterIncidents, INCIDENT_CATEGORIES, INCIDENT_CATEGORY_LABEL, LOCATION_DISCLAIMER, sourceNamesOf, VERIFICATION_LABEL, VERIFICATION_STATUSES, type PublicIncident } from "@/lib/incidents";
 import { IncidentFilters, PRESETS, presetStart, type Filters } from "./IncidentFilters";
 import { IncidentList } from "./IncidentList";
@@ -115,6 +115,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
     () => (filters.area ? filterIncidents(incidents, { range, tipo: filters.tipo, estado: filters.estado, fonte: filters.fonte }).filter((item) => item.precision === "CONCELHO").length : 0),
     [incidents, range, filters.area, filters.tipo, filters.estado, filters.fonte],
   );
+  const markerNote = noMarkerNote(visible);
   const unconfirmedVisible = visible.filter((item) => item.verificationStatus === "NAO_CONFIRMADO" || item.verificationStatus === "EM_APURAMENTO").length;
 
   const areaSlug = place?.key.startsWith("area:") ? place.key.slice("area:".length) : "";
@@ -195,6 +196,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
             <button type="button" className="underline" onClick={() => update({ area: "" })}>Ver todo o concelho</button>
           </p>
         ) : null}
+        {markerNote !== null ? <p className="mt-1 font-medium">{markerNote}</p> : null}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

@@ -8,6 +8,7 @@ import type {
   GeoPrecision,
   IncidentCategory,
   IncidentPhase,
+  NewsTopic,
   SourceTier,
   SourceType,
   UpdateCategory,
@@ -158,9 +159,12 @@ export type NewsRecord = {
   title: string;
   sourceName: string;
   sourceId: string;
-  topic: "SEGURANCA" | "PERTURBACOES";
+  topic: NewsTopic;
   publishedAt: Date;
 };
+
+/** Artigos do feed que não cumprem as regras: os que estiverem guardados são retirados. */
+export type NewsDropped = { kind: "news-dropped"; sourceUrls: string[] };
 
 export type IngestRecord =
   | DocumentRecord
@@ -175,7 +179,8 @@ export type IngestRecord =
   | IncidentRecord
   | IncidentRemoval
   | IncidentRejection
-  | NewsRecord;
+  | NewsRecord
+  | NewsDropped;
 
 export class StructureError extends Error {
   constructor(message: string) {

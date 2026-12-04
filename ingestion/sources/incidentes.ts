@@ -10,6 +10,7 @@ import { NAM_SITEMAP, parseNamArticle, parseNewsSitemap } from "../parsers/notic
 import { parseRssFeed } from "../parsers/noticias-rss";
 import { parseMastodonStatuses, parseTelegramChannel, type MastodonStatus, type SocialPost } from "../parsers/redes-sociais";
 import { CONCELHO, PRECISION_RADIUS_M, windowStart } from "@/lib/incidents";
+import { newestPublished, readFeed } from "./feeds";
 import type { Collector, CollectorInput } from "./types";
 
 // ---------- Ocorrências recentes ----------
@@ -44,13 +45,10 @@ type ArticleAdapter = {
 function articleCollector(adapter: ArticleAdapter): Collector {
   return async (input) => {
     const records: IngestRecord[] = [];
-    const stats: CollectStats = { found: 0, considered: 0 };
     const seen = new Set<string>();
     const listed = new Set<string>();
     const stubs = await adapter.list(input);
-    for (const { published } of stubs) {
-      if (published && (!stats.newestAt || published > stats.newestAt)) stats.newestAt = published;
-    }
+    const stats: CollectStats = { found: 0, considered: 0, newestAt: newestPublished(stubs) };
     for (const stub of stubs) {
       if (seen.has(stub.url) || !recent(stub.published, input.now)) continue;
       seen.add(stub.url);
@@ -113,9 +111,8 @@ export function newsFeedCollector(feed: NewsFeed): Collector {
       const stubs: ArticleStub[] = [];
       for (let page = 1; page <= feed.maxPages; page += 1) {
         const url = page === 1 ? feed.feedUrl : `${feed.feedUrl}?paged=${page}`;
-        const { body } = await input.http.text(url);
-        if (page === 1) assertContains(body, /<rss[\s>]/, `feed de ${feed.sourceName}`);
-        const items = parseRssFeed(body);
+        // Só a primeira página tem de ser um feed: depois do fim, o site pode responder outra coisa.
+        const items = page === 1 ? await readFeed(input.http, url, feed.sourceName) : parseRssFeed((await input.http.text(url)).body);
         // No WordPress, a primeira categoria é a secção; as restantes são etiquetas.
         stubs.push(...items.map((item) => ({ ...item, sourceName: feed.sourceName, sourceTier: "IMPRENSA" as const, articleCategory: item.categories[0] ?? null })));
         const oldest = items.at(-1)?.published;

@@ -151,6 +151,17 @@ export type IncidentRemoval = { kind: "incident-removed"; sourceUrl: string };
 /** Artigo lido e recusado: fica só no registo de auditoria. */
 export type IncidentRejection = { kind: "incident-rejected"; sourceUrl: string; reason: string };
 
+/** Notícia recente para a página inicial: só título e ligação, nunca o texto. É apagada ao fim de pouco tempo. */
+export type NewsRecord = {
+  kind: "news";
+  sourceUrl: string;
+  title: string;
+  sourceName: string;
+  sourceId: string;
+  topic: "SEGURANCA" | "PERTURBACOES";
+  publishedAt: Date;
+};
+
 export type IngestRecord =
   | DocumentRecord
   | ContractRecord
@@ -163,7 +174,8 @@ export type IngestRecord =
   | PopulationRecord
   | IncidentRecord
   | IncidentRemoval
-  | IncidentRejection;
+  | IncidentRejection
+  | NewsRecord;
 
 export class StructureError extends Error {
   constructor(message: string) {

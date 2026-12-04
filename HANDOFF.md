@@ -5,17 +5,18 @@
 - Advisor flow: write plans in `plans/` (027-033), run each with an isolated executor subagent (sonnet), review, then the user opens PRs.
 
 ## 2. State
-- `origin/main` = `0cbf0c0`. PRs #28-#32 (plans 027-030, 032) were merged on 2026-12-04; all five CI runs on `main` passed, and the newest run published last.
-- 031 (quiet sources): branch `advisor/031-silent-sources`, `0f9a43b`, **local only**, in worktree `.claude/worktrees/agent-ac297d95bcfe7b1be`. Reviewed: typecheck, lint, 277 tests, build, 19 e2e and a live fetch of both news feeds (both OK) passed.
-- Not verified: real phone; deployed site.
-- TODO: 033. Also 026 (older; needs user permission to download OpenStreetMap data).
+- `origin/main` = `b4d0535`. PRs #28-#33 (plans 027-032) were merged on 2026-12-04; CI on `b4d0535` passed.
+- 033 (breaking news): branch `advisor/033-breaking-news`, `7501a93`, **local only**, in worktree `.claude/worktrees/agent-a25d0fcb5848eb2af`. Reviewed after one revision: typecheck, lint, 293 tests, build and 19 e2e passed.
+- The rules, applied to 14 days of both feeds, kept 4 of 18 ON FM items (all road, rail or power disruptions) and 0 of 66 RTV Oeste items. The live 48-hour run kept none.
+- Not verified: real phone; deployed site; hiding an item inside a running container.
+- TODO: 026 (older; needs user permission to download OpenStreetMap data).
 
 ## 3. In progress
-- The updated `plans/README.md` and this file are uncommitted in the 031 worktree.
+- The updated `plans/README.md` and this file are uncommitted in the 033 worktree.
 
 ## 4. Next steps
-1. Commit those two files, push `advisor/031-silent-sources` and open its PR, when the user asks.
-2. Run plan 033 (needs 031 on its base). First check its STOP note: if the public site is built only from `data/snapshot`, tell the user before building.
+1. Commit those two files, push `advisor/033-breaking-news` and open its PR, when the user asks.
+2. After deploy: update the NAS image; read the collected headlines in the first week and tune the rules.
 3. Before pulling `main` into the main checkout: it has untracked `plans/02*/03*` and `HANDOFF.md` copies and an edited `plans/README.md` (all now on `main`). Move aside or reconcile; ask before deleting anything.
 
 ## 5. Decisions

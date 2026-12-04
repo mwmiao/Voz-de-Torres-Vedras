@@ -5,29 +5,18 @@
 - Advisor flow: write plans in `plans/` (027-033), run each with an isolated executor subagent (sonnet), review, then the user opens PRs.
 
 ## 2. State
-- `origin/main` = `142ee9b`. **Nothing from this work is merged.**
-
-| Plan | Branch | PR | CI |
-|---|---|---|---|
-| 027 feed text cleanup (+ plan docs) | `advisor/027-clean-feed-text` | [#28](https://github.com/mwmiao/Voz-de-Torres-Vedras/pull/28) open | passed |
-| 028 detour routes don't place incidents | `advisor/028-detour-routes` | [#29](https://github.com/mwmiao/Voz-de-Torres-Vedras/pull/29) open | passed |
-| 029 appeals/prevention events not incidents | `advisor/029-non-incidents` | [#30](https://github.com/mwmiao/Voz-de-Torres-Vedras/pull/30) open | passed |
-| 032 "no markers" note under map | `advisor/032-no-marker-note` | [#31](https://github.com/mwmiao/Voz-de-Torres-Vedras/pull/31) open | passed |
-| 030 ON FM tag feed (includes 027-029; also holds this file) | `advisor/030-onfm-tag-feed` | [#32](https://github.com/mwmiao/Voz-de-Torres-Vedras/pull/32) open | passed before the handoff commit |
-
-- All five branches combined (030 + 032, merged temporarily, not committed): typecheck, lint, 272 tests, build and 19 e2e passed locally.
+- `origin/main` = `0cbf0c0`. PRs #28-#32 (plans 027-030, 032) were merged on 2026-12-04; all five CI runs on `main` passed, and the newest run published last.
+- 031 (quiet sources): branch `advisor/031-silent-sources`, `0f9a43b`, **local only**, in worktree `.claude/worktrees/agent-ac297d95bcfe7b1be`. Reviewed: typecheck, lint, 277 tests, build, 19 e2e and a live fetch of both news feeds (both OK) passed.
 - Not verified: real phone; deployed site.
-- TODO: 031, 033. Also 026 (older; needs user permission to download OpenStreetMap data).
+- TODO: 033. Also 026 (older; needs user permission to download OpenStreetMap data).
 
 ## 3. In progress
-- Nothing. All branches are committed and pushed.
+- The updated `plans/README.md` and this file are uncommitted in the 031 worktree.
 
 ## 4. Next steps
-1. User merges #28, #29, #30, then #32 (and #31 if wanted). Twice the user answered "Merged" while GitHub showed them open: check with `gh pr view <n> --json state`.
-2. After merges: confirm CI on `main` is green.
-3. Run plan 031 (needs 030 on its base).
-4. Run plan 033 (needs 027, 029, 030, 031). First check its STOP note: if the public site is built only from `data/snapshot`, tell the user before building.
-5. Before pulling `main` into the main checkout: it has untracked `plans/02*/03*` and `HANDOFF.md` copies and an edited `plans/README.md` (all also on the 030 branch). Move aside or reconcile; ask before deleting anything.
+1. Commit those two files, push `advisor/031-silent-sources` and open its PR, when the user asks.
+2. Run plan 033 (needs 031 on its base). First check its STOP note: if the public site is built only from `data/snapshot`, tell the user before building.
+3. Before pulling `main` into the main checkout: it has untracked `plans/02*/03*` and `HANDOFF.md` copies and an edited `plans/README.md` (all now on `main`). Move aside or reconcile; ask before deleting anything.
 
 ## 5. Decisions
 - Breaking news (user): original headline + source + time + link only; no text/images. Topics: safety/emergencies and disruptions only. Expect low volume (often empty). Headlines are not exported to `data/snapshot`.

@@ -322,6 +322,8 @@ Para esconder uma notícia, acrescente a sua ligação, tal como aparece no site
 ["https://onfm.pt/2026/12/04/titulo-da-noticia/"]
 ```
 
+Esconder uma ligação esconde também os títulos quase iguais, como uma atualização. Se a atualização continuar a aparecer depois de a primeira sair das 48 horas, junte a sua ligação. Se o ficheiro estiver mal escrito, a secção deixa de aparecer até ser corrigido.
+
 O ficheiro é lido em cada visita à página inicial. No contentor, faz parte da imagem: para esconder já, edite `/app/prisma/data/noticias-ocultas.json` dentro do contentor e junte a mesma alteração ao repositório, porque uma imagem nova substitui o ficheiro.
 
 ## Docker

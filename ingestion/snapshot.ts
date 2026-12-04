@@ -4,6 +4,9 @@ import type { PrismaClient } from "@prisma/client";
 
 type Row = Record<string, unknown>;
 
+/** Tabelas com conteúdo temporário, como os títulos de notícias: ficam fora da cópia pública. */
+const TEMPORARY_TABLES = ["news_items"];
+
 async function tables(db: PrismaClient): Promise<string[]> {
   const rows = await db.$queryRawUnsafe<{ name: string }[]>(
     `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> '_prisma_migrations' ORDER BY name`,
@@ -24,8 +27,7 @@ export async function exportSnapshot(db: PrismaClient, directory: string): Promi
   rmSync(directory, { recursive: true, force: true });
   mkdirSync(directory, { recursive: true });
   let total = 0;
-  // Os títulos de notícias são temporários e ficam fora da cópia pública.
-  for (const table of (await tables(db)).filter((name) => name !== "news_items")) {
+  for (const table of (await tables(db)).filter((name) => !TEMPORARY_TABLES.includes(name))) {
     const rows = await db.$queryRawUnsafe<Row[]>(`SELECT * FROM "${table}" ORDER BY 1, 2`);
     writeFileSync(path.join(directory, `${table}.jsonl`), rows.map(serialize).join("\n") + (rows.length ? "\n" : ""));
     total += rows.length;

@@ -1,3 +1,4 @@
+import { NEWS_FEEDS } from "@/lib/source-catalog";
 import { StructureError } from "../types";
 import { parseContratacao, parseGestao, parseRegulamentos } from "../parsers/camara";
 import { collectCurated, collectCmAvisos, collectCmProciv, collectIpma, collectSmas } from "./alertas";
@@ -27,11 +28,11 @@ export const COLLECTORS: Record<string, Collector> = {
   "gnr-comunicados": collectGnr,
   "noticias-ao-minuto": collectNoticiasAoMinuto,
   // A RTV Oeste publica cerca de dez artigos por dia: duas semanas são umas quinze páginas do feed.
-  "rtv-oeste": newsFeedCollector({ feedUrl: "https://www.rtvon.pt/feed/", sourceName: "RTV Oeste", maxPages: 20 }),
-  "onfm-torres-vedras": newsFeedCollector({ feedUrl: "https://onfm.pt/tag/torres-vedras/feed/", sourceName: "ON FM", maxPages: 10, concelhoImplied: true }),
+  "rtv-oeste": newsFeedCollector({ feedUrl: NEWS_FEEDS.rtv, sourceName: "RTV Oeste", maxPages: 20 }),
+  "onfm-torres-vedras": newsFeedCollector({ feedUrl: NEWS_FEEDS.onfm, sourceName: "ON FM", maxPages: 10, concelhoImplied: true }),
   // Títulos recentes para a página inicial: os mesmos meios, lidos só na primeira página do feed.
-  "noticias-rtv": headlineCollector({ feedUrl: "https://www.rtvon.pt/feed/", sourceId: "noticias-rtv", sourceName: "RTV Oeste" }),
-  "noticias-onfm": headlineCollector({ feedUrl: "https://onfm.pt/tag/torres-vedras/feed/", sourceId: "noticias-onfm", sourceName: "ON FM", concelhoImplied: true }),
+  "noticias-rtv": headlineCollector({ feedUrl: NEWS_FEEDS.rtv, sourceId: "noticias-rtv", sourceName: "RTV Oeste" }),
+  "noticias-onfm": headlineCollector({ feedUrl: NEWS_FEEDS.onfm, sourceId: "noticias-onfm", sourceName: "ON FM", concelhoImplied: true }),
   "mastodon-torresvedras": collectMastodon,
   "telegram-canais": collectTelegram,
   "ocorrencias-curadas": collectCuratedIncidents,

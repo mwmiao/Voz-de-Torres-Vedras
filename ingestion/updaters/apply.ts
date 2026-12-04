@@ -8,7 +8,7 @@ import { applyAlert, applyCrime, applyPopulation } from "./civic";
 import { applyIncident, applyIncidentRejection, applyIncidentRemoval } from "./incidents";
 import { emit, type ApplyContext } from "./context";
 import { diffFields } from "./diff";
-import { applyNews } from "./news";
+import { applyNews, applyNewsDropped } from "./news";
 
 export type { ApplyContext };
 
@@ -258,6 +258,8 @@ export function applyRecord(context: ApplyContext, record: IngestRecord): Promis
       return applyIncidentRejection(context, record);
     case "news":
       return applyNews(context, record);
+    case "news-dropped":
+      return applyNewsDropped(context, record);
   }
 }
 

@@ -5,6 +5,12 @@ import type { SourceTier } from "@prisma/client";
  * a recolha de cada origem está em ingestion/sources.
  */
 
+/** Feeds de notícias, cada um lido por uma origem de ocorrências e por uma de notícias recentes. */
+export const NEWS_FEEDS = {
+  rtv: "https://www.rtvon.pt/feed/",
+  onfm: "https://onfm.pt/tag/torres-vedras/feed/",
+} as const;
+
 export type FetchMethod = "API" | "FICHEIRO" | "SCRAPER" | "TRANSCRICAO";
 
 export type SourceGroup = "alertas" | "ocorrencias" | "noticias";
@@ -315,7 +321,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     version: 3,
     staleAfterDays: 3,
     name: "RTV Oeste",
-    baseUrl: "https://www.rtvon.pt/feed/",
+    baseUrl: NEWS_FEEDS.rtv,
     method: "API",
     frequencyHours: 3,
     group: "ocorrencias",
@@ -331,7 +337,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     version: 3,
     staleAfterDays: 4,
     name: "ON FM: Torres Vedras",
-    baseUrl: "https://onfm.pt/tag/torres-vedras/feed/",
+    baseUrl: NEWS_FEEDS.onfm,
     method: "API",
     frequencyHours: 3,
     group: "ocorrencias",
@@ -361,7 +367,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     id: "noticias-rtv",
     staleAfterDays: 3,
     name: "RTV Oeste: notícias recentes",
-    baseUrl: "https://www.rtvon.pt/feed/",
+    baseUrl: NEWS_FEEDS.rtv,
     method: "API",
     frequencyHours: 1,
     group: "noticias",
@@ -376,7 +382,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     id: "noticias-onfm",
     staleAfterDays: 4,
     name: "ON FM: notícias recentes",
-    baseUrl: "https://onfm.pt/tag/torres-vedras/feed/",
+    baseUrl: NEWS_FEEDS.onfm,
     method: "API",
     frequencyHours: 1,
     group: "noticias",

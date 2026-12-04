@@ -1,5 +1,6 @@
 import type { NewsTopic } from "@prisma/client";
 import { searchKey } from "@/lib/search";
+import { fingerprintSimilarity } from "@/lib/verification";
 
 /** Janela das notícias recentes: o que é mais antigo não aparece e é apagado. */
 export const NEWS_HOURS = 48;
@@ -13,21 +14,31 @@ export const NEWS_TOPIC_LABEL: Record<NewsTopic, string> = {
 const SAME_HEADLINE = 0.6;
 
 /** Palavras de quatro ou mais letras, sem a etiqueta inicial, como «[ATUALIZAÇÃO]». */
-const headlineWords = (title: string) => new Set(searchKey(title.replace(/^\s*\[[^\]]*\]/, "")).split(/[^a-z0-9]+/).filter((word) => word.length >= 4));
+const headlineWords = (title: string) => searchKey(title.replace(/^\s*\[[^\]]*\]/, "")).split(/[^a-z0-9]+/).filter((word) => word.length >= 4).join(" ");
 
-/** Índice de Jaccard: palavras em comum sobre o total de palavras diferentes. */
-function similarity(a: Set<string>, b: Set<string>): number {
-  const common = [...a].filter((word) => b.has(word)).length;
-  const total = a.size + b.size - common;
-  return total === 0 ? 0 : common / total;
-}
-
-/** A mesma notícia em dois meios, ou uma atualização, aparece uma vez. A lista chega com as mais recentes primeiro. */
-export function dedupeHeadlines<T extends { title: string }>(items: T[]): T[] {
-  const kept: { item: T; words: Set<string> }[] = [];
+/**
+ * A mesma notícia em dois meios, ou uma atualização, aparece uma vez, com o título mais recente: a lista
+ * chega com as mais recentes primeiro. Esconder uma das ligações esconde a notícia inteira, para que um
+ * título quase igual não tome o seu lugar.
+ */
+export function visibleHeadlines<T extends { url: string; title: string }>(items: T[], hidden: ReadonlySet<string>): T[] {
+  const stories: { items: T[]; words: string[] }[] = [];
   for (const item of items) {
     const words = headlineWords(item.title);
-    if (!kept.some((other) => similarity(words, other.words) >= SAME_HEADLINE)) kept.push({ item, words });
+    const story = stories.find((candidate) => candidate.words.some((other) => fingerprintSimilarity(words, other) >= SAME_HEADLINE));
+    if (story) {
+      story.items.push(item);
+      story.words.push(words);
+    } else {
+      stories.push({ items: [item], words: [words] });
+    }
   }
-  return kept.map(({ item }) => item);
+  return stories.filter((story) => !story.items.some((item) => hidden.has(item.url))).map((story) => story.items[0]);
+}
+
+/** Lê a lista de ligações escondidas. Falha se não for uma lista de texto. */
+export function parseHiddenUrls(text: string): Set<string> {
+  const value: unknown = JSON.parse(text);
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) throw new Error("esperada uma lista de ligações");
+  return new Set(value);
 }

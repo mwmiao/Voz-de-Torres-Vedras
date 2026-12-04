@@ -1,8 +1,7 @@
 import { NEWS_HOURS } from "@/lib/news";
-import { parseRssFeed } from "../parsers/noticias-rss";
 import { newsTopic } from "../parsers/noticias-topicos";
 import type { CollectStats, IngestRecord } from "../types";
-import { assertContains } from "../validators";
+import { newestPublished, readFeed } from "./feeds";
 import type { Collector } from "./types";
 
 type HeadlineFeed = {
@@ -19,22 +18,25 @@ type HeadlineFeed = {
  */
 export function headlineCollector({ feedUrl, sourceId, sourceName, concelhoImplied }: HeadlineFeed): Collector {
   return async ({ http, now }) => {
-    const { body } = await http.text(feedUrl);
-    assertContains(body, /<rss[\s>]/, `feed de ${sourceName}`);
+    const items = await readFeed(http, feedUrl, sourceName);
     const records: IngestRecord[] = [];
-    const stats: CollectStats = { found: 0, considered: 0 };
+    /** Artigos recentes que não entram: se já tinham sido guardados, o título mudou e têm de sair. */
+    const dropped: string[] = [];
+    const stats: CollectStats = { found: 0, considered: 0, newestAt: newestPublished(items) };
     const since = now.getTime() - NEWS_HOURS * 3_600_000;
-    for (const item of parseRssFeed(body)) {
+    for (const item of items) {
       const { url, title, published } = item;
-      if (!published) continue;
-      if (!stats.newestAt || published > stats.newestAt) stats.newestAt = published;
-      if (published.getTime() < since) continue;
+      if (!published || published.getTime() < since) continue;
       stats.found += 1;
       const topic = newsTopic({ ...item, concelhoImplied });
-      if (!topic) continue;
+      if (!topic) {
+        dropped.push(url);
+        continue;
+      }
       stats.considered += 1;
       records.push({ kind: "news", sourceUrl: url, title, sourceName, sourceId, topic, publishedAt: published });
     }
+    if (dropped.length > 0) records.push({ kind: "news-dropped", sourceUrls: dropped });
     return { records, stats };
   };
 }

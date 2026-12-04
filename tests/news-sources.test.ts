@@ -110,6 +110,7 @@ describe("feeds RSS", () => {
 
   it("retira o nome da área da ON FM no início do texto", () => {
     expect(textFrom("On Fm – Torres Vedras | Região Oeste A concorrente emocionou-se.")).toBe("A concorrente emocionou-se.");
+    expect(textFrom("On Fm-Torres Vedras | Região Oeste O cantor partilhou a novidade.")).toBe("O cantor partilhou a novidade.");
   });
 
   it("mantém um artigo que apenas fala de «O conteúdo»", () => {

@@ -28,7 +28,7 @@ function textOf(html: string): string {
   $("script, style, noscript, iframe").remove();
   return cleanText($.text())
     .replace(/\s*O conteúdo [\s\S]{1,400}? aparece primeiro em [^.]{1,40}\.?$/, "")
-    .replace(/^On Fm [–-] Torres Vedras \| Região Oeste\s*/i, "");
+    .replace(/^On Fm\s*[–-]\s*Torres Vedras\s*\|\s*Região Oeste\s*/i, "");
 }
 
 /** RSS 2.0 de sites WordPress: título, ligação, autor, data, categorias e texto. */

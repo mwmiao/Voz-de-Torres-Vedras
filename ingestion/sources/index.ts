@@ -27,7 +27,7 @@ export const COLLECTORS: Record<string, Collector> = {
   "noticias-ao-minuto": collectNoticiasAoMinuto,
   // A RTV Oeste publica cerca de dez artigos por dia: duas semanas são umas quinze páginas do feed.
   "rtv-oeste": newsFeedCollector({ feedUrl: "https://www.rtvon.pt/feed/", sourceName: "RTV Oeste", maxPages: 20 }),
-  "onfm-torres-vedras": newsFeedCollector({ feedUrl: "https://onfm.pt/category/torres-vedras/feed/", sourceName: "ON FM", maxPages: 10, concelhoImplied: true }),
+  "onfm-torres-vedras": newsFeedCollector({ feedUrl: "https://onfm.pt/tag/torres-vedras/feed/", sourceName: "ON FM", maxPages: 10, concelhoImplied: true }),
   "mastodon-torresvedras": collectMastodon,
   "telegram-canais": collectTelegram,
   "ocorrencias-curadas": collectCuratedIncidents,

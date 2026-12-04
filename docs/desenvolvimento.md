@@ -109,7 +109,7 @@ Antes de recolher páginas, verificou-se se existia API, ficheiro ou índice ofi
 | `gnr-comunicados` | Página pública | 12 horas | Comunicados da GNR que referem Torres Vedras |
 | `noticias-ao-minuto` | Sitemap de notícias e artigos | 3 horas | Notícias da secção País sobre ocorrências no concelho |
 | `rtv-oeste` | Feed RSS público | 3 horas | RTV Oeste: notícias de Torres Vedras e do Oeste (nível 2) |
-| `onfm-torres-vedras` | Feed RSS público da categoria Torres Vedras | 3 horas | ON FM: notícias locais e comunicados da Câmara republicados (nível 2) |
+| `onfm-torres-vedras` | Feed RSS público da etiqueta Torres Vedras | 3 horas | ON FM: notícias locais e comunicados da Câmara republicados (nível 2) |
 | `mastodon-torresvedras` | API pública do Mastodon | 3 horas | Publicações públicas com etiquetas de Torres Vedras (nível 3 ou 4) |
 | `telegram-canais` | Página pública t.me/s/ | 3 horas | Canais públicos configurados (nível 3 ou 4) |
 | `ocorrencias-curadas` | Ficheiro [prisma/data/ocorrencias-curadas.json](../prisma/data/ocorrencias-curadas.json) | Com as ocorrências | Ocorrências e publicações registadas à mão, de qualquer nível |

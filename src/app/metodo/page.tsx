@@ -42,6 +42,11 @@ export default function MetodoPage() {
           <p>Os dados de segurança são agregados, sem qualquer informação sobre vítimas, suspeitos ou processos, e não comparamos freguesias.</p>
         </section>
         <section>
+          <h2 className="font-serif text-2xl font-semibold">Notícias recentes</h2>
+          <p className="mt-2">A página inicial mostra títulos das últimas 48 horas da RTV Oeste e da ON FM sobre dois temas: segurança e emergências, como incêndios, acidentes, crimes, proteção civil e mau tempo; e cortes e perturbações, como estradas fechadas, transportes, água e eletricidade.</p>
+          <p>A escolha é feita por regras de palavras-chave, sem revisão humana prévia. Assuntos sensíveis, como violência doméstica, violência sexual, suicídio ou crimes com menores, ficam de fora, tal como os títulos com dados pessoais reconhecidos. As regras podem falhar, e uma notícia pode ser retirada por uma pessoa.</p>
+        </section>
+        <section>
           <h2 className="font-serif text-2xl font-semibold">Recolha de dados</h2>
           <p className="mt-2">Usamos apenas informação pública e respeitamos o robots.txt, os termos de utilização e os limites de acesso de cada site. Cada importação guarda a origem, a data de recolha e uma impressão digital do ficheiro.</p>
           <p>Algumas informações ainda estão incompletas. Os mapas completos do orçamento e as deliberações do Executivo constam de PDF que o site da Câmara exclui do acesso automático, pelo que dependem de transcrição.</p>

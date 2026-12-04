@@ -29,6 +29,7 @@ Projeto independente, sem ligação ao Município de Torres Vedras.
 ## Funcionalidades
 
 - **Alertas ativos** — avisos oficiais de trânsito, água, tempo e Proteção Civil.
+- **Última hora** — títulos e ligações das últimas 48 horas sobre segurança e cortes em Torres Vedras, sem guardar o texto.
 - **Reuniões e decisões** — atas, votos e documentos da Assembleia Municipal e do Executivo, pesquisáveis.
 - **Orçamento e contratos** — receita, despesa identificada, contratos públicos, modificações e procedimentos, com filtros.
 - **Resumos simples** — gerados por regras a partir de campos oficiais, sem inteligência artificial.

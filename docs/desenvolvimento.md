@@ -113,6 +113,8 @@ Antes de recolher páginas, verificou-se se existia API, ficheiro ou índice ofi
 | `mastodon-torresvedras` | API pública do Mastodon | 3 horas | Publicações públicas com etiquetas de Torres Vedras (nível 3 ou 4) |
 | `telegram-canais` | Página pública t.me/s/ | 3 horas | Canais públicos configurados (nível 3 ou 4) |
 | `ocorrencias-curadas` | Ficheiro [prisma/data/ocorrencias-curadas.json](../prisma/data/ocorrencias-curadas.json) | Com as ocorrências | Ocorrências e publicações registadas à mão, de qualquer nível |
+| `noticias-rtv` | Feed RSS público | Hora a hora | RTV Oeste: título e ligação de notícias sobre segurança e cortes, por 48 horas |
+| `noticias-onfm` | Feed RSS público da etiqueta Torres Vedras | Hora a hora | ON FM: título e ligação de notícias sobre segurança e cortes, por 48 horas |
 | `badaladas`, `jn-torres-vedras`, `psp-comunicados`, `anepc-ocorrencias`, `redes-sociais-automaticas` | Desativadas, só registo à mão | Sem recolha | Ver abaixo |
 | `anepc-avisos` | Desativada | Sem recolha | Ver abaixo |
 | `dre-legislacao` | Desativada | Sem recolha | Ver abaixo |
@@ -309,6 +311,18 @@ A decisão regista-se em `prisma/data/revisoes-ocorrencias.json` e aplica-se na 
 Use `"freguesia": "concelho"` quando a fonte só indica o concelho, e omita `incidentStart` quando não dá a data da ocorrência. O campo `title` só serve para comparar com outras fontes: não é guardado. Para ligar uma fonte a uma ocorrência existente, indique `incidentKey` (URL da primeira fonte) e `agreement`. Para registar que a publicação foi apagada, `removed: true`.
 
 A tabela `incident_logs` guarda os registos novos, atualizados, duplicados, recusados, arquivados e enviados para revisão, com o motivo. Os limites das freguesias estão em [public/geo/freguesias-torres-vedras.json](../public/geo/freguesias-torres-vedras.json), simplificados a partir da CAOP 2025 da DGT. O mapa de fundo é do OpenStreetMap.
+
+### Notícias recentes
+
+A página inicial mostra até cinco títulos das últimas 48 horas sobre segurança e emergências, ou cortes e perturbações, no concelho. As regras estão em [ingestion/parsers/noticias-topicos.ts](../ingestion/parsers/noticias-topicos.ts). Só se lê a primeira página do feed, nunca os artigos, e guardam-se o título e a ligação. É a exceção à regra de não guardar títulos da imprensa: a tabela `news_items` é limpa ao fim de 48 horas e não entra em `data/snapshot`. São consultadas com os avisos.
+
+Para esconder uma notícia, acrescente a sua ligação, tal como aparece no site, a `prisma/data/noticias-ocultas.json`:
+
+```json
+["https://onfm.pt/2026/12/04/titulo-da-noticia/"]
+```
+
+O ficheiro é lido em cada visita à página inicial. No contentor, faz parte da imagem: para esconder já, edite `/app/prisma/data/noticias-ocultas.json` dentro do contentor e junte a mesma alteração ao repositório, porque uma imagem nova substitui o ficheiro.
 
 ## Docker
 

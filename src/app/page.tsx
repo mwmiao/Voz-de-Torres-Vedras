@@ -1,6 +1,7 @@
 import type { Body, Meeting } from "@prisma/client";
 import Link from "next/link";
-import { AlertList, EmptyState, ExternalLink, MetricCard, SectionHead, TileRule, TrendText } from "@/components/civic";
+import { BreakingNews } from "@/components/BreakingNews";
+import { AlertList,EmptyState, ExternalLink, MetricCard, SectionHead, TileRule, TrendText } from "@/components/civic";
 import { OutcomeBadge } from "@/components/labels";
 import { Skyline } from "@/components/Skyline";
 import { groupAlerts, SEVERITY_ORDER } from "@/lib/alerts";
@@ -11,6 +12,7 @@ import { listActiveAlerts } from "@/lib/queries/alerts";
 import { listLatestContracts } from "@/lib/queries/contracts";
 import { listLatestCrimeTotals } from "@/lib/queries/crime";
 import { findLastMeeting, findNextMeeting, listLatestDecidedDecisions } from "@/lib/queries/meetings";
+import { listRecentNews } from "@/lib/queries/news";
 import { findLatestSummary } from "@/lib/queries/summaries";
 import { SUMMARY_TYPE_LABEL } from "@/lib/summaries";
 import { compareValues } from "@/lib/trends";
@@ -53,8 +55,9 @@ function NextMeeting({ body, next, last }: { body: Body; next: Meeting | null; l
 
 export default async function Home() {
   const now = new Date();
-  const [alerts, summaries, nextAm, nextCm, lastAm, lastCm, decisions, contracts, crime, contractCount, contractValue, meetingsByYear] = await Promise.all([
+  const [alerts, news, summaries, nextAm, nextCm, lastAm, lastCm, decisions, contracts, crime, contractCount, contractValue, meetingsByYear] = await Promise.all([
     listActiveAlerts(now),
+    listRecentNews(now),
     // Uma de cada tipo, para que uma série de contratos não esconda decisões ou reuniões.
     Promise.all(
       ["decisao", "reuniao", "contrato", "procedimento"].map((entityType) => findLatestSummary(entityType, now)),
@@ -120,6 +123,8 @@ export default async function Home() {
         )}
         </div>
       </section>
+
+      <BreakingNews items={news} />
 
       <div className="mx-auto max-w-6xl px-4 pt-8"><TileRule /></div>
 

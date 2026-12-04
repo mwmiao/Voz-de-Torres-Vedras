@@ -56,6 +56,10 @@ describe("registo das novas fontes", () => {
     expect(classifySourceTier("https://onfm.pt/2026/11/02/x/")).toBe("IMPRENSA");
   });
 
+  it("lê a ON FM pelo feed da etiqueta Torres Vedras, que continua a receber as notícias", () => {
+    expect(source("onfm-torres-vedras").baseUrl).toBe("https://onfm.pt/tag/torres-vedras/feed/");
+  });
+
   it("deixa o JN só para registo à mão, com o motivo, e sem recolhedor", () => {
     const jn = source("jn-torres-vedras");
     expect(jn).toMatchObject({ mode: "manual", tier: "IMPRENSA" });
@@ -246,11 +250,11 @@ describe("frequência e versão das origens", () => {
 
   it("corre logo quando o recolhedor mudou de versão, mesmo dentro da frequência", () => {
     const rtv = source("rtv-oeste");
-    expect(rtv.version).toBe(2);
+    expect(rtv.version).toBe(3);
     // Imagem anterior: recolheu às 16h46 sem versão. A nova não espera pelas 19h46.
     expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: null }, at)).toBe(true);
-    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 2 }, at)).toBe(false);
-    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 2 }, new Date("2026-11-02T19:46:00Z"))).toBe(true);
+    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 3 }, at)).toBe(false);
+    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 3 }, new Date("2026-11-02T19:46:00Z"))).toBe(true);
   });
 
   it("lê o registo à mão em cada ciclo, e corre sempre quando forçado ou nunca executado", () => {

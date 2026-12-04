@@ -310,7 +310,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
   },
   {
     id: "rtv-oeste",
-    version: 2,
+    version: 3,
     name: "RTV Oeste",
     baseUrl: "https://www.rtvon.pt/feed/",
     method: "API",
@@ -325,9 +325,9 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
   },
   {
     id: "onfm-torres-vedras",
-    version: 2,
+    version: 3,
     name: "ON FM: Torres Vedras",
-    baseUrl: "https://onfm.pt/category/torres-vedras/feed/",
+    baseUrl: "https://onfm.pt/tag/torres-vedras/feed/",
     method: "API",
     frequencyHours: 3,
     group: "ocorrencias",
@@ -336,7 +336,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     coverage: "Concelho de Torres Vedras",
     description: "Rádio local: notícias de Torres Vedras, avisos municipais, obras na estrada, proteção civil e segurança. Também republica comunicados da Câmara, com a autoria preservada.",
     validation: "Como na RTV Oeste. Comunicados da Câmara republicados contam como fonte da Câmara, não como uma redação independente.",
-    access: "Feed RSS público da categoria Torres Vedras, que o robots.txt permite.",
+    access: "Feed RSS público da etiqueta Torres Vedras, que o robots.txt permite.",
   },
   {
     id: "jn-torres-vedras",

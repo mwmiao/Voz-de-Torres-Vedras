@@ -89,6 +89,19 @@ describe("área geográfica", () => {
     expect(detectPlace("Homem natural da aldeia do Turcifal detido em Torres Vedras").place).toBeNull();
     expect(detectPlace("Fuga de gás natural na zona da Silveira, Torres Vedras").place?.placeName).toBe("Silveira");
   });
+
+  it("não localiza uma ocorrência pelas alternativas a um corte de trânsito", () => {
+    const detection = detectPlace("Corte de trânsito na Rua Leonel Trindade, em Torres Vedras. Os pesados devem usar a A8 como alternativa ou a Variante da Ponte do Rol ou por Ermegeira e Ramalhal.");
+    expect(detection).toMatchObject({ place: null, concelho: true });
+  });
+
+  it("ignora o percurso de um desvio na mesma frase", () => {
+    expect(detectPlace("Acidente em Runa obriga a desvio pela Ventosa.")).toMatchObject({ place: { placeName: "Runa" }, multipleFreguesias: false });
+  });
+
+  it("volta a procurar lugares depois da frase que refere desvios", () => {
+    expect(detectPlace("Há desvios em vigor. O incêndio foi no Turcifal.").place?.placeName).toBe("Turcifal");
+  });
 });
 
 describe("data da ocorrência", () => {

@@ -4,7 +4,7 @@ import type { VerificationStatus } from "@prisma/client";
 import "./incidents.css";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { formatLongDay } from "@/lib/incident-format";
+import { formatLongDay, noMarkerNote } from "@/lib/incident-format";
 import { EMPTY_MESSAGE, filterIncidents, INCIDENT_CATEGORIES, INCIDENT_CATEGORY_LABEL, LOCATION_DISCLAIMER, sourceNamesOf, VERIFICATION_LABEL, VERIFICATION_STATUSES, type PublicIncident } from "@/lib/incidents";
 import { IncidentFilters, PRESETS, presetStart, type Filters } from "./IncidentFilters";
 import { IncidentList } from "./IncidentList";
@@ -115,6 +115,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
     () => (filters.area ? filterIncidents(incidents, { range, tipo: filters.tipo, estado: filters.estado, fonte: filters.fonte }).filter((item) => item.precision === "CONCELHO").length : 0),
     [incidents, range, filters.area, filters.tipo, filters.estado, filters.fonte],
   );
+  const markerNote = noMarkerNote(visible);
   const unconfirmedVisible = visible.filter((item) => item.verificationStatus === "NAO_CONFIRMADO" || item.verificationStatus === "EM_APURAMENTO").length;
 
   const areaSlug = place?.key.startsWith("area:") ? place.key.slice("area:".length) : "";
@@ -216,6 +217,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
               onError={() => setMapFailed(true)}
             />
           )}
+          {markerNote !== null && !mapFailed ? <p className="text-sm font-medium">{markerNote}</p> : null}
           <p className="flex gap-2 text-sm">
             <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0 text-record" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v4M8 4.8v.2" /></svg>
             <span>{LOCATION_DISCLAIMER}</span>

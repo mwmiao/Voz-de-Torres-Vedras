@@ -16,6 +16,7 @@ import {
 } from "./camara";
 import { collectCuratedIncidents, collectGnr, collectMastodon, collectNoticiasAoMinuto, collectTelegram, newsFeedCollector } from "./incidentes";
 import { collectIneCrime } from "./ine";
+import { headlineCollector } from "./noticias";
 import { CM } from "./shared";
 import type { Collector } from "./types";
 
@@ -28,6 +29,9 @@ export const COLLECTORS: Record<string, Collector> = {
   // A RTV Oeste publica cerca de dez artigos por dia: duas semanas são umas quinze páginas do feed.
   "rtv-oeste": newsFeedCollector({ feedUrl: "https://www.rtvon.pt/feed/", sourceName: "RTV Oeste", maxPages: 20 }),
   "onfm-torres-vedras": newsFeedCollector({ feedUrl: "https://onfm.pt/tag/torres-vedras/feed/", sourceName: "ON FM", maxPages: 10, concelhoImplied: true }),
+  // Títulos recentes para a página inicial: os mesmos meios, lidos só na primeira página do feed.
+  "noticias-rtv": headlineCollector({ feedUrl: "https://www.rtvon.pt/feed/", sourceId: "noticias-rtv", sourceName: "RTV Oeste" }),
+  "noticias-onfm": headlineCollector({ feedUrl: "https://onfm.pt/tag/torres-vedras/feed/", sourceId: "noticias-onfm", sourceName: "ON FM", concelhoImplied: true }),
   "mastodon-torresvedras": collectMastodon,
   "telegram-canais": collectTelegram,
   "ocorrencias-curadas": collectCuratedIncidents,

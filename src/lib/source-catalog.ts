@@ -7,12 +7,12 @@ import type { SourceTier } from "@prisma/client";
 
 export type FetchMethod = "API" | "FICHEIRO" | "SCRAPER" | "TRANSCRICAO";
 
-export type SourceGroup = "alertas" | "ocorrencias";
+export type SourceGroup = "alertas" | "ocorrencias" | "noticias";
 
 export type SourceMode = "automatic" | "manual" | "disabled";
 
 /** Grupos consultados com mais frequência do que o resto, em `npm run update:alerts`. */
-export const FREQUENT_GROUPS: readonly SourceGroup[] = ["alertas", "ocorrencias"];
+export const FREQUENT_GROUPS: readonly SourceGroup[] = ["alertas", "ocorrencias", "noticias"];
 
 export type SourceDefinition = {
   id: string;
@@ -20,7 +20,7 @@ export type SourceDefinition = {
   baseUrl: string;
   method: FetchMethod;
   frequencyHours: number;
-  /** Avisos urgentes e ocorrências recentes, consultados com mais frequência do que o resto. */
+  /** Avisos urgentes, ocorrências e notícias recentes, consultados com mais frequência do que o resto. */
   group?: SourceGroup;
   /**
    * «automatic»: o recolhedor corre. «manual»: sem recolha automática permitida; entra só por registo
@@ -356,6 +356,36 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     validation: "Registos à mão, com o nível 2.",
     access: "O robots.txt proíbe expressamente o uso de crawlers e outros métodos automáticos sem licença.",
     disabledReason: "O jornal proíbe a recolha automática sem licença. Artigos relevantes podem ser registados à mão em ocorrencias-curadas.",
+  },
+  {
+    id: "noticias-rtv",
+    staleAfterDays: 3,
+    name: "RTV Oeste: notícias recentes",
+    baseUrl: "https://www.rtvon.pt/feed/",
+    method: "API",
+    frequencyHours: 1,
+    group: "noticias",
+    mode: "automatic",
+    tier: "IMPRENSA",
+    coverage: "Torres Vedras, filtrado de um feed regional",
+    description: "Só o título e a ligação de notícias sobre segurança e cortes em Torres Vedras, guardados durante 48 horas.",
+    validation: "Exige a menção ao concelho e um título sobre segurança ou cortes. Assuntos sensíveis ficam de fora.",
+    access: "Primeira página do feed RSS público do site, que o robots.txt permite. Os artigos não são abertos.",
+  },
+  {
+    id: "noticias-onfm",
+    staleAfterDays: 4,
+    name: "ON FM: notícias recentes",
+    baseUrl: "https://onfm.pt/tag/torres-vedras/feed/",
+    method: "API",
+    frequencyHours: 1,
+    group: "noticias",
+    mode: "automatic",
+    tier: "IMPRENSA",
+    coverage: "Concelho de Torres Vedras",
+    description: "Só o título e a ligação de notícias sobre segurança e cortes em Torres Vedras, guardados durante 48 horas.",
+    validation: "Exige um título sobre segurança ou cortes. Assuntos sensíveis ficam de fora.",
+    access: "Primeira página do feed RSS público da etiqueta Torres Vedras, que o robots.txt permite. Os artigos não são abertos.",
   },
   {
     id: "mastodon-torresvedras",

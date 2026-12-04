@@ -36,6 +36,8 @@ export type SourceDefinition = {
    * a origem corre logo, sem esperar pela frequência, para que uma atualização não fique horas sem efeito.
    */
   version?: number;
+  /** Sem artigos novos há mais dias do que isto, a origem é assinalada. */
+  staleAfterDays?: number;
   description: string;
   /** Regras aplicadas ao validar os registos. */
   validation: string;
@@ -311,6 +313,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
   {
     id: "rtv-oeste",
     version: 3,
+    staleAfterDays: 3,
     name: "RTV Oeste",
     baseUrl: "https://www.rtvon.pt/feed/",
     method: "API",
@@ -326,6 +329,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
   {
     id: "onfm-torres-vedras",
     version: 3,
+    staleAfterDays: 4,
     name: "ON FM: Torres Vedras",
     baseUrl: "https://onfm.pt/tag/torres-vedras/feed/",
     method: "API",

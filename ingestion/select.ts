@@ -1,5 +1,6 @@
 import type { DataSourceState } from "@prisma/client";
 import { FREQUENT_GROUPS, type SourceDefinition } from "@/lib/source-catalog";
+import type { CollectStats } from "./types";
 
 /** `frequentOnly`: só os grupos frequentes, avisos e ocorrências. */
 export type SelectOptions = { only: string[]; disabled: string[]; frequentOnly: boolean };
@@ -27,4 +28,15 @@ export function isDue(source: Pick<SourceDefinition, "frequencyHours" | "version
   if (force || !state?.lastSuccessAt) return true;
   if (source.version !== undefined && state.configVersion !== source.version) return true;
   return state.lastSuccessAt.getTime() + source.frequencyHours * 3_600_000 <= now.getTime();
+}
+
+/**
+ * Aviso de uma origem calada: responde, mas deixou de publicar artigos novos. `null` quando não há
+ * nada a assinalar, ou quando a origem não tem limite ou a recolha não deu contagens.
+ */
+export function staleMessage(source: Pick<SourceDefinition, "staleAfterDays">, stats: CollectStats | undefined, now: Date): string | null {
+  if (source.staleAfterDays === undefined || !stats) return null;
+  if (!stats.newestAt) return "a origem não devolveu artigos com data";
+  const days = (now.getTime() - stats.newestAt.getTime()) / 86_400_000;
+  return days > source.staleAfterDays ? `sem artigos novos há ${Math.floor(days)} dias` : null;
 }

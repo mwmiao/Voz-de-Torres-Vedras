@@ -62,7 +62,7 @@ describe("RTV Oeste: gasolina na praia da Assenta (19 de outubro)", () => {
     const http = { text: async (url: string) => ({ body: pages[url] ?? "<rss><channel></channel></rss>", hash: url, notModified: false }) };
     const collected = (await newsFeedCollector({ feedUrl: "https://www.rtvon.pt/feed/", sourceName: "RTV Oeste", maxPages: 20 })({ http, now, revision: null, db: null } as unknown as CollectorInput)) as { records: IngestRecord[]; stats: { found: number; considered: number } };
     expect(collected.records.map((item) => (item as IncidentRecord).sourceUrl)).toEqual([RTV.url]);
-    expect(collected.stats).toEqual({ found: 7, considered: 1 });
+    expect(collected.stats).toEqual({ found: 7, considered: 1, newestAt: new Date("2026-11-01T10:00:00Z") });
     expect(parseRssFeed(pages["https://www.rtvon.pt/feed/?paged=7"])[0].published).toEqual(RTV.published);
   });
 });

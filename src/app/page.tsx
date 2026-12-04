@@ -1,7 +1,7 @@
 import type { Body, Meeting } from "@prisma/client";
 import Link from "next/link";
 import { BreakingNews } from "@/components/BreakingNews";
-import { AlertList,EmptyState, ExternalLink, MetricCard, SectionHead, TileRule, TrendText } from "@/components/civic";
+import { AlertList, EmptyState, ExternalLink, MetricCard, SectionHead, TileRule, TrendText } from "@/components/civic";
 import { OutcomeBadge } from "@/components/labels";
 import { Skyline } from "@/components/Skyline";
 import { groupAlerts, SEVERITY_ORDER } from "@/lib/alerts";

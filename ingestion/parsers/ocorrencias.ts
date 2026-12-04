@@ -40,8 +40,8 @@ const CATEGORY_RULES: [IncidentCategory, RegExp][] = [
   ["SEGURANCA_PUBLICA", /\bdetid|\bdetenc|apreend|apreens|trafico|estupefac|\barmas?\b|desaparecid|\bburla|ameaca|investig|policia judiciaria|\bpj\b|policia maritima|contrabando|suspeit/],
 ];
 
-/** Iniciativas, balanços e campanhas não são ocorrências. */
-const NOT_AN_INCIDENT = /\bcampanha\b|sensibiliza|\bbalanco\b|atividade operacional|acao de formacao|\bexercicio\b|\bsimulacro\b|dia (mundial|nacional|internacional)/;
+/** Iniciativas, balanços, campanhas, eventos e pedidos de ajuda não são ocorrências. */
+export const NOT_AN_INCIDENT = /\bcampanha\b|sensibiliza|\bbalanco\b|atividade operacional|acao de formacao|\bexercicio\b|\bsimulacro\b|dia (mundial|nacional|internacional)|pedem? ajuda|angaria|recolha de fundos|\bprevencao d[aeo]s?\b|\bencontro sobre\b|\bseminario\b|\bconferencia sobre\b|\bworkshop\b|\bpalestra\b/;
 
 /** Indício de que um título é sobre uma ocorrência: só esses artigos são abertos. */
 export const INCIDENT_HINT = new RegExp(CATEGORY_RULES.map(([, rule]) => rule.source).join("|"));

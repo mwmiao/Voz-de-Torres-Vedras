@@ -196,7 +196,6 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
             <button type="button" className="underline" onClick={() => update({ area: "" })}>Ver todo o concelho</button>
           </p>
         ) : null}
-        {markerNote !== null ? <p className="mt-1 font-medium">{markerNote}</p> : null}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -218,6 +217,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
               onError={() => setMapFailed(true)}
             />
           )}
+          {markerNote !== null && !mapFailed ? <p className="text-sm font-medium">{markerNote}</p> : null}
           <p className="flex gap-2 text-sm">
             <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0 text-record" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v4M8 4.8v.2" /></svg>
             <span>{LOCATION_DISCLAIMER}</span>

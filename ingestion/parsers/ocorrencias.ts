@@ -104,6 +104,10 @@ const NON_PLACES = [
 /** Troca essas expressões por espaços, para as posições no texto não mudarem. */
 const withoutNonPlaces = (key: string) => NON_PLACES.reduce((text, regex) => text.replace(regex, (match) => " ".repeat(match.length)), key);
 
+/** O que vem depois de «desvio» ou «alternativa», até ao fim da frase, é o percurso a seguir: não é onde aconteceu. */
+const DETOUR = /\b(?:alternativas?|desvios?|desviad[oa]s?)\b[^.!?]*/g;
+const withoutDetours = (key: string) => key.replace(DETOUR, (match) => " ".repeat(match.length));
+
 const mentions = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])${pattern}(?=$|[^a-z0-9])`).test(key);
 const mentionsAsPlace = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])(?:em|na|no|nas|nos|concelho d[aeo]s?|freguesia d[aeo]s?|zona d[aeo]s?)\\s+${pattern}(?=$|[^a-z0-9])`).test(key);
 
@@ -151,7 +155,7 @@ export function detectPlace(text: string): PlaceDetection {
   const key = searchKey(text).replaceAll("-", " ");
   const concelho = mentions(key, "torres vedras");
   const found: { index: number; place: IncidentPlace }[] = [];
-  const located = withoutNonPlaces(key);
+  const located = withoutDetours(withoutNonPlaces(key));
   for (const localidade of LOCALIDADES) {
     for (const pattern of localidade.patterns) {
       // A cidade só conta com expressões como «cidade de Torres Vedras», que já incluem a preposição.

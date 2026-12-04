@@ -6,7 +6,9 @@ import { dedupeHeadlines, NEWS_HOURS } from "@/lib/news";
 const HOME_NEWS = 5;
 
 /** Ligações que uma pessoa mandou esconder, em prisma/data/noticias-ocultas.json. Sem ficheiro, nenhuma. */
-function hiddenUrls(file = path.join(process.cwd(), "prisma", "data", "noticias-ocultas.json")): string[] {
+function hiddenUrls(): string[] {
+  // O caminho fica escrito aqui: com um caminho variável, a compilação junta o projeto inteiro à aplicação.
+  const file = path.join(process.cwd(), "prisma", "data", "noticias-ocultas.json");
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as string[]) : [];
 }
 

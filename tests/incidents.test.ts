@@ -157,6 +157,21 @@ describe("construção do registo", () => {
     expect(article("Furto em Runa", "No dia 2 de outubro, em Runa, Torres Vedras.")).toMatchObject({ reason: "ocorrência com mais de 14 dias" });
   });
 
+  it.each([
+    "Família de Torres Vedras que perdeu casa em incêndio pede ajuda para recomeçar a vida",
+    "Prevenção de incêndios no Centro Histórico em destaque em Encontro sobre Riscos Urbanos",
+  ])("recusa pedidos de ajuda e eventos de prevenção: %s", (title) => {
+    expect(article(title, "Um incêndio destruiu ontem uma habitação em Torres Vedras.")).toMatchObject({ kind: "incident-rejected", reason: expect.stringMatching(/não descreve uma ocorrência/) });
+  });
+
+  it.each([
+    ["Incêndio em habitação deixa casal e dois filhos desalojados em Torres Vedras", "Um incêndio destruiu ontem uma habitação em Torres Vedras."],
+    ["PJ revela em conferência de imprensa detenção em Torres Vedras", "Um homem foi detido ontem por furto em Torres Vedras."],
+    ["Encontrado carro furtado em Torres Vedras", "Um furto de um automóvel ocorreu ontem em Torres Vedras."],
+  ])("aceita ocorrências com títulos próximos dos recusados: %s", (title, text) => {
+    expect(article(title, text)).toMatchObject({ kind: "incident" });
+  });
+
   it("aceita redes sociais, sem publicar a ligação quando há dados pessoais", () => {
     const post = article("Furto em Runa", "Ontem em Runa, Torres Vedras, roubaram o carro do Sr. Silva, matrícula AA-12-BB.", { url: "https://www.facebook.com/post/1", sourceTier: "COMUNITARIA", sourceName: "Grupo local" }) as IncidentRecord;
     expect(validateRecord(post)).toEqual([]);

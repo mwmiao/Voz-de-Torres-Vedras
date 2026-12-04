@@ -126,7 +126,7 @@ Requested focus: the map section and the news sources behind reports, then break
 | 027  | Feed text without scripts or site boilerplate | P1 | S | — | DONE (branch `advisor/027-clean-feed-text`, 90652e3, PR #28, not merged) |
 | 028  | Detour routes never place an incident | P1 | S | — | DONE (branch `advisor/028-detour-routes`, 76436b0, PR #29, not merged) |
 | 029  | Appeals for help and prevention events are not incidents | P1 | S | — (after 028) | DONE (branch `advisor/029-non-incidents`, a54f338, PR #30, not merged) |
-| 030  | Read ON FM from the feed that still gets news | P1 | S | 027, 028, 029 | DONE (branch `advisor/030-onfm-tag-feed`, bc6c13e, stacked on the unmerged 027-029; not merged) |
+| 030  | Read ON FM from the feed that still gets news | P1 | S | 027, 028, 029 | DONE (branch `advisor/030-onfm-tag-feed`, bc6c13e, PR #32, stacked on the unmerged 027-029; not merged) |
 | 031  | Report quiet sources; honest last-read line | P1 | M | 030 | TODO |
 | 032  | The map says why it has no markers | P2 | S | — | DONE (branch `advisor/032-no-marker-note`, f134082, PR #31, not merged; note placed below the map, not above, to keep the phone height budget) |
 | 033  | Breaking news: safety and disruptions in Torres Vedras | P2 | L | 027, 029, 030, 031 | TODO |

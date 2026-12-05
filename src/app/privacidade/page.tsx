@@ -18,13 +18,16 @@ export default function PrivacidadePage() {
   return (
     <>
       <PageHead title="Privacidade" />
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
-        {SECTIONS.map((section) => (
-          <section key={section.title}>
-            <h2 className="font-serif text-xl font-semibold">{section.title}</h2>
-            <p className="mt-1">{section.body}</p>
-          </section>
-        ))}
+      <div className="mx-auto max-w-shell px-4 py-8">
+        {/* Coluna de leitura: estreita, mas alinhada à esquerda com o título. */}
+        <div className="max-w-3xl space-y-6">
+          {SECTIONS.map((section) => (
+            <section key={section.title}>
+              <h2 className="font-serif text-xl font-semibold">{section.title}</h2>
+              <p className="mt-1">{section.body}</p>
+            </section>
+          ))}
+        </div>
       </div>
     </>
   );

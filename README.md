@@ -114,6 +114,8 @@ npm run typecheck && npm run lint && npm test
 npm run build && npm run test:e2e
 ```
 
+Os testes no navegador usam a porta 1401. Para os correr em duas worktrees ao mesmo tempo, defina outra porta numa delas com a variável `E2E_PORT`.
+
 Cada push para `main` que passa no CI publica `eazyeight/voz-de-torres-vedras:latest`. Uma etiqueta `v1.2.3` publica também `1.2.3`.
 
 ## Licença

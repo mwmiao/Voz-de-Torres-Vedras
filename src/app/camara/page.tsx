@@ -41,7 +41,7 @@ export default async function CamaraPage({ searchParams }: { searchParams: Promi
         <p>Quem compõe a Câmara e a Assembleia Municipal. Diretório neutro, apenas com informação pública e oficial: não inclui classificações, comentários nem apreciações sobre pessoas.</p>
         <LastUpdated date={allOfficials[0]?.updatedAt} className="mt-1" />
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-10 px-4 py-8">
         <FilterPanel clearHref={q ? "/camara" : undefined}>
           <form role="search" method="get" className="flex flex-wrap items-end gap-3">
             <label className="min-w-0 flex-1 text-sm font-medium">Procurar por nome, partido, pelouro ou freguesia

@@ -86,7 +86,7 @@ export default async function Home() {
   return (
     <>
       <div className="hero-tiles relative">
-        <section aria-label="Apresentação" className="relative mx-auto max-w-6xl px-4 pt-6">
+        <section aria-label="Apresentação" className="relative mx-auto max-w-shell px-4 pt-6">
           <div className="bg-paper pb-4 edital-rule-b">
             <p className="text-xs font-semibold uppercase tracking-widest text-telha">Registos · Dados · Fontes</p>
             <h1 className="mt-2 max-w-3xl font-serif text-3xl font-bold leading-tight md:text-5xl">Dados públicos de Torres Vedras, com fontes oficiais.</h1>
@@ -108,7 +108,7 @@ export default async function Home() {
         <Skyline className="relative mt-2 hidden h-24 w-full sm:block md:h-32" />
       </div>
 
-      <section aria-labelledby="alertas-ativos" className="mx-auto max-w-6xl px-4 pt-6">
+      <section aria-labelledby="alertas-ativos" className="mx-auto max-w-shell px-4 pt-6">
         <div className="tile-frame p-5">
         <SectionHead
           id="alertas-ativos"
@@ -126,9 +126,9 @@ export default async function Home() {
 
       <BreakingNews items={news} />
 
-      <div className="mx-auto max-w-6xl px-4 pt-8"><TileRule /></div>
+      <div className="mx-auto max-w-shell px-4 pt-8"><TileRule /></div>
 
-      <section aria-labelledby="reunioes-proximas" className="mx-auto max-w-6xl px-4 pt-8">
+      <section aria-labelledby="reunioes-proximas" className="mx-auto max-w-shell px-4 pt-8">
         <SectionHead id="reunioes-proximas" title="Próximas reuniões" action={<Link href="/reunioes" className="text-sm underline">Ver todas as reuniões</Link>} />
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <NextMeeting body="ASSEMBLEIA_MUNICIPAL" next={nextAm} last={lastAm} />
@@ -136,7 +136,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section aria-labelledby="ultimas" className="mx-auto max-w-6xl px-4 py-8">
+      <section aria-labelledby="ultimas" className="mx-auto max-w-shell px-4 py-8">
         <SectionHead id="ultimas" title="Últimas atualizações" action={<Link href="/resumos" className="text-sm underline">Ver todos os resumos</Link>} />
         {updates.length > 0 ? (
           <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
@@ -156,9 +156,9 @@ export default async function Home() {
         ) : <div className="mt-3"><EmptyState title="Ainda não há resumos." /></div>}
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pb-8"><TileRule /></div>
+      <div className="mx-auto max-w-shell px-4 pb-8"><TileRule /></div>
 
-      <section aria-labelledby="numeros" className="mx-auto max-w-6xl px-4 pb-8">
+      <section aria-labelledby="numeros" className="mx-auto max-w-shell px-4 pb-8">
         <SectionHead id="numeros" title="Métricas principais" action={<Link href="/metricas" className="text-sm underline">Ver todas as métricas</Link>} />
         <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <MetricCard
@@ -186,7 +186,7 @@ export default async function Home() {
         </dl>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-8 md:grid-cols-2">
+      <div className="mx-auto grid max-w-shell gap-8 px-4 pb-8 md:grid-cols-2">
         <section aria-labelledby="decisoes-recentes" className="min-w-0">
           <SectionHead id="decisoes-recentes" title="Decisões recentes" action={<Link href="/reunioes" className="text-sm underline">Ver todas</Link>} />
           <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-surface">
@@ -214,10 +214,10 @@ export default async function Home() {
         </section>
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 pb-8"><TileRule /></div>
+      <div className="mx-auto max-w-shell px-4 pb-8"><TileRule /></div>
 
       {latestCrime?.count ? (
-        <section aria-labelledby="seguranca-resumo" className="mx-auto max-w-6xl px-4 pb-8">
+        <section aria-labelledby="seguranca-resumo" className="mx-auto max-w-shell px-4 pb-8">
           <SectionHead id="seguranca-resumo" title="Segurança" action={<Link href="/seguranca" className="text-sm underline">Ver dados de segurança</Link>} />
           <div className="mt-3 rounded-lg border border-line bg-surface p-4">
             <p className="text-sm">Dados mais recentes: {latestCrime.year}, com {formatNumber(latestCrime.count)} crimes registados no concelho.</p>

@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Ecrã largo (3440×1440)", () => {
+  test.use({ viewport: { width: 3440, height: 1300 } });
+
+  for (const path of ["/", "/contratos", "/reunioes", "/seguranca", "/metricas", "/camara"]) {
+    test(`${path} usa a largura do ecrã sem deslocamento horizontal`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("main h1")).toBeVisible();
+      const header = (await page.locator("header > div").nth(1).boundingBox())!;
+      expect(header.width).toBeGreaterThan(2200);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("o cabeçalho cabe numa linha", async ({ page }) => {
+    await page.goto("/");
+    expect((await page.locator("header").boundingBox())!.height).toBeLessThan(95);
+  });
+
+  test("as métricas ficam em duas colunas", async ({ page }) => {
+    await page.goto("/metricas");
+    await expect(page.locator("#reunioes")).toBeVisible();
+    const a = (await page.locator("#reunioes").boundingBox())!;
+    const b = (await page.locator("#orcamento").boundingBox())!;
+    expect(b.x).toBeGreaterThan(a.x + 900);
+    expect(Math.abs(b.y - a.y)).toBeLessThan(10);
+  });
+});
+
+test.describe("Ecrã de portátil", () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test("a largura fica como antes", async ({ page }) => {
+    await page.goto("/");
+    expect((await page.locator("header > div").nth(1).boundingBox())!.width).toBe(1152);
+  });
+});

@@ -69,7 +69,7 @@ export default async function MetricasPage() {
         <p>Contratos, reuniões, orçamento e documentos em números, sem avaliações. As variações comparam o último ano fechado, {complete}, com {previous}; {year} ainda está incompleto.</p>
         <LastUpdated date={updated} className="mt-1" />
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-10 px-4 py-8">
         <div className="flex justify-end"><CsvLink href="/dados/metricas.csv" label="Descarregar métricas em CSV" /></div>
 
         <section aria-labelledby={anchor.contratos}>
@@ -87,80 +87,82 @@ export default async function MetricasPage() {
           <p className="mt-2 text-sm text-muted">Somas descritivas. A presença de um fornecedor nesta lista não implica qualquer juízo. Pessoas singulares não são apresentadas.</p>
         </section>
 
-        <section aria-labelledby={anchor.reunioes}>
-          <SectionHead id={anchor.reunioes} title="Reuniões e decisões">Faltam decisões do Executivo Municipal, que constam de PDF de acesso restrito a robôs. Só conta o que foi transcrito de documentos oficiais.</SectionHead>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <MetricCard label={`Reuniões em ${complete}`} value={formatNumber(latestMetric(meetings, complete) ?? 0)} trend={compareValues(latestMetric(meetings, complete), latestMetric(meetings, previous), previous)} source={meetingSource} />
-          </dl>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <Bars title="Reuniões por ano" unit="Reuniões" format={formatNumber} rows={meetings.map((row) => ({ label: row.period, value: row.value }))} />
-            {decisionYears.length > 0 ? (
-              <ScrollTable label="Decisões por ano e resultado">
-                <table className="w-full text-left text-sm">
-                  <caption className="p-3 text-left font-semibold">Decisões por ano e resultado</caption>
-                  <thead className="bg-paper text-xs text-muted">
-                    <tr><th scope="col" className="px-3 py-2">Ano</th><th scope="col" className="px-3 py-2">Resultado</th><th scope="col" className="px-3 py-2 text-right">Decisões</th></tr>
-                  </thead>
-                  <tbody>
-                    {decisionYears.flatMap((period) => outcomes(period).map((row) => (
-                      <tr key={row.id} className="border-t border-line">
-                        <th scope="row" className="px-3 py-1.5 text-left font-normal">{period}</th>
-                        <td className="px-3 py-1.5">{OUTCOME_LABEL[row.dimension as Outcome]}</td>
-                        <td className="px-3 py-1.5 text-right tabular-nums">{formatNumber(row.value)}</td>
-                      </tr>
-                    )))}
-                  </tbody>
-                </table>
-              </ScrollTable>
-            ) : null}
-          </div>
-        </section>
+        <div className="space-y-10 ultra:grid ultra:grid-cols-2 ultra:items-start ultra:gap-10 ultra:space-y-0">
+          <section aria-labelledby={anchor.reunioes} className="min-w-0">
+            <SectionHead id={anchor.reunioes} title="Reuniões e decisões">Faltam decisões do Executivo Municipal, que constam de PDF de acesso restrito a robôs. Só conta o que foi transcrito de documentos oficiais.</SectionHead>
+            <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <MetricCard label={`Reuniões em ${complete}`} value={formatNumber(latestMetric(meetings, complete) ?? 0)} trend={compareValues(latestMetric(meetings, complete), latestMetric(meetings, previous), previous)} source={meetingSource} />
+            </dl>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <Bars title="Reuniões por ano" unit="Reuniões" format={formatNumber} rows={meetings.map((row) => ({ label: row.period, value: row.value }))} />
+              {decisionYears.length > 0 ? (
+                <ScrollTable label="Decisões por ano e resultado">
+                  <table className="w-full text-left text-sm">
+                    <caption className="p-3 text-left font-semibold">Decisões por ano e resultado</caption>
+                    <thead className="bg-paper text-xs text-muted">
+                      <tr><th scope="col" className="px-3 py-2">Ano</th><th scope="col" className="px-3 py-2">Resultado</th><th scope="col" className="px-3 py-2 text-right">Decisões</th></tr>
+                    </thead>
+                    <tbody>
+                      {decisionYears.flatMap((period) => outcomes(period).map((row) => (
+                        <tr key={row.id} className="border-t border-line">
+                          <th scope="row" className="px-3 py-1.5 text-left font-normal">{period}</th>
+                          <td className="px-3 py-1.5">{OUTCOME_LABEL[row.dimension as Outcome]}</td>
+                          <td className="px-3 py-1.5 text-right tabular-nums">{formatNumber(row.value)}</td>
+                        </tr>
+                      )))}
+                    </tbody>
+                  </table>
+                </ScrollTable>
+              ) : null}
+            </div>
+          </section>
 
-        <section aria-labelledby={anchor.orcamento}>
-          <SectionHead id={anchor.orcamento} title="Orçamento">Valores identificados em documentos da Assembleia Municipal. Não são o orçamento completo.</SectionHead>
-          {budget.length > 0 ? <div className="mt-3 max-w-3xl"><Bars title={`Valores orçamentais identificados, ${year}`} rows={budget.map((row) => ({ label: row.dimension, value: row.value }))} /></div> : <div className="mt-3"><EmptyState title="Sem dados comparáveis." /></div>}
-          <p className="mt-2 text-sm"><ExternalLink href="/orcamento">Ver orçamento e fontes de cada valor</ExternalLink></p>
-        </section>
+          <section aria-labelledby={anchor.orcamento} className="min-w-0">
+            <SectionHead id={anchor.orcamento} title="Orçamento">Valores identificados em documentos da Assembleia Municipal. Não são o orçamento completo.</SectionHead>
+            {budget.length > 0 ? <div className="mt-3 max-w-3xl"><Bars title={`Valores orçamentais identificados, ${year}`} rows={budget.map((row) => ({ label: row.dimension, value: row.value }))} /></div> : <div className="mt-3"><EmptyState title="Sem dados comparáveis." /></div>}
+            <p className="mt-2 text-sm"><ExternalLink href="/orcamento">Ver orçamento e fontes de cada valor</ExternalLink></p>
+          </section>
 
-        <section aria-labelledby={anchor.documentos}>
-          <SectionHead id={anchor.documentos} title="Documentos publicados">Contagem pela data de publicação no site de origem. Documentos antigos colocados de novo online contam no ano dessa publicação.</SectionHead>
-          <ScrollTable label="Documentos publicados por ano e tipo">
-            <table className="mt-0 w-full min-w-[32rem] text-left text-sm">
-              <caption className="sr-only">Documentos oficiais publicados por ano e tipo</caption>
-              <thead className="bg-paper text-xs text-muted">
-                <tr>
-                  <th scope="col" className="px-3 py-2">Ano</th>
-                  {(["REGULAMENTO", "EDITAL", "ATA", "MINUTA", "ORCAMENTO"] as const).map((type) => <th key={type} scope="col" className="px-3 py-2 text-right">{SOURCE_TYPE_LABEL[type]}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {documentYears.map((period) => (
-                  <tr key={period} className="border-t border-line">
-                    <th scope="row" className="px-3 py-1.5 text-left font-normal">{period}</th>
-                    {(["REGULAMENTO", "EDITAL", "ATA", "MINUTA", "ORCAMENTO"] as const).map((type) => (
-                      <td key={type} className="px-3 py-1.5 text-right tabular-nums">{formatNumber(documents.find((row) => row.period === period && row.dimension === type)?.value ?? 0)}</td>
-                    ))}
+          <section aria-labelledby={anchor.documentos} className="min-w-0">
+            <SectionHead id={anchor.documentos} title="Documentos publicados">Contagem pela data de publicação no site de origem. Documentos antigos colocados de novo online contam no ano dessa publicação.</SectionHead>
+            <ScrollTable label="Documentos publicados por ano e tipo">
+              <table className="mt-0 w-full min-w-[32rem] text-left text-sm">
+                <caption className="sr-only">Documentos oficiais publicados por ano e tipo</caption>
+                <thead className="bg-paper text-xs text-muted">
+                  <tr>
+                    <th scope="col" className="px-3 py-2">Ano</th>
+                    {(["REGULAMENTO", "EDITAL", "ATA", "MINUTA", "ORCAMENTO"] as const).map((type) => <th key={type} scope="col" className="px-3 py-2 text-right">{SOURCE_TYPE_LABEL[type]}</th>)}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </ScrollTable>
-          <p className="mt-2 text-sm"><ExternalLink href="/fontes">Consultar todos os documentos</ExternalLink></p>
-        </section>
+                </thead>
+                <tbody>
+                  {documentYears.map((period) => (
+                    <tr key={period} className="border-t border-line">
+                      <th scope="row" className="px-3 py-1.5 text-left font-normal">{period}</th>
+                      {(["REGULAMENTO", "EDITAL", "ATA", "MINUTA", "ORCAMENTO"] as const).map((type) => (
+                        <td key={type} className="px-3 py-1.5 text-right tabular-nums">{formatNumber(documents.find((row) => row.period === period && row.dimension === type)?.value ?? 0)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollTable>
+            <p className="mt-2 text-sm"><ExternalLink href="/fontes">Consultar todos os documentos</ExternalLink></p>
+          </section>
 
-        <section aria-labelledby={anchor.atualizacao}>
-          <SectionHead id={anchor.atualizacao} title="Atualização dos dados" />
-          <div className="mt-3 grid gap-4 md:grid-cols-2">
-            <Bars title="Registos novos por mês" unit="Registos" format={formatNumber} rows={newRecords.map((row) => ({ label: row.period, value: row.value }))} />
-            <Bars title="Consultas às fontes por mês" unit="Consultas" format={formatNumber} rows={runs.map((row) => ({ label: row.period, value: row.value }))} />
-          </div>
-          <p className="mt-2 text-sm"><ExternalLink href="/estado-das-fontes">Ver o estado de cada fonte</ExternalLink></p>
-        </section>
+          <section aria-labelledby={anchor.atualizacao} className="min-w-0">
+            <SectionHead id={anchor.atualizacao} title="Atualização dos dados" />
+            <div className="mt-3 grid gap-4 md:grid-cols-2">
+              <Bars title="Registos novos por mês" unit="Registos" format={formatNumber} rows={newRecords.map((row) => ({ label: row.period, value: row.value }))} />
+              <Bars title="Consultas às fontes por mês" unit="Consultas" format={formatNumber} rows={runs.map((row) => ({ label: row.period, value: row.value }))} />
+            </div>
+            <p className="mt-2 text-sm"><ExternalLink href="/estado-das-fontes">Ver o estado de cada fonte</ExternalLink></p>
+          </section>
+        </div>
 
         <Disclosure summary={`Indicadores sem dados disponíveis (${MISSING.length})`}>
           <ul className="space-y-2 text-sm">
             {MISSING.map((item) => (
-              <li key={item.label}>
+              <li key={item.label} className="max-w-3xl">
                 <strong>{item.label}.</strong> {item.text} <ExternalLink href={item.href}>Página oficial</ExternalLink>
               </li>
             ))}

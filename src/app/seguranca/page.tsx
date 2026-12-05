@@ -81,7 +81,7 @@ export default async function SegurancaPage({ searchParams }: { searchParams: Pr
     return (
       <>
         {head}
-        <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+        <div className="mx-auto max-w-shell space-y-8 px-4 py-8">
           <IncidentSection id={anchor.ocorrencias} params={params} />
           <EmptyState title="As estatísticas anuais ainda não foram recolhidas.">Voltarão a ser consultadas na próxima atualização.</EmptyState>
         </div>
@@ -116,7 +116,7 @@ export default async function SegurancaPage({ searchParams }: { searchParams: Pr
   return (
     <>
       {head}
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-8 px-4 py-8">
         <IncidentSection id={anchor.ocorrencias} params={params} />
 
         <div className="space-y-4 border-t border-line pt-8">

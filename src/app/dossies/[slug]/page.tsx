@@ -25,7 +25,7 @@ export default async function DossierPage({ params }: Props) {
       <PageHead title={issue.title} kicker={<div className="flex flex-wrap items-center gap-2"><Link href="/dossies" className="text-sm underline">Dossiês</Link><span className="text-sm text-muted">· {issue.category}</span></div>}>
         <LastUpdated date={issue.updatedAt} />
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-8 px-4 py-8">
         <section aria-labelledby="resumo" className="max-w-3xl">
           <KindLabel kind="CONTEXTO_EDITORIAL" />
           <h2 id="resumo" className="mt-2 font-serif text-xl font-semibold">Resumo</h2>

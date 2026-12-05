@@ -53,7 +53,7 @@ export default async function OrcamentoPage() {
         <p>Quanto o Município prevê gastar e a sua situação financeira, a partir de documentos da Assembleia Municipal. Valores aproximados aparecem com «cerca de».</p>
         <LastUpdated date={updated} className="mt-1" />
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-10 px-4 py-8">
         {overview.length > 0 ? (
           <section aria-labelledby={anchor["em-resumo"]} className="rounded-lg border border-line bg-record-soft p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-3">

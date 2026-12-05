@@ -39,7 +39,7 @@ export default async function ResumosPage({ searchParams }: { searchParams: Prom
         <p>Decisões, reuniões, contratos, concursos e documentos em poucas frases, com a fonte oficial.</p>
         <p className="mt-1 text-sm">Os resumos são gerados por regras e não substituem o documento. Em caso de dúvida, prevalece a fonte.</p>
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-4 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-4 px-4 py-8">
         <FilterPanel>
         <form role="search" method="get" className="grid gap-3 sm:grid-cols-[2fr_1fr_auto]">
           <label className="text-sm font-medium">Pesquisar<input type="search" name="q" defaultValue={params.q ?? ""} className="field mt-1" placeholder="Por exemplo: hospital, IMI, repavimentação" /></label>

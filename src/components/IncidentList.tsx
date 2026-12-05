@@ -16,7 +16,7 @@ type Props = {
 /** Uma linha compacta por ocorrência, que se abre no cartão completo. Sem JavaScript, o `<details>` abre sozinho. */
 export function IncidentList({ incidents, open, highlighted, onToggle, onShowOnMap }: Props) {
   return (
-    <ol className="mt-2 space-y-2 p-1 lg:max-h-[560px] lg:overflow-y-auto">
+    <ol className="mt-2 space-y-2 p-1 lg:max-h-[560px] lg:overflow-y-auto wide:max-h-[clamp(560px,70vh,1040px)]">
       {incidents.map((incident) => (
         <li key={incident.id}>
           <details className={`incident-row ${STATUS_CLASS[incident.verificationStatus]}${highlighted === incident.id ? " is-highlighted" : ""}`} open={open.has(incident.id)}>

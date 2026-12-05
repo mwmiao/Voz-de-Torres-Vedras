@@ -146,3 +146,39 @@ Requested focus: the map section and the news sources behind reports, then break
 - More regional feeds: the Torres Vedras fire brigade feed stopped in 2024, Frente Oeste returned no items, and of the latest 10 items Jornal das Caldas mentioned Torres Vedras once and Gazeta das Caldas not at all.
 - Merging follow-ups by word similarity: two reports of one fire score lower than two different fires (see plan 029).
 - Badaladas and JN: automated collection is barred (already recorded in the source catalog).
+
+## Seventh audit: ultrawide design, 3440x1440 (2026-12-04, commit `fea6ed8`)
+
+Requested focus: overall design for a 3440x1440 monitor at 100% scaling. Done directly. Viewed at 3440x1300: home, Segurança, Contratos, Orçamento, Reuniões, Eleitos and Métricas, on a local build of the older `92331d2` (header and page widths match `origin/main`). The map with markers was judged from `origin/main` code only. NOT audited: other pages, dark mode, accessibility, non-design categories. These plans target `origin/main`.
+
+| Plan | Title | Priority | Effort | Depends on | Status |
+|------|-------|----------|--------|------------|--------|
+| 034  | Skyline keeps its shape on wide screens | P1 | S | — | DONE (branch `advisor/034-skyline-wide`, d595da6, reviewed; PR #36, not merged) |
+| 035  | Page widens in steps on large screens | P1 | M | — | DONE (branch `advisor/035-wide-shell`, c359e17, reviewed; also caps one long list item on Métricas; PR #37, not merged) |
+| 036  | Larger Segurança map and list | P1 | S | 035 | DONE (branch `advisor/036-wide-map`, 2d40b76, on top of 035, reviewed; PR #38, not merged) |
+| 037  | Home sections side by side | P2 | M | 035 | DONE (branch `advisor/037-home-columns`, 81c2e76, on top of 035, reviewed; PR #39, not merged; maintainer accepted a home page of 2325 px at 3440×1300 against the plan's target under 2200) |
+| 038  | Contratos and Reuniões filters beside the list | P2 | M | 035 | DONE (branch `advisor/038-side-filters`, c65ae3c, on top of 035, reviewed; PR #40, not merged) |
+| 039  | More columns on Eleitos and Métricas | P3 | S | 035 | DONE (branch `advisor/039-wide-grids`, 28719e0, on top of 035, reviewed; PR #41, not merged) |
+
+- Order: 034, 035, then 036-039 in any order.
+- 034-039 all add to `e2e/ecra-largo.spec.ts`: whoever merges second keeps both sets of tests inside one describe block.
+- Chosen direction: widths of 1152 px (below 1800), 1600 px (from 1800) and 2304 px (from 2560); paragraphs capped at 90 characters.
+
+### Considered and rejected
+
+- Stretching content to the full 3440 px: tables and text become tiring to read.
+- Larger base font on ultrawide screens: not part of this audit; it changes every rem-based size.
+
+### Review (2026-12-05)
+
+- Each branch passed typecheck, lint, 297 unit tests, build and its browser tests in a rerun by the reviewer. Column heights for 037 at 3440×1300: 888, 665 and 1345 px.
+- All six merged into a temporary tree (not kept): the only conflicts were in `e2e/ecra-largo.spec.ts`. With the tests combined in one describe block: typecheck, lint, 297 unit tests, build and 34 browser tests passed.
+- Twelve main routes at 375, 1366, 1920, 2560 and 3440 px: no horizontal scroll. At 375, 1366 and 1799 px, 36 full-page screenshots were pixel-identical to `main` plus 034.
+- Not checked: a real 3440 px monitor, dark mode, the deployed site, a long incident list at the new height.
+
+### Follow-ups (not planned)
+
+- `e2e/serve.mjs` seeds before it binds port 1401: two browser-test runs started together can silently test each other's build. Run them one at a time, and treat any log with `EADDRINUSE` as invalid.
+- `/privacidade` and `/metodo`: the centred reading column sits far right of the page heading on wide screens (the offset exists at laptop width too and grows with 035).
+- Some text outside paragraphs still exceeds 100 characters per line on wide screens (table cells, notice headings, alert titles).
+- At 1920×1000 and 3440×1300 the Segurança map needs scrolling to be seen whole.

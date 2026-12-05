@@ -28,7 +28,7 @@ export default async function OfficialPage({ params }: Props) {
         <p>{official.role} · {BODY_LABEL[official.body]}{official.parish ? ` · ${official.parish}` : ""}</p>
         <LastUpdated date={official.updatedAt} className="mt-1" />
       </PageHead>
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 lg:grid-cols-[1fr_21rem]">
+      <div className="mx-auto grid max-w-shell gap-8 px-4 py-8 lg:grid-cols-[1fr_21rem]">
         <div className="space-y-7">
           <section>
             <h2 className="font-serif text-xl font-semibold">Partido ou coligação</h2>

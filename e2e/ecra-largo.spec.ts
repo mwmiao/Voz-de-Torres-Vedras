@@ -17,6 +17,18 @@ test.describe("Ecrã largo (3440×1440)", () => {
     await page.goto("/");
     expect((await page.locator("header").boundingBox())!.height).toBeLessThan(95);
   });
+
+  for (const [path, heading] of [["/contratos", "#lista"], ["/reunioes", "#decisoes"]] as const) {
+    test(`${path} tem os filtros ao lado da lista`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("main form[role=search]")).toBeVisible();
+      const form = (await page.locator("main form[role=search]").boundingBox())!;
+      expect(form.width).toBeLessThan(360);
+      const status = path === "/reunioes" ? page.locator("nav[aria-label='Decisões por estado']") : page.locator(heading);
+      expect((await status.boundingBox())!.x).toBeGreaterThan(form.x + form.width);
+      expect((await status.boundingBox())!.y).toBeLessThan(650);
+    });
+  }
 });
 
 test.describe("Ecrã de portátil", () => {

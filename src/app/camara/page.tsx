@@ -55,7 +55,7 @@ export default async function CamaraPage({ searchParams }: { searchParams: Promi
         {executive.length > 0 ? (
         <section aria-labelledby={anchor.executivo}>
           <h2 id={anchor.executivo} className="font-serif text-2xl font-semibold">Executivo Municipal</h2>
-          <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4 ultra:grid-cols-5">
             {executive.map((official) => (
               <li key={official.id} className="rounded-lg border border-line bg-surface p-4">
                 <h3 className="font-medium"><Link href={`/camara/${official.slug}`} className="underline">{official.name}</Link></h3>
@@ -76,7 +76,7 @@ export default async function CamaraPage({ searchParams }: { searchParams: Promi
           {groups.map((group) => (
             <div key={group.title} className="mt-4">
               <h3 className="font-semibold">{group.title}</h3>
-              <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4 ultra:grid-cols-6">
                 {group.people.map((person) => (
                   <li key={person.id}>
                     <Link href={`/camara/${person.slug}`} className="underline">{person.name}</Link>
@@ -94,7 +94,7 @@ export default async function CamaraPage({ searchParams }: { searchParams: Promi
         {committees.length > 0 ? (
         <section aria-labelledby={anchor.comissoes}>
           <h2 id={anchor.comissoes} className="font-serif text-2xl font-semibold">Comissões da Assembleia Municipal</h2>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="mt-3 grid gap-3 md:grid-cols-2 wide:grid-cols-3 ultra:grid-cols-4">
             {committees.map((committee) => (
               <article key={committee.id} className="rounded-lg border border-line bg-surface p-4">
                 <h3 className="font-medium">{committee.name}</h3>

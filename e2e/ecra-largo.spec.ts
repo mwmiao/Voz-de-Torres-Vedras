@@ -17,6 +17,15 @@ test.describe("Ecrã largo (3440×1440)", () => {
     await page.goto("/");
     expect((await page.locator("header").boundingBox())!.height).toBeLessThan(95);
   });
+
+  test("as métricas ficam em duas colunas", async ({ page }) => {
+    await page.goto("/metricas");
+    await expect(page.locator("#reunioes")).toBeVisible();
+    const a = (await page.locator("#reunioes").boundingBox())!;
+    const b = (await page.locator("#orcamento").boundingBox())!;
+    expect(b.x).toBeGreaterThan(a.x + 900);
+    expect(Math.abs(b.y - a.y)).toBeLessThan(10);
+  });
 });
 
 test.describe("Ecrã de portátil", () => {

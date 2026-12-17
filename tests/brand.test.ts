@@ -19,7 +19,8 @@ describe("marca, cabeçalho e rodapé", () => {
   });
 
   it("o cabeçalho mantém as ligações principais", () => {
-    for (const href of ["/", "/alertas", "/reunioes", "/dossies", "/orcamento", "/contratos", "/camara", "/seguranca", "/metricas", "/fontes"]) {
+    expect(header).toContain('href="/"');
+    for (const href of ["/alertas", "/reunioes", "/dossies", "/orcamento", "/contratos", "/camara", "/seguranca", "/metricas", "/fontes"]) {
       expect(header).toContain(`href: "${href}"`);
     }
     expect(header).toContain('action="/resumos"');

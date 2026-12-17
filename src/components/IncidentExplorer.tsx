@@ -51,6 +51,8 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
   const listHeading = useRef<HTMLHeadingElement>(null);
   // Datas que não correspondem a um período rápido abrem logo a escolha de datas.
   const [initiallyCustom] = useState(() => initial.ate !== bounds.max || !PRESETS.some((preset) => presetStart(bounds, preset.days) === initial.de));
+  // «Mais filtros» abre logo quando o endereço traz um filtro que lá vive (só «Confirmado» tem botão à vista).
+  const [initiallyMore] = useState(() => Boolean(initial.fonte) || (Boolean(initial.estado) && initial.estado !== "CONFIRMADO") || initial.ate !== bounds.max || initial.de !== bounds.min);
 
   // O endereço acompanha os filtros, para se poder partilhar ou voltar atrás.
   useEffect(() => {
@@ -110,12 +112,15 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
   const areaName = selectedName ? `Freguesia de ${selectedName}` : "Todo o concelho";
   const changed = filters.area || filters.tipo || filters.estado || filters.fonte || range.from !== bounds.min || range.to !== bounds.max;
   const fullWindow = range.from === bounds.min && range.to === bounds.max;
+  const moreActive = (filters.estado ? 1 : 0) + (filters.fonte ? 1 : 0) + (fullWindow ? 0 : 1);
   // Ocorrências só com o concelho não pertencem a nenhuma freguesia: o filtro de área deixa-as de fora.
   const concelhoOnly = useMemo(
     () => (filters.area ? filterIncidents(incidents, { range, tipo: filters.tipo, estado: filters.estado, fonte: filters.fonte }).filter((item) => item.precision === "CONCELHO").length : 0),
     [incidents, range, filters.area, filters.tipo, filters.estado, filters.fonte],
   );
   const unconfirmedVisible = visible.filter((item) => item.verificationStatus === "NAO_CONFIRMADO" || item.verificationStatus === "EM_APURAMENTO").length;
+
+  const clearFilters = () => update({ area: "", tipo: "", estado: "", fonte: "", de: bounds.min, ate: bounds.max });
 
   const selectPlace = (next: Selection) => {
     setPlace(next);
@@ -160,7 +165,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <IncidentFilters
         filters={filters}
         update={update}
@@ -168,14 +173,15 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
         bounds={bounds}
         range={range}
         hydrated={hydrated}
-        changed={Boolean(changed)}
         initiallyCustom={initiallyCustom}
+        initiallyMore={initiallyMore}
+        moreActive={moreActive}
         typeCounts={typeCounts}
         statusCounts={statusCounts}
         sourceOptions={sourceOptions}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-record-soft px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-lg border border-line bg-record-soft px-4 py-2.5">
         <div role="status" aria-live="polite">
           <p className="font-semibold">
             {plural(visible.length)}
@@ -188,7 +194,14 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
             {range.from === range.to ? formatLongDay(range.from) : `${formatLongDay(range.from)} a ${formatLongDay(range.to)}`}
           </p>
         </div>
-        {visible.length > 0 ? <a href="#lista-ocorrencias" className="text-sm underline">Saltar o mapa e ver a lista</a> : null}
+        <div className="flex flex-wrap items-center gap-x-4">
+          {changed ? (
+            <a href="/seguranca#ocorrencias" className="inline-flex min-h-10 items-center text-sm font-medium underline" onClick={(event) => { event.preventDefault(); clearFilters(); }}>
+              Limpar filtros
+            </a>
+          ) : null}
+          {visible.length > 0 ? <a href="#lista-ocorrencias" className="inline-flex min-h-10 items-center text-sm underline">Saltar o mapa e ver a lista</a> : null}
+        </div>
         {concelhoOnly > 0 ? (
           <p className="w-full text-sm">
             {concelhoOnly === 1 ? "1 ocorrência não tem freguesia indicada na fonte e só aparece" : `${concelhoOnly} ocorrências não têm freguesia indicada na fonte e só aparecem`} com «Todo o concelho».{" "}
@@ -197,11 +210,9 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
         ) : null}
       </div>
 
-      <MapLegend />
-
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div id="mapa-ocorrencias" className="space-y-2">
-          <p className="flex gap-2 text-sm">
+          <p className="flex gap-2 text-sm text-muted">
             <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-0.5 size-4 shrink-0 text-record" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v4M8 4.8v.2" /></svg>
             <span>{LOCATION_DISCLAIMER}</span>
           </p>
@@ -222,6 +233,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
               onError={() => setMapFailed(true)}
             />
           )}
+          <MapLegend />
         </div>
 
         <section aria-labelledby="lista-ocorrencias" className="min-w-0" onKeyDown={closeOnEscape}>
@@ -237,7 +249,12 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
           {visible.length === 0 ? (
             <div className="mt-2 rounded-lg border border-line bg-surface p-4">
               <p className="font-medium">{filters.tipo || filters.estado || filters.fonte || !fullWindow ? "Nenhuma ocorrência corresponde aos filtros escolhidos." : EMPTY_MESSAGE}</p>
-              {filters.tipo || filters.estado || filters.fonte || !fullWindow ? <p className="mt-1 text-sm text-muted">Experimente outro tipo, outro estado ou as últimas duas semanas completas.</p> : null}
+              {filters.tipo || filters.estado || filters.fonte || !fullWindow ? (
+                <>
+                  <p className="mt-1 text-sm text-muted">Experimente outro tipo, outro estado ou as últimas duas semanas completas.</p>
+                  <button type="button" className="btn-quiet mt-3" onClick={clearFilters}>Limpar filtros</button>
+                </>
+              ) : null}
             </div>
           ) : (
             // A chave repõe o deslocamento da lista quando se muda de lugar.

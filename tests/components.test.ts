@@ -8,6 +8,7 @@ import { AlertCard, ScrollTable, SummaryBlock } from "@/components/civic";
 import { KindLabel, pageSections } from "@/components/labels";
 import { contractWhere } from "@/lib/filters";
 import { formatEur, formatEurShort } from "@/lib/format";
+import { noMarkerNote } from "@/lib/incident-format";
 import { INCIDENT_CATEGORY_LABEL, VERIFICATION_LABEL, type PublicIncident } from "@/lib/incidents";
 import { SUMMARY_UNAVAILABLE } from "@/lib/summaries";
 
@@ -160,6 +161,27 @@ describe("IncidentList", () => {
     expect(summary).toContain(INCIDENT_CATEGORY_LABEL.ROUBO);
     expect(summary).toContain(VERIFICATION_LABEL.REPORTADO);
     expect(summary).toContain("Assenta");
+  });
+});
+
+describe("noMarkerNote", () => {
+  const concelho = { precision: "CONCELHO" } as const;
+  const freguesia = { precision: "FREGUESIA" } as const;
+
+  it("sem ocorrências visíveis, não há aviso", () => {
+    expect(noMarkerNote([])).toBeNull();
+  });
+
+  it("com uma só ocorrência ao nível do concelho, diz que está na lista", () => {
+    expect(noMarkerNote([concelho])).toContain("Está na lista");
+  });
+
+  it("com várias ocorrências ao nível do concelho, diz que estão todas na lista", () => {
+    expect(noMarkerNote([concelho, concelho])).toContain("Estão todas na lista");
+  });
+
+  it("se alguma ocorrência pode ter marcador, não há aviso", () => {
+    expect(noMarkerNote([concelho, freguesia])).toBeNull();
   });
 });
 

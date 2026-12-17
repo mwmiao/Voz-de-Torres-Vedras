@@ -8,6 +8,7 @@ import type {
   GeoPrecision,
   IncidentCategory,
   IncidentPhase,
+  NewsTopic,
   SourceTier,
   SourceType,
   UpdateCategory,
@@ -151,6 +152,20 @@ export type IncidentRemoval = { kind: "incident-removed"; sourceUrl: string };
 /** Artigo lido e recusado: fica só no registo de auditoria. */
 export type IncidentRejection = { kind: "incident-rejected"; sourceUrl: string; reason: string };
 
+/** Notícia recente para a página inicial: só título e ligação, nunca o texto. É apagada ao fim de pouco tempo. */
+export type NewsRecord = {
+  kind: "news";
+  sourceUrl: string;
+  title: string;
+  sourceName: string;
+  sourceId: string;
+  topic: NewsTopic;
+  publishedAt: Date;
+};
+
+/** Artigos do feed que não cumprem as regras: os que estiverem guardados são retirados. */
+export type NewsDropped = { kind: "news-dropped"; sourceUrls: string[] };
+
 export type IngestRecord =
   | DocumentRecord
   | ContractRecord
@@ -163,7 +178,9 @@ export type IngestRecord =
   | PopulationRecord
   | IncidentRecord
   | IncidentRemoval
-  | IncidentRejection;
+  | IncidentRejection
+  | NewsRecord
+  | NewsDropped;
 
 export class StructureError extends Error {
   constructor(message: string) {
@@ -174,6 +191,11 @@ export class StructureError extends Error {
 
 /** Resultado de uma recolha. `unchanged` indica que a origem não publicou nada de novo. */
 /** Contagens de uma recolha, para o diagnóstico: itens lidos na origem e itens passados ao parser. */
-export type CollectStats = { found: number; considered: number };
+export type CollectStats = {
+  found: number;
+  considered: number;
+  /** Data do artigo mais recente que a origem listou, mesmo fora da janela de recolha. */
+  newestAt?: Date;
+};
 
 export type Collected = { unchanged: true } | { unchanged?: false; records: IngestRecord[]; revision?: string; complete?: boolean; stats?: CollectStats };

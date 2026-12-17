@@ -9,7 +9,7 @@ describe("home page markup", () => {
   });
 
   it("keeps every aria-labelledby target", () => {
-    for (const id of ["alertas-ativos", "reunioes-proximas", "ultimas", "explorar"]) {
+    for (const id of ["alertas-ativos", "reunioes-proximas", "ultimas", "numeros", "decisoes-recentes", "contratos-recentes"]) {
       expect(source).toContain(`aria-labelledby="${id}"`);
       expect(source).toContain(`id="${id}"`);
     }

@@ -48,6 +48,23 @@
   color: var(--color-ink);
 }
 
+/* «Ver tudo», por baixo dos botões de zoom. */
+.incident-reset {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--color-surface);
+  padding: 0 0.5rem;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.incident-reset:hover {
+  background: var(--color-paper);
+}
+
 .incident-map .leaflet-control-attribution {
   font-size: 0.7rem;
 }

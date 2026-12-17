@@ -100,7 +100,7 @@ Requested focus: the recent-occurrences map and list on `/seguranca` (usability 
 | 022  | Domestic violence cases never go below the parish | P1 | S | — | DONE (merged into `main`, PR #20, 52d99a9) |
 | 023  | Institution names and residences no longer place an incident | P1 | S | 022 | DONE (merged into `main`, PR #21, fdff376) |
 | 024  | Synced compact list instead of map popups | P1 | M | — | DONE (branch `advisor/024-map-selection-panel`, 42581e8, merged into `advisor/readability-plans`) |
-| 025  | Map first; area and group clicks are predictable and reversible | P1 | M | 024 | TODO |
+| 025  | Map first; area and group clicks are predictable and reversible | P1 | M | 024 | DONE (merged into `main`, PR #23, 3ee4909; drag checked only with emulated touch, not on a real phone) |
 | 026  | Recognise more villages and neighbourhoods | P2 | M | 022, 023 | TODO (needs permission to download OpenStreetMap data) |
 
 - Two independent tracks: 022 → 023 → 026 (ingestion) and 024 → 025 (interface). The tracks can run in parallel.
@@ -116,3 +116,33 @@ Requested focus: the recent-occurrences map and list on `/seguranca` (usability 
 ### Considered and rejected
 
 - Street or address geocoding, or an external geocoding service: suggests certainty the reports do not support and risks pointing at homes.
+
+## Sixth audit: map and news sources (2026-12-04, commit `142ee9b`)
+
+Requested focus: the map section and the news sources behind reports, then breaking news limited to relevant Torres Vedras topics. Done directly, standard depth. Two weeks of public RTV Oeste and ON FM feeds were run through the parser. NOT audited: Notícias ao Minuto and the Mastodon instance live (their robots.txt bars AI agents), GNR beyond its robots.txt, the map in a browser, and all other categories. CI on `142ee9b` passed; the commands were not rerun locally. These plans target remote `main`.
+
+| Plan | Title | Priority | Effort | Depends on | Status |
+|------|-------|----------|--------|------------|--------|
+| 027  | Feed text without scripts or site boilerplate | P1 | S | — | DONE (branch `advisor/027-clean-feed-text`, 90652e3, PR #28, merged 2026-12-04) |
+| 028  | Detour routes never place an incident | P1 | S | — | DONE (branch `advisor/028-detour-routes`, 76436b0, PR #29, merged 2026-12-04) |
+| 029  | Appeals for help and prevention events are not incidents | P1 | S | — (after 028) | DONE (branch `advisor/029-non-incidents`, a54f338, PR #30, merged 2026-12-04) |
+| 030  | Read ON FM from the feed that still gets news | P1 | S | 027, 028, 029 | DONE (branch `advisor/030-onfm-tag-feed`, bc6c13e, PR #32, stacked on 027-029; merged 2026-12-04) |
+| 031  | Report quiet sources; honest last-read line | P1 | M | 030 | DONE (branch `advisor/031-silent-sources`, PR #33, merged 2026-12-04) |
+| 032  | The map says why it has no markers | P2 | S | — | DONE (branch `advisor/032-no-marker-note`, f134082, PR #31, merged 2026-12-04; note placed below the map, not above, to keep the phone height budget) |
+| 033  | Breaking news: safety and disruptions in Torres Vedras | P2 | L | 027, 029, 030, 031 | DONE (branch `advisor/033-breaking-news`, 7501a93, reviewed after one revision: 293 tests, build and 19 e2e pass; not pushed or merged) |
+
+- Order: 027, 028, 029, 030, 031, then 033. 032 is independent.
+- 026 is still the main way to get more markers. 026 and 028 both touch `detectPlace`: merge one at a time.
+- Operator decisions for 033: original headline plus link; only safety/emergencies and disruptions.
+
+### Direction options (not planned)
+
+- **Official notices as a separate map layer**: some road and water notices name a freguesia. Must look clearly different from incidents.
+- **Planned roadworks as notices instead of incidents.**
+- **Place «Rua X, em Torres Vedras» in the city area**: more markers, but some such streets may be in villages; revisit after 026.
+
+### Considered and rejected
+
+- More regional feeds: the Torres Vedras fire brigade feed stopped in 2024, Frente Oeste returned no items, and of the latest 10 items Jornal das Caldas mentioned Torres Vedras once and Gazeta das Caldas not at all.
+- Merging follow-ups by word similarity: two reports of one fire score lower than two different fires (see plan 029).
+- Badaladas and JN: automated collection is barred (already recorded in the source catalog).

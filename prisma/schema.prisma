@@ -841,3 +841,22 @@ model IncidentLog {
   @@index([sourceUrl])
   @@map("incident_logs")
 }
+
+enum NewsTopic {
+  SEGURANCA
+  PERTURBACOES
+}
+
+// Título e ligação de notícias recentes. Nunca o texto. Apagados ao fim de 48 horas e fora da cópia publicada.
+model NewsItem {
+  url           String    @id
+  title         String
+  sourceName    String
+  sourceId      String    @map("source_id")
+  topic         NewsTopic
+  publishedAt   DateTime  @map("published_at")
+  retrievalDate DateTime  @map("retrieval_date")
+
+  @@index([publishedAt])
+  @@map("news_items")
+}

@@ -40,8 +40,8 @@ const CATEGORY_RULES: [IncidentCategory, RegExp][] = [
   ["SEGURANCA_PUBLICA", /\bdetid|\bdetenc|apreend|apreens|trafico|estupefac|\barmas?\b|desaparecid|\bburla|ameaca|investig|policia judiciaria|\bpj\b|policia maritima|contrabando|suspeit/],
 ];
 
-/** Iniciativas, balanços e campanhas não são ocorrências. */
-const NOT_AN_INCIDENT = /\bcampanha\b|sensibiliza|\bbalanco\b|atividade operacional|acao de formacao|\bexercicio\b|\bsimulacro\b|dia (mundial|nacional|internacional)/;
+/** Iniciativas, balanços, campanhas, eventos e pedidos de ajuda não são ocorrências. */
+export const NOT_AN_INCIDENT = /\bcampanha\b|sensibiliza|\bbalanco\b|atividade operacional|acao de formacao|\bexercicio\b|\bsimulacro\b|dia (mundial|nacional|internacional)|pedem? ajuda|angaria|recolha de fundos|\bprevencao d[aeo]s?\b|\bencontro sobre\b|\bseminario\b|\bconferencia sobre\b|\bworkshop\b|\bpalestra\b/;
 
 /** Indício de que um título é sobre uma ocorrência: só esses artigos são abertos. */
 export const INCIDENT_HINT = new RegExp(CATEGORY_RULES.map(([, rule]) => rule.source).join("|"));
@@ -104,8 +104,12 @@ const NON_PLACES = [
 /** Troca essas expressões por espaços, para as posições no texto não mudarem. */
 const withoutNonPlaces = (key: string) => NON_PLACES.reduce((text, regex) => text.replace(regex, (match) => " ".repeat(match.length)), key);
 
+/** O que vem depois de «desvio» ou «alternativa», até ao fim da frase, é o percurso a seguir: não é onde aconteceu. */
+const DETOUR = /\b(?:alternativas?|desvios?|desviad[oa]s?)\b[^.!?]*/g;
+const withoutDetours = (key: string) => key.replace(DETOUR, (match) => " ".repeat(match.length));
+
 const mentions = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])${pattern}(?=$|[^a-z0-9])`).test(key);
-const mentionsAsPlace = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])(?:em|na|no|nas|nos|concelho d[aeo]|freguesia d[aeo]|zona d[aeo])\\s+${pattern}(?=$|[^a-z0-9])`).test(key);
+const mentionsAsPlace = (key: string, pattern: string) => new RegExp(`(?:^|[^a-z0-9])(?:em|na|no|nas|nos|concelho d[aeo]s?|freguesia d[aeo]s?|zona d[aeo]s?)\\s+${pattern}(?=$|[^a-z0-9])`).test(key);
 
 export const mentionsConcelho = (text: string) => mentions(searchKey(text), "torres vedras");
 
@@ -151,7 +155,7 @@ export function detectPlace(text: string): PlaceDetection {
   const key = searchKey(text).replaceAll("-", " ");
   const concelho = mentions(key, "torres vedras");
   const found: { index: number; place: IncidentPlace }[] = [];
-  const located = withoutNonPlaces(key);
+  const located = withoutDetours(withoutNonPlaces(key));
   for (const localidade of LOCALIDADES) {
     for (const pattern of localidade.patterns) {
       // A cidade só conta com expressões como «cidade de Torres Vedras», que já incluem a preposição.
@@ -242,8 +246,11 @@ export function detectPhase(text: string, category: IncidentCategory): IncidentP
   return null;
 }
 
-/** A fonte nega que a ocorrência tenha acontecido como foi descrita. */
-export const DENIAL = /desment|nao se confirm|falso alarme|nao ha registo|sem registo de|informacao falsa|nao corresponde a verdade|e falsa\b/;
+/**
+ * A fonte nega que a ocorrência tenha acontecido como foi descrita. «Sem registo de feridos» não nega nada:
+ * «não há registo» só conta quando é da própria ocorrência.
+ */
+export const DENIAL = /desment|nao se confirm|falso alarme|nao ha (?:qualquer )?registo de (?:qualquer )?(?:ocorrencia|incendio|acidente|assalto|roubo|furto|agress)|informacao falsa|nao corresponde a verdade|e falsa\b/;
 
 /** Indícios guardados como palavras-chave, nunca como texto. */
 export function detectFlags(text: string): IncidentFlag[] {

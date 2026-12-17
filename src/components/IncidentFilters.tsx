@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { formatLongDay } from "@/lib/incident-format";
 import { INCIDENT_CATEGORIES, INCIDENT_CATEGORY_LABEL, VERIFICATION_LABEL, VERIFICATION_STATUSES, WINDOW_DAYS } from "@/lib/incidents";
 
@@ -18,32 +19,31 @@ type Props = {
   range: { from: string; to: string };
   /** Sem JavaScript, o formulário mantém o botão de aplicar. */
   hydrated: boolean;
+  changed: boolean;
   initiallyCustom: boolean;
-  /** Abre «Mais filtros» quando o endereço já traz estado, fonte ou período. */
-  initiallyMore: boolean;
-  /** Quantos filtros de «Mais filtros» estão ativos. */
-  moreActive: number;
   typeCounts: Record<string, number>;
   statusCounts: Record<string, number>;
   sourceOptions: string[];
 };
 
-/** Filtros da área e do tipo à vista; estado, fonte e período em «Mais filtros». Também sem JavaScript (formulário GET). */
-export function IncidentFilters({ filters, update, freguesias, bounds, range, hydrated, initiallyCustom, initiallyMore, moreActive, typeCounts, statusCounts, sourceOptions }: Props) {
-  const onlyConfirmed = filters.estado === "CONFIRMADO";
+/** Filtros da área, do tipo, do estado, da fonte e do período, também sem JavaScript (formulário GET). */
+export function IncidentFilters({ filters, update, freguesias, bounds, range, hydrated, changed, initiallyCustom, typeCounts, statusCounts, sourceOptions }: Props) {
+  // Abre logo se o endereço já traz um destes filtros; depois é o visitante que decide.
+  const [initiallyOpen] = useState(() => Boolean(filters.estado || filters.fonte || initiallyCustom));
   return (
-    <form method="get" action="/seguranca#ocorrencias" className="rounded-lg border border-line bg-surface p-3 sm:p-4" onSubmit={(event) => hydrated && event.preventDefault()}>
+    <form method="get" action="/seguranca#ocorrencias" className="rounded-lg border border-line bg-surface p-3" onSubmit={(event) => hydrated && event.preventDefault()}>
       <fieldset>
         <legend className="sr-only">Filtrar ocorrências</legend>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
-          <label className="min-w-0 text-sm font-medium">
+        {/* Num ecrã largo, o período fica ao lado das listas, para o mapa aparecer mais cedo. */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_auto]">
+          <label className="text-sm font-medium">
             A minha área
             <select name="area" value={filters.area} onChange={(event) => update({ area: event.target.value })} className="field mt-1">
-              <option value="">Todo o concelho</option>
+              <option value="">Todo o concelho de Torres Vedras</option>
               {freguesias.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
             </select>
           </label>
-          <label className="min-w-0 text-sm font-medium">
+          <label className="text-sm font-medium">
             Tipo de ocorrência
             <select name="tipo" value={filters.tipo} onChange={(event) => update({ tipo: event.target.value })} className="field mt-1">
               <option value="">Todos os tipos</option>
@@ -52,16 +52,23 @@ export function IncidentFilters({ filters, update, freguesias, bounds, range, hy
               ))}
             </select>
           </label>
-          {hydrated ? (
-            <button type="button" aria-pressed={onlyConfirmed} onClick={() => update({ estado: onlyConfirmed ? "" : "CONFIRMADO" })} className={`chip col-span-2 justify-self-start lg:col-span-1 ${onlyConfirmed ? "chip--active" : ""}`}>
-              Só confirmadas ({statusCounts.CONFIRMADO})
-            </button>
-          ) : null}
+          <div className="sm:col-span-2 lg:col-span-1">
+            <p id="periodo-rotulo" className="text-sm font-medium">Período <span className="font-normal text-muted">(máximo de {WINDOW_DAYS} dias)</span></p>
+            <div role="group" aria-labelledby="periodo-rotulo" className="mt-1 flex flex-wrap gap-2">
+              {PRESETS.map((preset) => {
+                const from = presetStart(bounds, preset.days);
+                const active = range.from === from && range.to === bounds.max;
+                return (
+                  <button key={preset.days} type="button" aria-pressed={active} onClick={() => update({ de: from, ate: bounds.max })} className={`chip ${active ? "chip--active" : ""}`}>
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-        <details className="mt-2" open={initiallyMore}>
-          <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-record underline">
-            Mais filtros{moreActive > 0 ? ` (${moreActive} ativos)` : ""}
-          </summary>
+        <details className="mt-3" open={initiallyOpen}>
+          <summary className="cursor-pointer text-sm text-record underline">Mais filtros</summary>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-medium">
               Estado de verificação
@@ -81,36 +88,29 @@ export function IncidentFilters({ filters, update, freguesias, bounds, range, hy
               </select>
             </label>
           </div>
-          <div className="mt-3">
-            <p id="periodo-rotulo" className="text-sm font-medium">Período <span className="font-normal text-muted">(máximo de {WINDOW_DAYS} dias)</span></p>
-            <div role="group" aria-labelledby="periodo-rotulo" className="mt-1 flex flex-wrap gap-2">
-              {PRESETS.map((preset) => {
-                const from = presetStart(bounds, preset.days);
-                const active = range.from === from && range.to === bounds.max;
-                return (
-                  <button key={preset.days} type="button" aria-pressed={active} onClick={() => update({ de: from, ate: bounds.max })} className={`chip ${active ? "chip--active" : ""}`}>
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-            <details className="mt-2" open={initiallyCustom}>
-              <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm text-record underline">Escolher outras datas</summary>
-              <div className="mt-2 grid max-w-md grid-cols-2 gap-3">
-                <label className="text-sm font-medium">
-                  De
-                  <input type="date" name="de" value={filters.de} min={bounds.min} max={bounds.max} onChange={(event) => update({ de: event.target.value || bounds.min })} className="field mt-1" aria-describedby="limite-datas" />
-                </label>
-                <label className="text-sm font-medium">
-                  Até
-                  <input type="date" name="ate" value={filters.ate} min={bounds.min} max={bounds.max} onChange={(event) => update({ ate: event.target.value || bounds.max })} className="field mt-1" aria-describedby="limite-datas" />
-                </label>
-              </div>
-              <p id="limite-datas" className="mt-1 text-xs text-muted">Entre {formatLongDay(bounds.min)} e {formatLongDay(bounds.max)}. Datas anteriores não estão disponíveis no mapa.</p>
-            </details>
+          <p className="mt-3 text-sm font-medium">Escolher outras datas</p>
+          <div className="mt-1 grid max-w-md grid-cols-2 gap-3">
+            <label className="text-sm font-medium">
+              De
+              <input type="date" name="de" value={filters.de} min={bounds.min} max={bounds.max} onChange={(event) => update({ de: event.target.value || bounds.min })} className="field mt-1" aria-describedby="limite-datas" />
+            </label>
+            <label className="text-sm font-medium">
+              Até
+              <input type="date" name="ate" value={filters.ate} min={bounds.min} max={bounds.max} onChange={(event) => update({ ate: event.target.value || bounds.max })} className="field mt-1" aria-describedby="limite-datas" />
+            </label>
           </div>
+          <p id="limite-datas" className="mt-1 text-xs text-muted">Entre {formatLongDay(bounds.min)} e {formatLongDay(bounds.max)}. Datas anteriores não estão disponíveis no mapa.</p>
         </details>
-        {hydrated ? null : <button type="submit" className="btn mt-3">Aplicar filtros</button>}
+        {!hydrated || changed ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {hydrated ? null : <button type="submit" className="btn">Aplicar filtros</button>}
+            {changed ? (
+              <a href="/seguranca#ocorrencias" className="btn-quiet btn-small no-underline" onClick={(event) => { if (hydrated) { event.preventDefault(); update({ area: "", tipo: "", estado: "", fonte: "", de: bounds.min, ate: bounds.max }); } }}>
+                Limpar filtros
+              </a>
+            ) : null}
+          </div>
+        ) : null}
       </fieldset>
     </form>
   );

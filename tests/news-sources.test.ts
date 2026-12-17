@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { PoliteHttp } from "../ingestion/fetchers/http";
 import { canonicalArticleUrl, parseRssFeed } from "../ingestion/parsers/noticias-rss";
 import { buildIncident } from "../ingestion/parsers/ocorrencias";
-import { isDue, selectSources } from "../ingestion/select";
+import { isDue, selectSources, staleMessage } from "../ingestion/select";
 import { COLLECTORS, newsFeedCollector, type CollectorInput } from "../ingestion/sources";
 import type { IncidentRecord, IngestRecord } from "../ingestion/types";
 import { filterIncidents } from "../src/lib/incidents";
@@ -56,6 +56,10 @@ describe("registo das novas fontes", () => {
     expect(classifySourceTier("https://onfm.pt/2026/11/02/x/")).toBe("IMPRENSA");
   });
 
+  it("lê a ON FM pelo feed da etiqueta Torres Vedras, que continua a receber as notícias", () => {
+    expect(source("onfm-torres-vedras").baseUrl).toBe("https://onfm.pt/tag/torres-vedras/feed/");
+  });
+
   it("deixa o JN só para registo à mão, com o motivo, e sem recolhedor", () => {
     const jn = source("jn-torres-vedras");
     expect(jn).toMatchObject({ mode: "manual", tier: "IMPRENSA" });
@@ -96,6 +100,25 @@ describe("feeds RSS", () => {
       categories: ["Sociedade", "Torres Vedras"],
       text: "Texto completo.",
     });
+  });
+
+  const textFrom = (content: string) => parseRssFeed(feed(item({ title: "Notícia", text: content })))[0].text;
+
+  it("retira o código de scripts e estilos do texto", () => {
+    expect(textFrom("<script>setREVStartSize({a:1})</script>Texto.<style>.a{}</style>")).toBe("Texto.");
+  });
+
+  it("retira o rodapé «aparece primeiro em», mesmo com pontos no título", () => {
+    expect(textFrom("Texto. O conteúdo Um título. Com ponto aparece primeiro em ON FM.")).toBe("Texto.");
+  });
+
+  it("retira o nome da área da ON FM no início do texto", () => {
+    expect(textFrom("On Fm – Torres Vedras | Região Oeste A concorrente emocionou-se.")).toBe("A concorrente emocionou-se.");
+    expect(textFrom("On Fm-Torres Vedras | Região Oeste O cantor partilhou a novidade.")).toBe("O cantor partilhou a novidade.");
+  });
+
+  it("mantém um artigo que apenas fala de «O conteúdo»", () => {
+    expect(textFrom("O conteúdo do contentor ardeu. Ninguém ficou ferido.")).toBe("O conteúdo do contentor ardeu. Ninguém ficou ferido.");
   });
 
   it("normaliza o URL para o mesmo artigo entrar uma vez", () => {
@@ -227,16 +250,45 @@ describe("frequência e versão das origens", () => {
 
   it("corre logo quando o recolhedor mudou de versão, mesmo dentro da frequência", () => {
     const rtv = source("rtv-oeste");
-    expect(rtv.version).toBe(2);
+    expect(rtv.version).toBe(3);
     // Imagem anterior: recolheu às 16h46 sem versão. A nova não espera pelas 19h46.
     expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: null }, at)).toBe(true);
-    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 2 }, at)).toBe(false);
-    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 2 }, new Date("2026-11-02T19:46:00Z"))).toBe(true);
+    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 3 }, at)).toBe(false);
+    expect(isDue(rtv, { lastSuccessAt: ranAt, configVersion: 3 }, new Date("2026-11-02T19:46:00Z"))).toBe(true);
   });
 
   it("lê o registo à mão em cada ciclo, e corre sempre quando forçado ou nunca executado", () => {
     expect(isDue(source("ocorrencias-curadas"), { lastSuccessAt: at, configVersion: 2 }, at)).toBe(true);
     expect(isDue(source("onfm-torres-vedras"), { lastSuccessAt: at, configVersion: 2 }, at, true)).toBe(true);
     expect(isDue(source("onfm-torres-vedras"), null, at)).toBe(true);
+  });
+});
+
+describe("origens caladas", () => {
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000);
+  const stats = (newestAt?: Date) => ({ found: 0, considered: 0, newestAt });
+
+  it("não assinala uma origem sem limite de dias", () => {
+    expect(staleMessage({}, stats(daysAgo(30)), now)).toBeNull();
+  });
+
+  it("não assinala uma origem com artigos dentro do limite", () => {
+    expect(staleMessage({ staleAfterDays: 3 }, stats(daysAgo(1)), now)).toBeNull();
+  });
+
+  it("assinala há quantos dias a origem não tem artigos novos", () => {
+    expect(staleMessage({ staleAfterDays: 3 }, stats(daysAgo(13)), now)).toContain("13 dias");
+  });
+
+  it("assinala uma origem que não devolveu artigos com data", () => {
+    expect(staleMessage({ staleAfterDays: 3 }, stats(), now)).toBe("a origem não devolveu artigos com data");
+  });
+
+  it("guarda a data do artigo mais recente, mesmo fora da janela de 14 dias", async () => {
+    const url = "https://onfm.pt/tag/torres-vedras/feed/";
+    const { input } = fakeInput({ [url]: feed(item({ title: "Furto antigo em Runa", text: "Furto em Runa.", date: "Mon, 05 Oct 2026 10:00:00 +0000" })) });
+    const collected = (await newsFeedCollector({ feedUrl: url, sourceName: "ON FM", maxPages: 1, concelhoImplied: true })(input)) as { stats: { found: number; newestAt?: Date } };
+    expect(collected.stats.found).toBe(0);
+    expect(collected.stats.newestAt).toEqual(new Date("2026-10-05T10:00:00Z"));
   });
 });

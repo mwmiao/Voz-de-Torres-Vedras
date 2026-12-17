@@ -67,6 +67,14 @@ export function validateRecord(record: IngestRecord): string[] {
     case "incident-rejected":
       need(record.reason, "reason");
       break;
+    case "news":
+      need(isHttp(record.sourceUrl), "sourceUrl");
+      need(record.title.trim().length >= 5, "title");
+      need(record.sourceName, "sourceName");
+      break;
+    case "news-dropped":
+      need(record.sourceUrls.every(isHttp), "sourceUrls");
+      break;
   }
   return problems;
 }

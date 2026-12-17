@@ -54,6 +54,9 @@ export type Claim = {
 
 export type Candidate = Claim & { id: string };
 
+/** Semelhança mínima entre títulos para juntar dois relatos que só indicam o concelho. */
+const CONCELHO_SIMILARITY = 0.15;
+
 const PRECISION_RANK: Record<GeoPrecision, number> = { CONCELHO: -1, FREGUESIA: 0, ZONA_APROXIMADA: 1, LOCALIDADE: 2, AREA_PUBLICA: 3 };
 
 /**
@@ -74,6 +77,8 @@ export function matchClaim<T extends Candidate>(claim: Claim, candidates: T[]): 
     const kind = sameKind(claim.category, candidate.category) || broad;
     // Duas localidades diferentes na mesma freguesia são, em regra, duas ocorrências.
     const otherPlace = sameArea && claim.precision === "LOCALIDADE" && candidate.precision === "LOCALIDADE" && claim.placeName !== candidate.placeName;
+    // Sem lugar em nenhum dos relatos, o tipo e o dia não bastam: os títulos têm de ter mais em comum.
+    if (claim.precision === "CONCELHO" && candidate.precision === "CONCELHO" && similarity < CONCELHO_SIMILARITY) continue;
     let result: { agreement: Agreement; reason: string } | null = null;
     if (sameArea && kind && hours <= 36 && (!otherPlace || similarity >= 0.5)) {
       if (claim.denies) result = { agreement: "CONTRADIZ", reason: "a fonte desmente a ocorrência" };

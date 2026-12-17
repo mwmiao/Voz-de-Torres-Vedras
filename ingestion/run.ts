@@ -9,9 +9,10 @@ import { createHash } from "node:crypto";
 import { appendFileSync } from "node:fs";
 import { PrismaClient, type SourceRunStatus } from "@prisma/client";
 import { FREQUENT_GROUPS, SOURCE_CATALOG, type SourceDefinition } from "@/lib/source-catalog";
+import { publicErrorMessage } from "./errors";
 import { PoliteHttp } from "./fetchers/http";
 import { AFTER_GROUP } from "./groups";
-import { isDue, selectSources } from "./select";
+import { isDue, selectSources, staleMessage } from "./select";
 import { COLLECTORS } from "./sources";
 import type { CollectStats, IngestRecord } from "./types";
 import { deriveAll } from "./derive";
@@ -43,7 +44,8 @@ async function applyAll(context: ApplyContext, records: IngestRecord[], summary:
       else summary.unchanged += 1;
     } catch (error) {
       summary.failed += 1;
-      errors.push(`${record.kind}: ${error instanceof Error ? error.message.slice(-300) : String(error)}`);
+      console.error(error);
+      errors.push(`${record.kind}: ${publicErrorMessage(error).slice(-300)}`);
     }
   }
   return errors;
@@ -85,6 +87,11 @@ async function runSource(db: PrismaClient, http: PoliteHttp, source: SourceDefin
 
     summary.status = summary.failed > 0 ? "PARCIAL" : "OK";
     if (errors.length > 0) summary.message = errors.slice(0, 3).join(" | ");
+    const stale = staleMessage(source, summary.stats, now);
+    if (stale) {
+      summary.status = "PARCIAL";
+      summary.message = summary.message ? `${stale} | ${summary.message}` : stale;
+    }
     await db.dataSourceState.update({
       where: { id: source.id },
       data: {
@@ -103,7 +110,8 @@ async function runSource(db: PrismaClient, http: PoliteHttp, source: SourceDefin
   } catch (error) {
     // Uma falha nunca apaga dados: o que existe fica como estava.
     summary.status = "ERRO";
-    summary.message = error instanceof Error ? error.message : String(error);
+    console.error(error);
+    summary.message = publicErrorMessage(error);
     await db.dataSourceState.update({
       where: { id: source.id },
       data: { lastRunAt: now, lastStatus: "ERRO", lastError: summary.message, failedCount: summary.failed },

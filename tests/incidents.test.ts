@@ -89,6 +89,19 @@ describe("área geográfica", () => {
     expect(detectPlace("Homem natural da aldeia do Turcifal detido em Torres Vedras").place).toBeNull();
     expect(detectPlace("Fuga de gás natural na zona da Silveira, Torres Vedras").place?.placeName).toBe("Silveira");
   });
+
+  it("não localiza uma ocorrência pelas alternativas a um corte de trânsito", () => {
+    const detection = detectPlace("Corte de trânsito na Rua Leonel Trindade, em Torres Vedras. Os pesados devem usar a A8 como alternativa ou a Variante da Ponte do Rol ou por Ermegeira e Ramalhal.");
+    expect(detection).toMatchObject({ place: null, concelho: true });
+  });
+
+  it("ignora o percurso de um desvio na mesma frase", () => {
+    expect(detectPlace("Acidente em Runa obriga a desvio pela Ventosa.")).toMatchObject({ place: { placeName: "Runa" }, multipleFreguesias: false });
+  });
+
+  it("volta a procurar lugares depois da frase que refere desvios", () => {
+    expect(detectPlace("Há desvios em vigor. O incêndio foi no Turcifal.").place?.placeName).toBe("Turcifal");
+  });
 });
 
 describe("data da ocorrência", () => {
@@ -155,6 +168,21 @@ describe("construção do registo", () => {
   it("recusa campanhas e ocorrências com mais de 14 dias", () => {
     expect(article("Campanha contra furtos em Runa", "Ontem em Runa, Torres Vedras.")).toMatchObject({ kind: "incident-rejected" });
     expect(article("Furto em Runa", "No dia 2 de outubro, em Runa, Torres Vedras.")).toMatchObject({ reason: "ocorrência com mais de 14 dias" });
+  });
+
+  it.each([
+    "Família de Torres Vedras que perdeu casa em incêndio pede ajuda para recomeçar a vida",
+    "Prevenção de incêndios no Centro Histórico em destaque em Encontro sobre Riscos Urbanos",
+  ])("recusa pedidos de ajuda e eventos de prevenção: %s", (title) => {
+    expect(article(title, "Um incêndio destruiu ontem uma habitação em Torres Vedras.")).toMatchObject({ kind: "incident-rejected", reason: expect.stringMatching(/não descreve uma ocorrência/) });
+  });
+
+  it.each([
+    ["Incêndio em habitação deixa casal e dois filhos desalojados em Torres Vedras", "Um incêndio destruiu ontem uma habitação em Torres Vedras."],
+    ["PJ revela em conferência de imprensa detenção em Torres Vedras", "Um homem foi detido ontem por furto em Torres Vedras."],
+    ["Encontrado carro furtado em Torres Vedras", "Um furto de um automóvel ocorreu ontem em Torres Vedras."],
+  ])("aceita ocorrências com títulos próximos dos recusados: %s", (title, text) => {
+    expect(article(title, text)).toMatchObject({ kind: "incident" });
   });
 
   it("aceita redes sociais, sem publicar a ligação quando há dados pessoais", () => {

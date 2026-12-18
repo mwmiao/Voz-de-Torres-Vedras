@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Ecrã largo (3440×1440)", () => {
+  test.use({ viewport: { width: 3440, height: 1300 } });
+
+  for (const path of ["/", "/contratos", "/reunioes", "/seguranca", "/metricas", "/camara"]) {
+    test(`${path} usa a largura do ecrã sem deslocamento horizontal`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("main h1")).toBeVisible();
+      const header = (await page.locator("header > div").nth(1).boundingBox())!;
+      expect(header.width).toBeGreaterThan(2200);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("o cabeçalho cabe numa linha", async ({ page }) => {
+    await page.goto("/");
+    expect((await page.locator("header").boundingBox())!.height).toBeLessThan(95);
+  });
+
+  test("o mapa ocupa o espaço e a lista fica ao lado", async ({ page }) => {
+    await page.goto("/seguranca");
+    await expect(page.locator("path.leaflet-interactive").first()).toBeAttached({ timeout: 15_000 });
+    const map = (await page.locator(".incident-map").boundingBox())!;
+    const list = (await page.locator("section[aria-labelledby=lista-ocorrencias]").boundingBox())!;
+    expect(map.width).toBeGreaterThan(1600);
+    expect(map.height).toBeGreaterThan(850);
+    expect(list.width).toBeGreaterThan(480);
+    expect(list.width).toBeLessThan(540);
+    expect(list.x).toBeGreaterThan(map.x + map.width);
+  });
+
+  test("o primeiro enquadramento do mapa é o mesmo de «Ver tudo»", async ({ page }) => {
+    await page.goto("/seguranca");
+    await expect(page.locator("path.leaflet-interactive").first()).toBeAttached({ timeout: 15_000 });
+    await page.waitForTimeout(1000);
+    const first = await page.locator(".incident-map").getAttribute("data-zoom");
+    await page.getByRole("button", { name: "Ver tudo: o concelho inteiro" }).click();
+    await page.waitForTimeout(1000);
+    expect(await page.locator(".incident-map").getAttribute("data-zoom")).toBe(first);
+  });
+});
+
+test.describe("Ecrã de portátil", () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test("a largura fica como antes", async ({ page }) => {
+    await page.goto("/");
+    expect((await page.locator("header > div").nth(1).boundingBox())!.width).toBe(1152);
+  });
+});

@@ -198,7 +198,7 @@ export function IncidentExplorer({ incidents, freguesias, initial, bounds }: Pro
         ) : null}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] wide:grid-cols-[minmax(0,1fr)_32rem]">
         <div id="mapa-ocorrencias" className="space-y-2">
           <p id="mapa-instrucoes" className="sr-only">
             Mapa interativo. Use a tecla Tab para percorrer os marcadores e Enter para mostrar as ocorrências na lista. Cada marcador indica o estado de verificação. A lista de ocorrências, a seguir ao mapa, tem a mesma informação.

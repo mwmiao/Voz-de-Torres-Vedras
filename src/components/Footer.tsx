@@ -4,7 +4,7 @@ import { LogoMark } from "@/components/Logo";
 export function Footer() {
   return (
     <footer className="on-azul ameias-edge mt-16 bg-record text-white">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-6 pt-12 md:grid-cols-[2fr_1fr]">
+      <div className="mx-auto grid max-w-shell gap-6 px-4 pb-6 pt-12 md:grid-cols-[2fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
             <span className="rounded bg-surface p-1.5">
@@ -26,7 +26,7 @@ export function Footer() {
           <Link href="/privacidade" className="inline-flex min-h-11 items-center underline">Privacidade</Link>
         </nav>
       </div>
-      <div className="mx-auto max-w-6xl px-4 pb-6">
+      <div className="mx-auto max-w-shell px-4 pb-6">
         <hr aria-hidden="true" className="calcada-rule" />
         <p className="mt-3 text-sm text-record-soft">Feito com dados públicos.</p>
       </div>

@@ -41,7 +41,7 @@ export default async function EstadoDasFontesPage() {
       <PageHead title="Estado das fontes">
         <p>De onde vêm os dados, quando foram atualizados pela última vez e se houve problemas. Uma falha numa origem nunca apaga o que já estava publicado.</p>
       </PageHead>
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="mx-auto max-w-shell px-4 py-8">
         <ul className="grid gap-4 lg:grid-cols-2">
           {SOURCE_CATALOG.map((source) => {
             const state = stateById.get(source.id);

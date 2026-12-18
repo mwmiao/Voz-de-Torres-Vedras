@@ -14,7 +14,7 @@ export default async function DossiesPage() {
         <p>Assuntos municipais reunidos num só lugar, com um resumo neutro, datas e as decisões oficiais relacionadas.</p>
         <LastUpdated date={issues.map((issue) => issue.updatedAt).sort((a, b) => b.getTime() - a.getTime())[0]} className="mt-1" />
       </PageHead>
-      <ul className="mx-auto grid max-w-6xl gap-4 px-4 py-8 md:grid-cols-2">
+      <ul className="mx-auto grid max-w-shell gap-4 px-4 py-8 md:grid-cols-2">
         {issues.map((issue) => (
           <li key={issue.id} className="rounded-lg border border-line bg-surface p-5">
             <p className="text-xs font-semibold text-muted">{issue.category}</p>

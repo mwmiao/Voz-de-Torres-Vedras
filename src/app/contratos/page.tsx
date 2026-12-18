@@ -70,7 +70,7 @@ export default async function ContratosPage({ searchParams }: { searchParams: Pr
         <p>Contratos do Município e dos SMAS registados no Portal BASE. A presença de um contrato ou fornecedor aqui não implica qualquer juízo sobre ele.</p>
         <LastUpdated date={stats._max.updatedAt} className="mt-1" />
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-8 px-4 py-8">
         <dl className="grid gap-3 sm:grid-cols-2">
           <MetricCard label={`Contratos ${period}`.trim()} value={formatNumber(count)} note={filtered ? "Com os filtros escolhidos" : "Município e SMAS"} />
           <MetricCard label={`Valor contratual somado ${period}`.trim()} value={formatEurShort(stats._sum.priceEur ?? 0)} exact={formatEur(stats._sum.priceEur ?? 0)} note={filtered ? "Soma dos contratos que correspondem aos filtros" : "Soma de todos os contratos registados"} />

@@ -37,7 +37,7 @@ export default async function FontesPage({ searchParams }: { searchParams: Promi
         <p>Todos os documentos oficiais usados nesta plataforma. Em caso de divergência, prevalece sempre o documento oficial.</p>
         <LastUpdated date={updated._max.retrievedAt} className="mt-1" />
       </PageHead>
-      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="mx-auto max-w-shell px-4 py-8">
         <IncidentSources />
         <h2 className="mb-3 font-serif text-2xl font-semibold">Documentos oficiais</h2>
         <form role="search" method="get" className="mb-4 flex max-w-xl items-end gap-2">

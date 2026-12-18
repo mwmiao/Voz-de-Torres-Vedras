@@ -29,6 +29,23 @@
   --color-important-soft: #fde7d4;
   --color-critical: #8a1414;
   --color-critical-soft: #fbe0e0;
+
+  --breakpoint-wide: 112.5rem; /* 1800px */
+  --breakpoint-ultra: 160rem; /* 2560px */
+}
+
+/* Largura comum das páginas: cresce em dois degraus nos ecrãs largos. */
+@utility max-w-shell {
+  max-width: 72rem;
+  @media (width >= 112.5rem) { max-width: 100rem; }
+  @media (width >= 160rem) { max-width: 144rem; }
+}
+
+/* Em ecrãs largos, o texto corrido não acompanha a largura da página. Na camada base, as classes max-w-* continuam a mandar. */
+@layer base {
+  @media (width >= 112.5rem) {
+    main p { max-width: 90ch; }
+  }
 }
 
 html {

@@ -7,7 +7,7 @@ import { NEWS_TOPIC_LABEL } from "@/lib/news";
 export function BreakingNews({ items }: { items: NewsItem[] | null }) {
   if (!items) return null;
   return (
-    <section aria-labelledby="noticias-recentes" className="mx-auto max-w-6xl px-4 pt-6">
+    <section aria-labelledby="noticias-recentes" className="mx-auto max-w-shell px-4 pt-6">
       <div className="tile-frame p-5">
         <SectionHead id="noticias-recentes" title="Última hora em Torres Vedras">
           Títulos dos próprios meios sobre segurança e cortes, das últimas 48 horas. Não são confirmação oficial.

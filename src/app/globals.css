@@ -275,6 +275,16 @@ button.nav-link {
   transition: transform 220ms var(--ease-out);
 }
 
+@media (max-width: 639px) {
+  .index-link {
+    padding-block: 0.5rem;
+  }
+
+  .index-link span.text {
+    display: none;
+  }
+}
+
 .index-link:hover {
   background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   padding-left: 0.75rem;

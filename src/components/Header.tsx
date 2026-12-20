@@ -69,7 +69,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-paper">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-1.5 sm:py-2">
         <div className="flex items-center gap-4">
           <Link href="/" aria-label="Voz de Torres Vedras, página inicial" className="flex min-h-11 items-center gap-2.5 no-underline">
             <LogoMark className="size-10 shrink-0" />

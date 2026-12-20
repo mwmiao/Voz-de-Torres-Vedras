@@ -86,12 +86,12 @@ export default async function Home() {
   return (
     <>
       <div className="hero-tiles">
-        <section aria-label="Apresentação" className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-12 pt-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-16 lg:pt-20">
+        <section aria-label="Apresentação" className="relative mx-auto grid max-w-6xl gap-5 px-4 pb-6 pt-6 sm:gap-10 sm:pb-12 sm:pt-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-16 lg:pt-20">
           <div>
-            <h1 className="rise max-w-3xl text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl" style={{ "--i": 0 } as CSSProperties}>
+            <h1 className="rise max-w-3xl text-3xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl" style={{ "--i": 0 } as CSSProperties}>
               Dados públicos de Torres Vedras, com fontes oficiais.
             </h1>
-            <p className="rise mt-5 max-w-xl text-lg text-muted" style={{ "--i": 1 } as CSSProperties}>
+            <p className="rise mt-3 max-w-xl text-base text-muted sm:mt-5 sm:text-lg" style={{ "--i": 1 } as CSSProperties}>
               O que o Município decide e gasta, explicado de forma simples e sempre com o documento de origem.
             </p>
           </div>

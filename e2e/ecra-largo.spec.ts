@@ -7,7 +7,7 @@ test.describe("Ecrã largo (3440×1440)", () => {
     test(`${path} usa a largura do ecrã sem deslocamento horizontal`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator("main h1")).toBeVisible();
-      const header = (await page.locator("header > div").nth(1).boundingBox())!;
+      const header = (await page.locator("header > div").first().boundingBox())!;
       expect(header.width).toBeGreaterThan(2200);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
@@ -46,6 +46,6 @@ test.describe("Ecrã de portátil", () => {
 
   test("a largura fica como antes", async ({ page }) => {
     await page.goto("/");
-    expect((await page.locator("header > div").nth(1).boundingBox())!.width).toBe(1152);
+    expect((await page.locator("header > div").first().boundingBox())!.width).toBe(1152);
   });
 });

@@ -83,14 +83,14 @@ export function Header() {
           </button>
         </div>
         {/* Pesquisa em todo o site: decisões, reuniões, contratos, concursos e documentos. */}
-        <form role="search" method="get" action="/resumos" className="order-3 flex w-full gap-2 lg:order-none lg:w-80">
+        <form role="search" method="get" action="/resumos" className="order-3 flex w-full gap-2 lg:order-none lg:w-80 ultra:order-5">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Pesquisar em todo o site</span>
             <input type="search" name="q" className="field site-search" placeholder="Pesquisar no site" />
           </label>
           <button type="submit" className="btn-quiet site-search">Pesquisar</button>
         </form>
-        <nav id="navegacao" aria-label="Principal" className={`${open ? "block" : "hidden"} order-4 w-full lg:block`}>
+        <nav id="navegacao" aria-label="Principal" className={`${open ? "block" : "hidden"} order-4 w-full lg:block ultra:order-none ultra:w-auto`}>
           <ul className="flex flex-col gap-0.5 py-2 lg:-mx-2 lg:flex-row lg:py-0">
             <li className="lg:hidden">
               <Link href="/" aria-current={current("/") ? "page" : undefined} className="nav-link">Início</Link>

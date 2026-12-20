@@ -68,15 +68,14 @@ export function Header() {
   const current = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className="sticky top-0 z-40 bg-paper edital-rule-b">
-      <div aria-hidden="true" className="h-2 tile-bg" />
+    <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-paper">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
         <div className="flex items-center gap-4">
           <Link href="/" aria-label="Voz de Torres Vedras, página inicial" className="flex min-h-11 items-center gap-2.5 no-underline">
             <LogoMark className="size-10 shrink-0" />
             <Wordmark />
           </Link>
-          <p className="hidden text-xs uppercase tracking-widest text-muted sm:block">Registos · Dados · Fontes</p>
+          <p className="hidden border-l border-line pl-4 text-sm text-muted sm:block">Registos, dados e fontes</p>
         </div>
         <div className="lg:hidden">
           <button ref={button} type="button" className="btn-quiet" aria-expanded={open} aria-controls="navegacao" onClick={() => setOpen(!open)}>

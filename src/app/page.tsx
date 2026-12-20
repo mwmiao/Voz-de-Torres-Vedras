@@ -1,9 +1,9 @@
 import type { Body, Meeting } from "@prisma/client";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { BreakingNews } from "@/components/BreakingNews";
 import { AlertList, EmptyState, ExternalLink, MetricCard, SectionHead, TileRule, TrendText } from "@/components/civic";
 import { OutcomeBadge } from "@/components/labels";
-import { Skyline } from "@/components/Skyline";
 import { groupAlerts, SEVERITY_ORDER } from "@/lib/alerts";
 import { displayTitle } from "@/lib/display-title";
 import { BODY_LABEL, formatDate, formatEur, formatEurShort, formatNumber, formatTime } from "@/lib/format";
@@ -37,8 +37,8 @@ const HOME_ALERTS = 3;
 
 function NextMeeting({ body, next, last }: { body: Body; next: Meeting | null; last: Meeting | null }) {
   return (
-    <div className="border-l-4 border-telha bg-surface p-4">
-      <h3 className="font-serif text-lg font-semibold">{BODY_LABEL[body]}</h3>
+    <div className="notice">
+      <h3 className="font-serif text-lg font-bold">{BODY_LABEL[body]}</h3>
       {next ? (
         <p className="mt-1 text-sm">
           Próxima reunião: <Link href={`/reunioes/${next.slug}`} className="underline">{formatDate(next.date)}{next.hasTime ? `, ${formatTime(next.date)}` : ""}</Link>
@@ -85,33 +85,36 @@ export default async function Home() {
 
   return (
     <>
-      <div className="hero-tiles relative">
-        <section aria-label="Apresentação" className="relative mx-auto max-w-shell px-4 pt-6">
-          <div className="bg-paper pb-4 edital-rule-b">
-            <p className="text-xs font-semibold uppercase tracking-widest text-telha">Registos · Dados · Fontes</p>
-            <h1 className="mt-2 max-w-3xl font-serif text-3xl font-bold leading-tight md:text-5xl">Dados públicos de Torres Vedras, com fontes oficiais.</h1>
-            <p className="mt-3 max-w-2xl text-muted">O que o Município decide e gasta, explicado de forma simples e sempre com o documento de origem.</p>
-            <nav aria-label="O que procura?" className="mt-4">
-              <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-5">
-                {TASKS.map((task) => (
-                  <li key={task.href}>
-                    <Link href={task.href} className="task-link">
-                      <span className="block font-semibold">{task.title}</span>
-                      <span className="hidden text-sm text-muted sm:block">{task.text}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+      <div className="hero-tiles">
+        <section aria-label="Apresentação" className="relative mx-auto grid max-w-shell gap-5 px-4 pb-6 pt-6 sm:gap-10 sm:pb-12 sm:pt-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pb-16 lg:pt-20">
+          <div>
+            <h1 className="rise max-w-3xl text-3xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl" style={{ "--i": 0 } as CSSProperties}>
+              Dados públicos de Torres Vedras, com fontes oficiais.
+            </h1>
+            <p className="rise mt-3 max-w-xl text-base text-muted sm:mt-5 sm:text-lg" style={{ "--i": 1 } as CSSProperties}>
+              O que o Município decide e gasta, explicado de forma simples e sempre com o documento de origem.
+            </p>
           </div>
+          <nav aria-label="O que procura?" className="rise self-end" style={{ "--i": 2 } as CSSProperties}>
+            <ul className="index-list">
+              {TASKS.map((task) => (
+                <li key={task.href}>
+                  <Link href={task.href} className="index-link">
+                    <strong>{task.title}</strong>
+                    <span className="text">{task.text}</span>
+                    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </section>
-        <Skyline className="relative mt-2 hidden h-24 w-full sm:block md:h-32" />
       </div>
 
       <div className="mx-auto max-w-shell wide:grid wide:grid-cols-2 wide:items-start ultra:grid-cols-3">
         <div className="min-w-0">
           <section aria-labelledby="alertas-ativos" className="mx-auto max-w-shell px-4 pt-6">
-            <div className="tile-frame p-5">
+            <div>
             <SectionHead
               id="alertas-ativos"
               title={active.length > 0 ? `Alertas ativos (${active.length})` : "Alertas ativos"}

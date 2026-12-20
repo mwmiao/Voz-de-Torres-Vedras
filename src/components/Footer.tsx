@@ -3,19 +3,19 @@ import { LogoMark } from "@/components/Logo";
 
 export function Footer() {
   return (
-    <footer className="on-azul ameias-edge mt-16 bg-record text-white">
+    <footer className="on-azul ameias-edge mt-20 bg-ink text-paper">
       <div className="mx-auto grid max-w-shell gap-6 px-4 pb-6 pt-12 md:grid-cols-[2fr_1fr]">
         <div>
           <div className="flex items-center gap-3">
-            <span className="rounded bg-surface p-1.5">
+            <span className="rounded-lg bg-paper p-1.5">
               <LogoMark className="size-9" />
             </span>
-            <p className="font-serif text-lg font-semibold">Registos · Dados · Fontes</p>
+            <p className="font-serif text-lg font-semibold">Registos, dados e fontes</p>
           </div>
           <p className="mt-4 max-w-prose text-base">
             Projeto cívico independente, de acesso público e sem registo. Não é um serviço do Município de Torres Vedras. Em caso de divergência, prevalece sempre o documento oficial.
           </p>
-          <p className="tile-frame mt-4 max-w-prose p-4 text-sm font-semibold text-ink">
+          <p className="mt-4 max-w-prose rounded-lg border border-paper/30 p-4 text-sm font-semibold">
             Projeto cívico independente. Não é o site oficial do Município de Torres Vedras.
           </p>
         </div>
@@ -27,8 +27,8 @@ export function Footer() {
         </nav>
       </div>
       <div className="mx-auto max-w-shell px-4 pb-6">
-        <hr aria-hidden="true" className="calcada-rule" />
-        <p className="mt-3 text-sm text-record-soft">Feito com dados públicos.</p>
+        <hr aria-hidden="true" className="border-t border-paper/20" />
+        <p className="mt-3 text-sm text-paper/75">Feito com dados públicos.</p>
       </div>
     </footer>
   );

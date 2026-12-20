@@ -127,7 +127,7 @@ export function MetricCard({ label, value, exact, trend, note, source, updated, 
   return (
     <div className="notice flex flex-col">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 numeral text-3xl font-semibold">{href ? <Link href={href} className="no-underline hover:underline">{value}</Link> : value}</dd>
+      <dd className="mt-1 numeral text-4xl font-bold">{href ? <Link href={href} className="no-underline hover:underline">{value}</Link> : value}</dd>
       {exact && exact !== value ? <dd className="mt-0.5 text-xs text-muted">Valor exato: {exact}</dd> : null}
       {trend ? <dd className="mt-1"><TrendText trend={trend} /></dd> : null}
       {note ? <dd className="mt-1 text-xs text-muted">{note}</dd> : null}
@@ -223,10 +223,9 @@ export function TileRule() {
 
 export function SectionHead({ id, title, children, action }: { id: string; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-ink pt-3">
       <div className="min-w-0">
-        <span aria-hidden="true" className="mb-2 block h-1 w-10 bg-record" />
-        <h2 id={id} className="font-serif text-2xl font-semibold">{title}</h2>
+        <h2 id={id} className="font-serif text-2xl font-bold md:text-3xl">{title}</h2>
         {children ? <p className="mt-1 max-w-3xl text-sm text-muted">{children}</p> : null}
       </div>
       {action}

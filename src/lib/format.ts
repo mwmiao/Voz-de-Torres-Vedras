@@ -27,7 +27,7 @@ export function formatEurShort(value: number | string | { toString(): string }):
   const amount = Number(value.toString());
   if (Math.abs(amount) >= 1_000_000) {
     const millions = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 1 }).format(amount / 1_000_000);
-    return `${millions} ${millions === "1" || millions === "-1" ? "milhão" : "milhões"} €`;
+    return `${millions} ${millions === "1" || millions === "-1" ? "milhão" : "milhões"}\u00a0€`;
   }
   if (Math.abs(amount) >= 10_000) {
     return new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR", useGrouping: "always", minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);

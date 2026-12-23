@@ -21,7 +21,7 @@ export function MapLegend() {
         </li>
       </ul>
       <details className="mt-2 text-sm">
-        <summary className="cursor-pointer text-record underline">O que significa cada estado</summary>
+        <summary className="cursor-pointer py-1 text-record underline">O que significa cada estado</summary>
         <dl className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-[auto_1fr]">
           {VERIFICATION_STATUSES.map((status) => (
             <div key={status} className="contents">

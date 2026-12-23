@@ -68,7 +68,7 @@ export function IncidentFilters({ filters, update, freguesias, bounds, range, hy
           </div>
         </div>
         <details className="mt-3" open={initiallyOpen}>
-          <summary className="cursor-pointer text-sm text-record underline">Mais filtros</summary>
+          <summary className="cursor-pointer py-1 text-sm text-record underline">Mais filtros</summary>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <label className="text-sm font-medium">
               Estado de verificação

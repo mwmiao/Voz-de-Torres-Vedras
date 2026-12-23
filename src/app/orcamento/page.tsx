@@ -80,8 +80,8 @@ export default async function OrcamentoPage() {
             Valores que constam de documentos da Assembleia Municipal. Não são a totalidade do orçamento: os mapas completos de receita e despesa estão nos PDF da Câmara, ligados abaixo.
           </p>
           <div className="mt-3 grid gap-4 md:grid-cols-2">
-            <Bars title="Despesa" rows={spending.map((entry) => ({ label: entry.label, value: amountOf(entry), detail: entry.approximate ? "Valor aproximado" : undefined }))} />
-            <Bars title="Receita" rows={revenue.map((entry) => ({ label: entry.label, value: amountOf(entry) }))} />
+            <Bars title="Despesa" rows={spending.map((entry) => ({ label: entry.label, value: amountOf(entry), approximate: entry.approximate }))} />
+            <Bars title="Receita" rows={revenue.map((entry) => ({ label: entry.label, value: amountOf(entry), approximate: entry.approximate }))} />
           </div>
           <div className="mt-4">
           <Disclosure summary="Ver cada valor e a sua fonte">
@@ -107,7 +107,7 @@ export default async function OrcamentoPage() {
             {facts.map((fact) => <BudgetFigure key={fact.id} label={fact.label} {...headline(fact)} note={fact.note} sources={fact.sources} updatedAt={fact.updatedAt} />)}
           </dl>
           <div className="mt-4 max-w-2xl">
-            <Bars title="Dinheiro em caixa (disponibilidades) ao longo do tempo" rows={history.map((entry) => ({ label: formatDate(entry.asOf), value: amountOf(entry) }))} />
+            <Bars title="Dinheiro em caixa (disponibilidades) ao longo do tempo" rows={history.map((entry) => ({ label: formatDate(entry.asOf), value: amountOf(entry), approximate: entry.approximate }))} />
           </div>
         </section>
 

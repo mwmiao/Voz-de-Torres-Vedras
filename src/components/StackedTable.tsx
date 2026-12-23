@@ -21,7 +21,7 @@ export type StackedColumn<T> = {
  */
 export function StackedTable<T>({ caption, rows, rowKey, columns }: { caption: string; rows: T[]; rowKey: (row: T) => string; columns: StackedColumn<T>[] }) {
   return (
-    <div className="overflow-hidden border border-edge bg-surface">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="table-head hidden text-xs md:table-header-group">

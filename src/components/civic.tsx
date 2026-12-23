@@ -181,7 +181,7 @@ export function Disclosure({ summary, children, open = false }: { summary: strin
 /** Pesquisa e filtros de uma lista: sempre à vista, por cima da lista que filtram. */
 export function FilterPanel({ children, clearHref }: { children: ReactNode; clearHref?: string }) {
   return (
-    <div className="border border-edge bg-surface p-4">
+    <div className="rounded-lg border border-line bg-surface p-4">
       {children}
       {clearHref ? <p className="mt-3 text-sm"><Link href={clearHref} className="underline">Limpar filtros</Link></p> : null}
     </div>
@@ -190,7 +190,7 @@ export function FilterPanel({ children, clearHref }: { children: ReactNode; clea
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="border border-dashed border-muted bg-surface p-4">
+    <div className="rounded-lg border border-dashed border-muted bg-surface p-4">
       <p className="font-semibold">{title}</p>
       {children ? <div className="mt-1 text-sm text-muted">{children}</div> : null}
     </div>
@@ -200,7 +200,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 /** Tabela larga: a região recebe foco, para que também se possa deslocar com o teclado. */
 export function ScrollTable({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto border border-edge bg-surface">
+    <div role="region" aria-label={label} tabIndex={0} className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       {children}
     </div>
   );

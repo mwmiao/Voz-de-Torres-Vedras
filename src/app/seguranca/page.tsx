@@ -119,7 +119,7 @@ export default async function SegurancaPage({ searchParams }: { searchParams: Pr
       <div className="mx-auto max-w-shell space-y-8 px-4 py-8">
         <IncidentSection id={anchor.ocorrencias} params={params} />
 
-        <div className="space-y-4 border-t border-line pt-8">
+        <div className="space-y-4">
           <SectionHead id={anchor.estatisticas} title="Crimes registados por ano">Estatísticas oficiais anuais do concelho. São dados diferentes das ocorrências acima e chegam com mais de um ano de atraso.</SectionHead>
           <p className="rounded-lg border border-line bg-record-soft p-4 font-medium">{CRIME_DISCLAIMER}</p>
           <nav aria-label="Vistas das estatísticas anuais" className="flex gap-2">

@@ -198,4 +198,4 @@ export type CollectStats = {
   newestAt?: Date;
 };
 
-export type Collected = { unchanged: true } | { unchanged?: false; records: IngestRecord[]; revision?: string; complete?: boolean; stats?: CollectStats };
+export type Collected = { unchanged: true } | { unchanged?: false; records: IngestRecord[]; revision?: string; complete?: boolean; stats?: CollectStats; /** Problema a mostrar no estado das fontes, sem recusar registos. */ warning?: string };

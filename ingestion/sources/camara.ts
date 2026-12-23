@@ -181,18 +181,21 @@ export const collectCmEditais: Collector = async (input) => {
   if (html === null) return { unchanged: true };
   const editais = assertMinimum(parseEditaisIndex(html, url), 100, "editais da Câmara");
   const records: IngestRecord[] = [];
-  const currentYear = input.now.getUTCFullYear();
+  // Nas primeiras semanas do ano ainda se leem as convocatórias de dezembro.
+  const firstYear = new Date(input.now.getTime() - 60 * 86_400_000).getUTCFullYear();
+  const unread: string[] = [];
   for (const edital of editais.filter((item) => item.year >= 2025)) {
     records.push(editalToDocument(edital));
-    if (edital.year < currentYear || !isMeetingEdital(edital.title)) continue;
-    // Só se abre o edital de convocação uma vez: o seu conteúdo não muda.
-    const known = await input.db.source.findUnique({ where: { url: edital.url }, select: { contentHash: true } });
-    if (known?.contentHash) continue;
+    if (edital.year < firstYear || !isMeetingEdital(edital.title)) continue;
+    // O conteúdo de um edital não muda: só se volta a abrir se dele ainda não saiu uma reunião com hora e local.
+    const read = await input.db.meeting.count({ where: { sources: { some: { url: edital.url } }, hasTime: true, location: { not: null } } });
+    if (read > 0) continue;
     const { body } = await input.http.text(edital.url);
     const meeting = parseEditalMeeting(body, edital.url, edital.title);
     if (meeting) records.push(meeting);
+    else unread.push(`${edital.number}/${edital.year}`);
   }
-  return { records };
+  return { records, warning: unread.length > 0 ? `convocatórias sem data ou hora legível: ${unread.join(", ")}` : undefined };
 };
 
 export const collectCmAtas: Collector = async (input) => {

@@ -45,21 +45,50 @@ export function isMeetingEdital(title: string): boolean {
   return /reuni[ãa]o (p[úu]blica|extraordin[áa]ria|ordin[áa]ria)/i.test(title);
 }
 
-/** Lê a data, a hora e o local do texto de um edital de convocação. */
+/** Data em que o edital foi assinado, no fim do texto: «Torres Vedras, 26 de novembro de 2026». */
+const SIGNED = new RegExp(`Torres Vedras,\\s*(\\d{1,2}) de ${MONTH_PATTERN} de (\\d{4})`, "i");
+const MEETING_DAY = new RegExp(`no dia (\\d{1,2}) de ${MONTH_PATTERN}(?: de (\\d{4}))?`, "i");
+/** Horas como «9h30m», «10h», «10,00h» ou «16h00m». */
+const MEETING_HOUR = /,?\s*pelas (\d{1,2})(?:h(\d{2})?m?|[,.:](\d{2})\s*h)(?!\d)/i;
+/** Fim da frase da convocação. Um ponto só conta depois de uma palavra, para não parar em «n.º 18», «D. Henrique» ou «S. Pedro». */
+const SENTENCE_END = /,? n[ao] qual\b|, com a seguinte\b|,? para análise\b|;|(?<=[\p{L}\d]{5}|\))\.(?=\s+\p{Lu}|\s*$)/iu;
+const PLACE = /^[\s,]*(?:n[ao]s?|em) (.+?)[\s,]*$/i;
+const MAX_PLACE = 200;
+
+/** Sem ano no texto, é a primeira vez que esse dia ocorre a partir da assinatura do edital. */
+function meetingYear(text: string, month: number, day: number): number | null {
+  const signed = SIGNED.exec(text);
+  if (!signed) return null;
+  const year = Number(signed[3]);
+  return utcDate(year, month, day) >= utcDate(year, monthNumber(signed[2]), Number(signed[1])) ? year : year + 1;
+}
+
+/** Lê a data, a hora e o local do texto de um edital de convocação. O local pode vir antes ou depois da hora. */
 export function parseEditalMeeting(html: string, url: string, title: string): MeetingRecord | null {
   const $ = cheerio.load(html);
   const text = cleanText($(".paginaDetail").first().text());
-  const pattern = new RegExp(`no dia (\\d{1,2}) de ${MONTH_PATTERN} de (\\d{4})[^.]*?pelas (\\d{1,2})h(\\d{2})?m?,?\\s*(?:(?:no|na|nas|nos) (?!qual\\b)(.+?)(?:, na qual|, com a seguinte|\\.|;))?`, "i");
-  const match = pattern.exec(text);
-  if (!match) return null;
-  const [, day, month, year, hour, minute, location] = match;
+  const day = MEETING_DAY.exec(text);
+  if (!day) return null;
+  const rest = text.slice(day.index + day[0].length);
+  const sentence = rest.slice(0, SENTENCE_END.exec(rest)?.index ?? rest.length);
+  const hour = MEETING_HOUR.exec(sentence);
+  const month = monthNumber(day[2]);
+  const year = day[3] ? Number(day[3]) : meetingYear(text, month, Number(day[1]));
+  if (!hour || !year) return null;
+
+  const before = sentence
+    .slice(0, hour.index)
+    .replace(/\([^)]*-feira\)|\((?:sábado|domingo)\)/i, "")
+    .replace(/uma reunião [^,]*? da Câmara Municipal de Torres Vedras/i, "");
+  const after = sentence.slice(hour.index + hour[0].length);
+  const place = (PLACE.exec(before) ?? PLACE.exec(after))?.[1].replace(/, nesta cidade$/i, "");
   return {
     kind: "meeting",
     body: "EXECUTIVO_MUNICIPAL",
-    date: lisbonDate(Number(year), monthNumber(month), Number(day), Number(hour), Number(minute ?? 0)),
+    date: lisbonDate(year, month, Number(day[1]), Number(hour[1]), Number(hour[2] ?? hour[3] ?? 0)),
     hasTime: true,
     title: cleanText(title.replace(/^Edital N\.º\s*\d+\/\d{4}\s*[-–]\s*/i, "")),
-    location: location ? cleanText(location) : null,
+    location: place && place.length <= MAX_PLACE ? cleanText(place) : null,
     sourceUrl: url,
   };
 }

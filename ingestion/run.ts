@@ -87,10 +87,10 @@ async function runSource(db: PrismaClient, http: PoliteHttp, source: SourceDefin
 
     summary.status = summary.failed > 0 ? "PARCIAL" : "OK";
     if (errors.length > 0) summary.message = errors.slice(0, 3).join(" | ");
-    const stale = staleMessage(source, summary.stats, now);
-    if (stale) {
+    const warnings = [staleMessage(source, summary.stats, now), collected.unchanged ? null : collected.warning].filter((item): item is string => Boolean(item));
+    if (warnings.length > 0) {
       summary.status = "PARCIAL";
-      summary.message = summary.message ? `${stale} | ${summary.message}` : stale;
+      summary.message = [...warnings, ...(summary.message ? [summary.message] : [])].join(" | ");
     }
     await db.dataSourceState.update({
       where: { id: source.id },

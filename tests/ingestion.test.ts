@@ -36,6 +36,35 @@ describe("catálogo de origens", () => {
   });
 });
 
+describe("recolha dos editais da Câmara", () => {
+  const filler = Array.from({ length: 100 }, (_, i) => `<a href="?id=${i}">Edital N.º ${i}/2026 - Outro assunto</a>`).join("");
+  const index = `${filler}<a href="?id=900">Edital N.º 162/2026 - Reunião pública do executivo</a>`;
+  const collect = async (notice: string, alreadyRead: number, now = new Date("2026-12-23T12:00:00Z")) => {
+    const requests: string[] = [];
+    const http = { text: async (url: string) => (requests.push(url), { body: url.includes("?id=") ? notice : index, hash: "h", notModified: false }) };
+    const db = { meeting: { count: async () => alreadyRead } };
+    const collected = await COLLECTORS["cm-editais"]({ http, db, revision: null, now } as never);
+    if (collected.unchanged) throw new Error("inesperado");
+    return { requests, warning: collected.warning, meetings: collected.records.filter((record) => record.kind === "meeting") };
+  };
+  const readable = `<div class="paginaDetail">no dia 22 de dezembro de 2026, no Paúl, pelas 9h30m, na qual</div>`;
+
+  it("volta a abrir uma convocatória de que ainda não saiu uma reunião completa, e só essa", async () => {
+    expect((await collect(readable, 0)).meetings).toHaveLength(1);
+    expect((await collect(readable, 1)).requests).toHaveLength(1);
+  });
+
+  it("no início do ano ainda lê as convocatórias de dezembro", async () => {
+    expect((await collect(readable, 0, new Date("2027-01-10T12:00:00Z"))).meetings).toHaveLength(1);
+  });
+
+  it("assinala uma convocatória que não conseguiu ler", async () => {
+    const { meetings, warning } = await collect(`<div class="paginaDetail">Texto noutro formato.</div>`, 0);
+    expect(meetings).toHaveLength(0);
+    expect(warning).toContain("162/2026");
+  });
+});
+
 describe("parsers da Câmara", () => {
   it("lê o índice de editais", () => {
     const html = `<ul><li><a href="?id=3377">Edital N.º 149/2026 - Reunião pública do executivo</a></li><li><a href="?id=1">Outra coisa</a></li></ul>`;
@@ -50,6 +79,38 @@ describe("parsers da Câmara", () => {
     expect(meeting?.date.toISOString()).toBe("2026-10-27T09:30:00.000Z");
     expect(meeting?.location).toBe("Salão Paroquial da Carvoeira, sito no Largo da Igreja");
     expect(meeting?.title).toBe("Reunião pública do executivo do mês de outubro de 2026");
+  });
+
+  // Excertos dos editais publicados em cm-tvedras.pt.
+  it.each([
+    [
+      "162/2026: local antes da hora, com pontos nas abreviaturas",
+      "que a próxima reunião pública da Câmara Municipal, realizar-se-á no dia 22 de dezembro de 2026, nas instalações do CCD - Centro de Cultura e Desporto - Clube de Futebol \"Os Paulenses”, sito Rua Infante D. Henrique, n.º 18, Paúl, Torres Vedras, pelas 9h30m, na qual haverá um período de intervenção",
+      "2026-12-22T09:30:00.000Z",
+      "instalações do CCD - Centro de Cultura e Desporto - Clube de Futebol \"Os Paulenses”, sito Rua Infante D. Henrique, n.º 18, Paúl, Torres Vedras",
+    ],
+    [
+      "158/2026: sem ano, e hora escrita «10,00h»",
+      "que se realizará no dia 30 de novembro (segunda-feira) uma reunião extraordinária da Câmara Municipal de Torres Vedras, pelas 10,00h, na sala de reuniões do edifício multisserviços, sito na Avenida 5 de Outubro, nesta cidade. PARA CONSTAR e devidos efeitos, se publica o presente Edital. Torres Vedras, 26 de novembro de 2026 O Presidente",
+      "2026-11-30T10:00:00.000Z",
+      "sala de reuniões do edifício multisserviços, sito na Avenida 5 de Outubro",
+    ],
+    [
+      "99/2026: hora de verão e «S. Pedro»",
+      "realizar-se-á no dia 23 de junho de 2026, na Associação Desportiva e Cultural da Escravilheira (Edifício adjacente ao Recinto da Festa), em S. Pedro da Cadeira, pelas 9h30m, na qual haverá um período",
+      "2026-06-23T08:30:00.000Z",
+      "Associação Desportiva e Cultural da Escravilheira (Edifício adjacente ao Recinto da Festa), em S. Pedro da Cadeira",
+    ],
+  ])("lê o edital %s", (_, text, date, location) => {
+    const meeting = parseEditalMeeting(`<div class="paginaDetail"><p>${text}</p></div>`, CM, "Edital");
+    expect(meeting?.date.toISOString()).toBe(date);
+    expect(meeting?.location).toBe(location);
+  });
+
+  it("sem ano no texto, usa a data de assinatura, também na passagem de ano", () => {
+    const notice = (signed: string) => `<div class="paginaDetail"><p>realizar-se-á no dia 4 de janeiro uma reunião extraordinária da Câmara Municipal de Torres Vedras, pelas 10h, nos Paços do Concelho. ${signed}</p></div>`;
+    expect(parseEditalMeeting(notice("Torres Vedras, 28 de dezembro de 2026"), CM, "Edital")?.date.toISOString()).toBe("2027-01-04T10:00:00.000Z");
+    expect(parseEditalMeeting(notice(""), CM, "Edital")).toBeNull();
   });
 
   it("não inventa uma reunião sem data no texto", () => {

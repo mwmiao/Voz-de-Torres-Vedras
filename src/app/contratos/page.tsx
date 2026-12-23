@@ -71,59 +71,63 @@ export default async function ContratosPage({ searchParams }: { searchParams: Pr
         <LastUpdated date={stats._max.updatedAt} className="mt-1" />
       </PageHead>
       <div className="mx-auto max-w-shell space-y-8 px-4 py-8">
-        <dl className="grid gap-3 sm:grid-cols-2">
-          <MetricCard label={`Contratos ${period}`.trim()} value={formatNumber(count)} note={filtered ? "Com os filtros escolhidos" : "Município e SMAS"} />
-          <MetricCard label={`Valor contratual somado ${period}`.trim()} value={formatEurShort(stats._sum.priceEur ?? 0)} exact={formatEur(stats._sum.priceEur ?? 0)} note={filtered ? "Soma dos contratos que correspondem aos filtros" : "Soma de todos os contratos registados"} />
-        </dl>
+        <div className="space-y-8 ultra:grid ultra:grid-cols-[22rem_minmax(0,1fr)] ultra:items-start ultra:gap-8 ultra:space-y-0">
+          <div className="space-y-8 ultra:sticky ultra:top-28 ultra:max-h-[calc(100vh-8rem)] ultra:overflow-y-auto ultra:p-1">
+            <dl className="grid gap-3 sm:grid-cols-2 ultra:grid-cols-1">
+              <MetricCard label={`Contratos ${period}`.trim()} value={formatNumber(count)} note={filtered ? "Com os filtros escolhidos" : "Município e SMAS"} />
+              <MetricCard label={`Valor contratual somado ${period}`.trim()} value={formatEurShort(stats._sum.priceEur ?? 0)} exact={formatEur(stats._sum.priceEur ?? 0)} note={filtered ? "Soma dos contratos que correspondem aos filtros" : "Soma de todos os contratos registados"} />
+            </dl>
 
-        <FilterPanel clearHref={filtered ? "/contratos" : undefined}>
-          <form role="search" method="get" action="#lista" className="grid grid-cols-2 gap-3 lg:grid-cols-[2fr_auto_1fr_1fr_1fr_auto]">
-            {params.fornecedor ? <input type="hidden" name="fornecedor" value={params.fornecedor} /> : null}
-            <label className="col-span-2 text-sm font-medium lg:col-span-1">Pesquisar<input name="q" defaultValue={params.q ?? ""} className="field mt-1" placeholder="Objeto ou fornecedor" /></label>
-            <label className="text-sm font-medium">Ano
-              <select name="ano" defaultValue={params.ano ?? ""} className="field mt-1">
-                <option value="">Todos</option>
-                {yearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
-              </select>
-            </label>
-            <label className="text-sm font-medium">Entidade adjudicante
-              <select name="entidade" defaultValue={params.entidade ?? ""} className="field mt-1">
-                <option value="">Todas</option>
-                {AWARDING_ENTITIES.map((entity) => <option key={entity.nif} value={entity.nif}>{entity.name}</option>)}
-              </select>
-            </label>
-            <label className="text-sm font-medium">Procedimento
-              <select name="procedimento" defaultValue={params.procedimento ?? ""} className="field mt-1">
-                <option value="">Todos</option>
-                {allProcedures.map(({ procedureType }) => <option key={procedureType}>{procedureType}</option>)}
-              </select>
-            </label>
-            <label className="text-sm font-medium">Ordenar
-              <select name="ordem" defaultValue={params.ordem ?? ""} className="field mt-1">
-                <option value="">Mais recentes</option>
-                <option value="valor">Maior valor</option>
-                <option value="fornecedor">Fornecedor</option>
-              </select>
-            </label>
-            <button type="submit" className="btn col-span-2 self-end lg:col-span-1">Aplicar</button>
-          </form>
-        </FilterPanel>
+            <FilterPanel clearHref={filtered ? "/contratos" : undefined}>
+              <form role="search" method="get" action="#lista" className="grid grid-cols-2 gap-3 lg:grid-cols-[2fr_auto_1fr_1fr_1fr_auto] ultra:grid-cols-1">
+                {params.fornecedor ? <input type="hidden" name="fornecedor" value={params.fornecedor} /> : null}
+                <label className="col-span-2 text-sm font-medium lg:col-span-1">Pesquisar<input name="q" defaultValue={params.q ?? ""} className="field mt-1" placeholder="Objeto ou fornecedor" /></label>
+                <label className="text-sm font-medium">Ano
+                  <select name="ano" defaultValue={params.ano ?? ""} className="field mt-1">
+                    <option value="">Todos</option>
+                    {yearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
+                  </select>
+                </label>
+                <label className="text-sm font-medium">Entidade adjudicante
+                  <select name="entidade" defaultValue={params.entidade ?? ""} className="field mt-1">
+                    <option value="">Todas</option>
+                    {AWARDING_ENTITIES.map((entity) => <option key={entity.nif} value={entity.nif}>{entity.name}</option>)}
+                  </select>
+                </label>
+                <label className="text-sm font-medium">Procedimento
+                  <select name="procedimento" defaultValue={params.procedimento ?? ""} className="field mt-1">
+                    <option value="">Todos</option>
+                    {allProcedures.map(({ procedureType }) => <option key={procedureType}>{procedureType}</option>)}
+                  </select>
+                </label>
+                <label className="text-sm font-medium">Ordenar
+                  <select name="ordem" defaultValue={params.ordem ?? ""} className="field mt-1">
+                    <option value="">Mais recentes</option>
+                    <option value="valor">Maior valor</option>
+                    <option value="fornecedor">Fornecedor</option>
+                  </select>
+                </label>
+                <button type="submit" className="btn col-span-2 self-end lg:col-span-1">Aplicar</button>
+              </form>
+            </FilterPanel>
 
-        {params.fornecedor ? (
-          <p className="rounded-lg border border-line bg-record-soft px-4 py-3 text-sm" role="status">
-            A mostrar só os contratos de <strong>{params.fornecedor}</strong>. <Link href={withoutSupplier} className="underline">Ver todos os fornecedores</Link>
-          </p>
-        ) : null}
+            {params.fornecedor ? (
+              <p className="rounded-lg border border-line bg-record-soft px-4 py-3 text-sm" role="status">
+                A mostrar só os contratos de <strong>{params.fornecedor}</strong>. <Link href={withoutSupplier} className="underline">Ver todos os fornecedores</Link>
+              </p>
+            ) : null}
+          </div>
 
-        <section aria-labelledby={anchor.lista}>
-          <SectionHead id={anchor.lista} title={`Lista de contratos (${formatNumber(count)})`} action={<CsvLink href={`/dados/contratos.csv?${queryString(filters)}`} />} />
-          {contracts.length > 0 ? (
-            <div className="mt-3">
-              <ContractList contracts={contracts} summaries={summaries} currentSupplier={params.fornecedor} supplierHref={supplierLink} />
-            </div>
-          ) : <div className="mt-3"><EmptyState title="Nenhum contrato corresponde aos filtros."><Link href="/contratos" className="underline">Limpar filtros</Link></EmptyState></div>}
-          <Pagination page={page} pages={pages} link={pageLink} />
-        </section>
+          <section aria-labelledby={anchor.lista} className="min-w-0">
+            <SectionHead id={anchor.lista} title={`Lista de contratos (${formatNumber(count)})`} action={<CsvLink href={`/dados/contratos.csv?${queryString(filters)}`} />} />
+            {contracts.length > 0 ? (
+              <div className="mt-3">
+                <ContractList contracts={contracts} summaries={summaries} currentSupplier={params.fornecedor} supplierHref={supplierLink} />
+              </div>
+            ) : <div className="mt-3"><EmptyState title="Nenhum contrato corresponde aos filtros."><Link href="/contratos" className="underline">Limpar filtros</Link></EmptyState></div>}
+            <Pagination page={page} pages={pages} link={pageLink} />
+          </section>
+        </div>
 
         <section aria-labelledby={anchor.totais}>
           <SectionHead id={anchor.totais} title="Totais por procedimento, categoria e fornecedor">

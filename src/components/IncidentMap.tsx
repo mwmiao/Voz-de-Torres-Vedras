@@ -384,7 +384,7 @@ export default function IncidentMap({ incidents, freguesia, focusRequest, select
   return (
     <div
       ref={container}
-      className="incident-map h-[45vh] min-h-[320px] w-full rounded-lg border border-line md:h-[520px]"
+      className="incident-map h-[45vh] min-h-[320px] w-full rounded-lg border border-line md:h-[520px] wide:h-[clamp(520px,70vh,1000px)]"
       role="region"
       aria-label="Mapa de ocorrências recentes no concelho de Torres Vedras"
       aria-describedby="mapa-instrucoes"

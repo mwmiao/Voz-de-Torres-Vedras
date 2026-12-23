@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { PoliteHttp } from "../ingestion/fetchers/http";
 import { filterJsonArray } from "../ingestion/fetchers/open-data";
 import { canonicalUrl, dateFromPath, lisbonDate } from "../ingestion/normalizers";
-import { parseEditalPage, parseFinance, parseMedia } from "../ingestion/parsers/assembleia";
+import { parseEditalPage, parseEditalPdf, parseFinance, parseMedia } from "../ingestion/parsers/assembleia";
 import { parseAnnouncements, parseModifications } from "../ingestion/parsers/base";
 import { detectFlags, detectPlace, titleFingerprint } from "../ingestion/parsers/ocorrencias";
 import { matchClaim } from "../src/lib/verification";
@@ -184,6 +184,62 @@ describe("parsers da Assembleia", () => {
 
   it("não cria sessões a partir de editais de deliberações", () => {
     expect(parseEditalPage(edital("<p>Edital n.º 10/2026 - Sessão Ordinária de 24 de junho - Deliberações</p>")).meeting).toBeNull();
+  });
+
+  // Excertos dos editais em PDF publicados em am-tvedras.pt.
+  it.each([
+    [
+      "15/2026",
+      "que reunirá em Sessão Ordinária a Assembleia Municipal de Torres Vedras, no próximo dia 21 de dezembro (segunda-feira), pelas 21.00 horas, no Edifício Paços dos Concelho, sito na Praça do Município, nesta cidade a qual se iniciará, nos termos do art.º 38.º. Mais se informa que não se esgotando a Ordem de Trabalhos nesta sessão, se realizará no dia 22 de dezembro (terça – feira), pelas 21.00 h, no mesmo local, a continuação da mesma. Torres Vedras, 10 de dezembro de 2026",
+      "2026-12-21T21:00:00.000Z", "Edifício Paços dos Concelho, sito na Praça do Município", "Sessão ordinária de 21 de dezembro de 2026",
+    ],
+    [
+      "9/2026, hora de verão",
+      "que reunirá em Sessão Ordinária a Assembleia Municipal de Torres Vedras, no próximo dia 24 de junho (quarta-feira), pelas 21.00 horas, no, Centro Cultural e Recreativo “Os Pescadores de Cambelas” com sede na Rua da Coletividade, N.º 1 em Cambelas, a qual se iniciará, nos termos. Torres Vedras, 17 de junho de 2026",
+      "2026-06-24T20:00:00.000Z", "Centro Cultural e Recreativo “Os Pescadores de Cambelas” com sede na Rua da Coletividade, N.º 1 em Cambelas", "Sessão ordinária de 24 de junho de 2026",
+    ],
+    [
+      "2/2026, com intervalo de horas",
+      "que reunirá em sessão extraordinária a realizar no próximo dia 12 de janeiro (segunda-feira), entre as 16.00h e as 20.00h, no edifício dos Paços do Concelho, sito na Praça do Município, nesta cidade, para: Ponto único. Torres Vedras, 6 de janeiro de 2026",
+      "2026-01-12T16:00:00.000Z", "edifício dos Paços do Concelho, sito na Praça do Município", "Sessão extraordinária de 12 de janeiro de 2026",
+    ],
+  ])("lê a sessão convocada no edital em PDF n.º %s", (_, text, date, location, title) => {
+    const meeting = parseEditalPdf(text, "https://www.am-tvedras.pt/e.pdf");
+    expect(meeting?.date.toISOString()).toBe(date);
+    expect(meeting?.location).toBe(location);
+    expect(meeting?.title).toBe(title);
+  });
+
+  it("não cria sessões a partir de deliberações nem sem data de assinatura", () => {
+    expect(parseEditalPdf("a Assembleia Municipal em sessão ordinária realizada no dia 24 de junho, deliberou. Torres Vedras, 30 de junho de 2026", "u")).toBeNull();
+    expect(parseEditalPdf("reunirá em Sessão Ordinária, no próximo dia 21 de dezembro, pelas 21.00 horas, no Paúl", "u")).toBeNull();
+  });
+
+  it("abre só os editais recentes sem sessão, e assinala os que falham", async () => {
+    const media = (file: string, date: string) => ({ date, title: { rendered: file }, source_url: `https://www.am-tvedras.pt/${file}.pdf` });
+    const items = [
+      media("Edital-15", "2026-12-15T10:00:00"),
+      media("Edital-3", "2026-02-13T10:00:00"),
+      ...Array.from({ length: 50 }, (_, i) => media(`Ponto-${i}`, "2026-12-10T10:00:00")),
+    ];
+    const run = async (linked: number) => {
+      const opened: string[] = [];
+      const http = {
+        json: async () => ({ data: items, headers: new Headers({ "x-wp-totalpages": "1" }) }),
+        bytes: async (url: string) => {
+          opened.push(url);
+          throw new Error("falha de rede simulada");
+        },
+      };
+      const collected = await COLLECTORS["am-documentos"]({ http, db: { meeting: { count: async () => linked } }, revision: null, now: new Date("2026-12-23T12:00:00Z") } as never);
+      if (collected.unchanged) throw new Error("inesperado");
+      return { opened, collected };
+    };
+    const failed = await run(0);
+    expect(failed.opened).toEqual(["https://www.am-tvedras.pt/Edital-15.pdf"]);
+    expect(failed.collected.records).toHaveLength(52);
+    expect(failed.collected.warning).toContain("Edital-15");
+    expect((await run(1)).opened).toEqual([]);
   });
 
   const finance = `informa-se (dados à data de 19/06/2026): TOTAL DE DISPONIBILIDADES ____ 22 128 870,49 EUR DIVIDA DE MÉDIO E LONGO PRAZO (empréstimos e locações financeiras) __ 14 445 842,08 EUR

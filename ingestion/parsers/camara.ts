@@ -5,6 +5,7 @@ import {
   cleanText,
   dateFromPath,
   lisbonDate,
+  meetingYear,
   MONTH_PATTERN,
   monthNumber,
   officialParty,
@@ -45,8 +46,6 @@ export function isMeetingEdital(title: string): boolean {
   return /reuni[ãa]o (p[úu]blica|extraordin[áa]ria|ordin[áa]ria)/i.test(title);
 }
 
-/** Data em que o edital foi assinado, no fim do texto: «Torres Vedras, 26 de novembro de 2026». */
-const SIGNED = new RegExp(`Torres Vedras,\\s*(\\d{1,2}) de ${MONTH_PATTERN} de (\\d{4})`, "i");
 const MEETING_DAY = new RegExp(`no dia (\\d{1,2}) de ${MONTH_PATTERN}(?: de (\\d{4}))?`, "i");
 /** Horas como «9h30m», «10h», «10,00h» ou «16h00m». */
 const MEETING_HOUR = /,?\s*pelas (\d{1,2})(?:h(\d{2})?m?|[,.:](\d{2})\s*h)(?!\d)/i;
@@ -54,14 +53,6 @@ const MEETING_HOUR = /,?\s*pelas (\d{1,2})(?:h(\d{2})?m?|[,.:](\d{2})\s*h)(?!\d)
 const SENTENCE_END = /,? n[ao] qual\b|, com a seguinte\b|,? para análise\b|;|(?<=[\p{L}\d]{5}|\))\.(?=\s+\p{Lu}|\s*$)/iu;
 const PLACE = /^[\s,]*(?:n[ao]s?|em) (.+?)[\s,]*$/i;
 const MAX_PLACE = 200;
-
-/** Sem ano no texto, é a primeira vez que esse dia ocorre a partir da assinatura do edital. */
-function meetingYear(text: string, month: number, day: number): number | null {
-  const signed = SIGNED.exec(text);
-  if (!signed) return null;
-  const year = Number(signed[3]);
-  return utcDate(year, month, day) >= utcDate(year, monthNumber(signed[2]), Number(signed[1])) ? year : year + 1;
-}
 
 /** Lê a data, a hora e o local do texto de um edital de convocação. O local pode vir antes ou depois da hora. */
 export function parseEditalMeeting(html: string, url: string, title: string): MeetingRecord | null {

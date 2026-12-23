@@ -39,6 +39,17 @@ test.describe("Ecrã largo (3440×1440)", () => {
     await page.waitForTimeout(1000);
     expect(await page.locator(".incident-map").getAttribute("data-zoom")).toBe(first);
   });
+
+  test("o início mostra três colunas", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#alertas-ativos")).toBeVisible();
+    const a = (await page.locator("#alertas-ativos").boundingBox())!;
+    const b = (await page.locator("#ultimas").boundingBox())!;
+    const c = (await page.locator("#numeros").boundingBox())!;
+    expect(b.x).toBeGreaterThan(a.x + 500);
+    expect(c.x).toBeGreaterThan(b.x + 500);
+    expect(Math.max(a.y, b.y, c.y) - Math.min(a.y, b.y, c.y)).toBeLessThan(80);
+  });
 });
 
 test.describe("Ecrã de portátil", () => {

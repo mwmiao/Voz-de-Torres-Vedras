@@ -78,7 +78,7 @@ export default async function ReunioesPage({ searchParams }: { searchParams: Pro
       >
         <p>O que a Assembleia Municipal e a Câmara discutiram e decidiram. Cada registo liga ao edital, à ata ou ao vídeo oficial.</p>
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-10 px-4 py-8">
         <section aria-labelledby={anchor.decisoes}>
           <SectionHead id={anchor.decisoes} title="Decisões" action={<CsvLink href={`/dados/decisoes.csv?${queryString(filters)}`} />}>
             Faltam aqui, ponto a ponto, as decisões do Executivo Municipal: consulte a ata de cada reunião. O site da Câmara exclui esses PDF do acesso automático.

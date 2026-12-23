@@ -67,7 +67,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Prom
         <p>Avisos oficiais para Torres Vedras. Só entram avisos de entidades públicas: nunca redes sociais ou relatos não verificados. Em emergência, ligue 112.</p>
         <LastUpdated date={checked._max.lastCheckedAt} className="mt-1" label="Fontes verificadas pela última vez" />
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-8 px-4 py-8">
 
         <FilterPanel clearHref={filtered ? "/alertas" : undefined}>
           <form role="search" method="get" className="grid grid-cols-2 gap-3 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr_1fr_auto]">

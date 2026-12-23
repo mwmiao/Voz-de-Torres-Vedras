@@ -69,7 +69,7 @@ export default async function MetricasPage() {
         <p>Contratos, reuniões, orçamento e documentos em números, sem avaliações. As variações comparam o último ano fechado, {complete}, com {previous}; {year} ainda está incompleto.</p>
         <LastUpdated date={updated} className="mt-1" />
       </PageHead>
-      <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
+      <div className="mx-auto max-w-shell space-y-10 px-4 py-8">
         <div className="flex justify-end"><CsvLink href="/dados/metricas.csv" label="Descarregar métricas em CSV" /></div>
 
         <section aria-labelledby={anchor.contratos}>
@@ -160,7 +160,7 @@ export default async function MetricasPage() {
         <Disclosure summary={`Indicadores sem dados disponíveis (${MISSING.length})`}>
           <ul className="space-y-2 text-sm">
             {MISSING.map((item) => (
-              <li key={item.label}>
+              <li key={item.label} className="max-w-3xl">
                 <strong>{item.label}.</strong> {item.text} <ExternalLink href={item.href}>Página oficial</ExternalLink>
               </li>
             ))}

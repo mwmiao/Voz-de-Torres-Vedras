@@ -273,9 +273,26 @@ describe("resumos", () => {
     const summary = summarizeMeeting({
       slug: "am-2026-01-01", body: "ASSEMBLEIA_MUNICIPAL", date: new Date("2026-01-15T12:00:00Z"), title: "Sessão da Assembleia Municipal", location: null, status: "REALIZADA",
       decisions: [{ outcome: "APROVADO" }, { outcome: "POR_PUBLICAR" }],
-      sources: [{ url: "https://www.am-tvedras.pt/edital.pdf", official: true }],
+      sources: [{ url: "https://www.am-tvedras.pt/edital.pdf", official: true, type: "EDITAL", title: "Edital n.º 1/2026" }],
     }, published)!;
     expect(summary.simple?.startsWith("2 pontos registados: 1 aprovado, 0 rejeitados, 1 a aguardar publicação.")).toBe(true);
+  });
+
+  it.each([
+    ["só com a convocatória", "EDITAL", "Edital n.º 15/2026: Sessão Ordinária", "Convocada"],
+    ["com edital de deliberações", "EDITAL", "Edital n.º 8/2026 — Sessão ordinária: deliberações", "Realizada"],
+    ["com ata", "ATA", "Ata n.º 1/2026", "Realizada"],
+    ["com minuta", "MINUTA", "Ata em minuta", "Realizada"],
+    ["com gravação", "VIDEO", "Vídeo", "Realizada"],
+  ] as const)("só diz que uma reunião passada se realizou quando há registo: %s", (_, type, title, status) => {
+    const summary = summarizeMeeting({
+      slug: "am-2026-01-01", body: "ASSEMBLEIA_MUNICIPAL", date: new Date("2026-01-15T12:00:00Z"), title: "Sessão", location: null, status: "REALIZADA",
+      decisions: [{ outcome: "POR_PUBLICAR" }],
+      sources: [{ url: "https://www.am-tvedras.pt/x.pdf", official: true, type, title }],
+    }, published)!;
+    expect(summary.status).toBe(status);
+    expect(summary.simple?.includes("reuniu a 15 de janeiro de 2026")).toBe(status === "Realizada");
+    expect(summary.simple?.includes("Reunião convocada para 15 de janeiro de 2026")).toBe(status === "Convocada");
   });
 
   it("recusa títulos ambíguos", () => {

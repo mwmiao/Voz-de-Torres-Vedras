@@ -9,6 +9,7 @@
 
 import type { Contract, Decision, Meeting, Outcome, Source } from "@prisma/client";
 import { BODY_LABEL, formatDate, formatEur, OUTCOME_LABEL, voteSummary } from "./format";
+import { tookPlace } from "./meetings";
 
 export const SUMMARY_UNAVAILABLE = "Resumo não disponível. Consulte o documento oficial.";
 
@@ -123,7 +124,7 @@ export function summarizeDecision(decision: DecisionInput): SummaryDraft | null 
 
 type MeetingInput = Pick<Meeting, "slug" | "body" | "date" | "title" | "location" | "status"> & {
   decisions: Pick<Decision, "outcome">[];
-  sources: Pick<Source, "url" | "official">[];
+  sources: Pick<Source, "url" | "official" | "type" | "title">[];
 };
 
 export function summarizeMeeting(meeting: MeetingInput, now: Date): SummaryDraft | null {
@@ -133,6 +134,7 @@ export function summarizeMeeting(meeting: MeetingInput, now: Date): SummaryDraft
   const date = formatDate(meeting.date);
   const place = meeting.location ? `, em ${meeting.location}` : "";
   const future = meeting.date > now;
+  const held = !future && tookPlace(meeting);
   const article = meeting.body === "ASSEMBLEIA_MUNICIPAL" ? "A" : "O";
   const n = meeting.decisions.length;
   const points = n === 1 ? "1 ponto registado" : `${n} pontos registados`;
@@ -148,7 +150,8 @@ export function summarizeMeeting(meeting: MeetingInput, now: Date): SummaryDraft
       const pending = count("POR_PUBLICAR");
       sentences.push(`${points}: ${approved} ${approved === 1 ? "aprovado" : "aprovados"}, ${rejected} ${rejected === 1 ? "rejeitado" : "rejeitados"}${pending ? `, ${pending} a aguardar publicação` : ""}.`);
     }
-    sentences.push(`${article} ${body} reuniu a ${date}${place}.`);
+    if (held) sentences.push(`${article} ${body} reuniu a ${date}${place}.`);
+    else sentences.push(`Reunião convocada para ${date}${place}.`, "O site ainda não tem ata, gravação ou deliberações que mostrem que se realizou.");
   }
   if (n === 0) sentences.push("Os pontos desta reunião não estão transcritos aqui: a lista consta do documento oficial.");
   return {
@@ -159,7 +162,7 @@ export function summarizeMeeting(meeting: MeetingInput, now: Date): SummaryDraft
     simple: sentences.join(" "),
     meaning: null,
     decidedBy: body,
-    status: future ? "Convocada" : "Realizada",
+    status: held ? "Realizada" : "Convocada",
     date: meeting.date,
     href: `/reunioes/${meeting.slug}`,
     sourceUrl,

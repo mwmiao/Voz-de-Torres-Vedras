@@ -38,9 +38,9 @@ export function listLatestDecidedDecisions(take: number) {
   });
 }
 
-export function listMeetingsWithCounts() {
+export function listMeetings() {
   return db.meeting.findMany({
-    include: { sources: { where: { official: true } }, _count: { select: { decisions: true } } },
+    include: { sources: { where: { official: true } }, decisions: { select: { outcome: true } } },
     orderBy: { date: "desc" },
   });
 }
@@ -54,7 +54,11 @@ export function findNextMeeting(body: Body, now: Date) {
 }
 
 export function findLastMeeting(body: Body, now: Date) {
-  return db.meeting.findFirst({ where: { body, date: { lt: now } }, orderBy: { date: "desc" } });
+  return db.meeting.findFirst({
+    where: { body, date: { lt: now } },
+    include: { sources: true, decisions: { select: { outcome: true } } },
+    orderBy: { date: "desc" },
+  });
 }
 
 export function findMeetingTitle(slug: string) {

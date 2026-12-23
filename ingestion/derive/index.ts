@@ -43,7 +43,7 @@ async function buildSummaries(db: PrismaClient, now: Date): Promise<number> {
   const official = { where: { official: true }, select: { url: true, official: true } };
   const [decisions, meetings, contracts, sources, existing] = await Promise.all([
     db.decision.findMany({ include: { meeting: true, sources: official } }),
-    db.meeting.findMany({ include: { decisions: { select: { outcome: true } }, sources: official } }),
+    db.meeting.findMany({ include: { decisions: { select: { outcome: true } }, sources: { where: { official: true }, select: { url: true, official: true, type: true, title: true } } } }),
     db.contract.findMany({ include: { sources: official } }),
     db.source.findMany({ where: { official: true, type: { in: ["REGULAMENTO", "ORCAMENTO", "CONCURSO", "ATA", "MINUTA", "EDITAL", "DOCUMENTO_PDF"] } } }),
     db.summary.findMany({ select: { id: true, entityType: true, entityKey: true, contentHash: true } }),

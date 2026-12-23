@@ -11,6 +11,7 @@ import { latestMetric, metricSeries } from "@/lib/metrics";
 import { listActiveAlerts } from "@/lib/queries/alerts";
 import { listLatestContracts } from "@/lib/queries/contracts";
 import { listLatestCrimeTotals } from "@/lib/queries/crime";
+import { tookPlace } from "@/lib/meetings";
 import { findLastMeeting, findNextMeeting, listLatestDecidedDecisions } from "@/lib/queries/meetings";
 import { listRecentNews } from "@/lib/queries/news";
 import { findLatestSummary } from "@/lib/queries/summaries";
@@ -35,7 +36,7 @@ const EDITAIS: Record<Body, string> = {
 
 const HOME_ALERTS = 3;
 
-function NextMeeting({ body, next, last }: { body: Body; next: Meeting | null; last: Meeting | null }) {
+function NextMeeting({ body, next, last }: { body: Body; next: Meeting | null; last: Awaited<ReturnType<typeof findLastMeeting>> }) {
   return (
     <div className="notice">
       <h3 className="font-serif text-lg font-bold">{BODY_LABEL[body]}</h3>
@@ -48,7 +49,7 @@ function NextMeeting({ body, next, last }: { body: Body; next: Meeting | null; l
           Próxima data ainda não publicada. <ExternalLink href={EDITAIS[body]}>Ver editais oficiais</ExternalLink>
         </p>
       )}
-      {last ? <p className="mt-1 text-sm">Última reunião: <Link href={`/reunioes/${last.slug}`} className="underline">{formatDate(last.date)}</Link></p> : null}
+      {last ? <p className="mt-1 text-sm">{tookPlace(last) ? "Última reunião" : "Última reunião convocada"}: <Link href={`/reunioes/${last.slug}`} className="underline">{formatDate(last.date)}</Link></p> : null}
     </div>
   );
 }

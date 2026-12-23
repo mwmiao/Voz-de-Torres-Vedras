@@ -1,4 +1,4 @@
-import type { Meeting, Prisma, Source } from "@prisma/client";
+import type { Decision, Meeting, Prisma, Source } from "@prisma/client";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DecisionList } from "@/components/DecisionTable";
@@ -7,7 +7,8 @@ import { Disclosure, EmptyState, FilterPanel, Pagination, SectionHead } from "@/
 import { SourceChips } from "@/components/Receipts";
 import { decisionOrder, decisionWhere, pageNumber, queryString, type SearchParams } from "@/lib/filters";
 import { BODY_LABEL, formatDate, OUTCOME_LABEL } from "@/lib/format";
-import { countDecisions, latestDecisionUpdate, listDecisions, listMeetingsWithCounts } from "@/lib/queries/meetings";
+import { tookPlace } from "@/lib/meetings";
+import { countDecisions, latestDecisionUpdate, listDecisions, listMeetings } from "@/lib/queries/meetings";
 import { summaryMap } from "@/lib/summary-data";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Reuniões e decisões", description:
 const PAGE_SIZE = 25;
 const RECENT_MEETINGS = 6;
 
-type MeetingRow = Meeting & { sources: Source[]; _count: { decisions: number } };
+type MeetingRow = Meeting & { sources: Source[]; decisions: Pick<Decision, "outcome">[] };
 
 function MeetingItem({ meeting }: { meeting: MeetingRow }) {
   return (
@@ -25,7 +26,8 @@ function MeetingItem({ meeting }: { meeting: MeetingRow }) {
         <Link href={`/reunioes/${meeting.slug}`} className="font-medium underline">{meeting.title}</Link>
         <p className="text-muted">
           {BODY_LABEL[meeting.body]} · {formatDate(meeting.date)}{meeting.location ? ` · ${meeting.location}` : ""}
-          {meeting._count.decisions > 0 ? ` · ${meeting._count.decisions} pontos` : ""}
+          {meeting.decisions.length > 0 ? ` · ${meeting.decisions.length} pontos` : ""}
+          {tookPlace(meeting) ? "" : " · Convocada"}
         </p>
       </div>
       <SourceChips sources={meeting.sources} />
@@ -48,7 +50,7 @@ export default async function ReunioesPage({ searchParams }: { searchParams: Pro
     countDecisions(where),
     countDecisions({ AND: [base, WITH_RESULT] }),
     countDecisions({ AND: [base, WAITING] }),
-    listMeetingsWithCounts(),
+    listMeetings(),
     latestDecisionUpdate(),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));

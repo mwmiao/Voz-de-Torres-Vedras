@@ -2,6 +2,7 @@ import type { Summary } from "@prisma/client";
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Bars } from "@/components/Bars";
 import { IncidentList } from "@/components/IncidentList";
 import { StackedTable, type StackedColumn } from "@/components/StackedTable";
 import { AlertCard, ScrollTable, SummaryBlock } from "@/components/civic";
@@ -119,6 +120,14 @@ describe("formatEurShort", () => {
 
   it("mantém o valor exato abaixo de 10 000 €", () => {
     expect(formatEurShort(5_460)).toBe(formatEur(5460));
+  });
+});
+
+describe("Bars", () => {
+  it("mostra «cerca de» só nos valores aproximados", () => {
+    const html = renderToStaticMarkup(createElement(Bars, { title: "Despesa", rows: [{ label: "A", value: 40_000_000, approximate: true }, { label: "B", value: 1_500_000 }] }));
+    expect(html.match(/Cerca de /g)).toHaveLength(1);
+    expect(html).toContain(`Cerca de ${formatEur(40_000_000)}`);
   });
 });
 

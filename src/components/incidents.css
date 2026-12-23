@@ -40,7 +40,12 @@
   font: inherit;
 }
 
-.incident-map .leaflet-control-zoom a {
+/* O Leaflet define a letra e o tamanho dos botões com seletores mais fortes. */
+.incident-map.leaflet-container {
+  font-family: inherit;
+}
+
+.incident-map.leaflet-container .leaflet-control-zoom a {
   width: 44px;
   height: 44px;
   line-height: 44px;
@@ -67,6 +72,10 @@
 
 .incident-map .leaflet-control-attribution {
   font-size: 0.7rem;
+}
+
+.incident-map.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-record);
 }
 
 .incident-marker {
@@ -126,18 +135,17 @@
 /* ---------- Lista compacta: uma linha por ocorrência, que se abre no cartão ---------- */
 
 .incident-row {
-  border: 1px solid var(--color-line);
-  border-left: 4px solid var(--color-record);
-  border-radius: 6px;
+  border: 1px solid var(--color-record);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
 .incident-row.status-nao-confirmado {
-  border-left: 4px dashed var(--color-ink);
+  border: 1px dashed var(--color-ink);
 }
 
 .incident-row.status-em-apuramento {
-  border-left: 4px dashed var(--color-attention);
+  border: 1px dashed var(--color-attention);
 }
 
 .incident-row.is-highlighted {
@@ -317,8 +325,9 @@
 }
 
 /* Painel do concelho: ocorrências que a fonte não situa em nenhuma freguesia. */
-.incident-concelho {
+.incident-map .incident-concelho {
   display: inline-flex;
+  margin-right: 10px;
   min-height: 44px;
   align-items: center;
   gap: 0.5rem;
@@ -334,7 +343,7 @@
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
 }
 
-.incident-concelho[hidden] {
+.incident-map .incident-concelho[hidden] {
   display: none;
 }
 

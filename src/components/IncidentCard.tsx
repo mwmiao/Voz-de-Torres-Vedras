@@ -80,7 +80,7 @@ export function IncidentCard({ incident, highlighted, onShowOnMap }: { incident:
       {incident.tags.length > 0 ? <p className="mt-1 text-xs text-muted">Também: {incident.tags.join(", ")}</p> : null}
       {incident.references.length > 0 ? (
         <details className="mt-2 text-sm">
-          <summary className="cursor-pointer text-record underline">Outras fontes ({incident.references.length})</summary>
+          <summary className="cursor-pointer py-1 text-record underline">Outras fontes ({incident.references.length})</summary>
           <ul className="mt-1 space-y-1">
             {incident.references.map((reference, index) => (
               <li key={`${reference.sourceName}-${index}`}>

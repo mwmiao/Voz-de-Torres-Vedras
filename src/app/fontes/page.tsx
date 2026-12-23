@@ -45,10 +45,10 @@ export default async function FontesPage({ searchParams }: { searchParams: Promi
           <label className="flex-1 text-sm font-medium">Pesquisar fontes<input name="q" defaultValue={q} className="field mt-1" /></label>
           <button type="submit" className="btn">Pesquisar</button>
         </form>
-        <nav aria-label="Filtrar por tipo" className="flex flex-wrap gap-2 text-sm">
-          <Link href="/fontes" aria-current={!type ? "page" : undefined} className={`rounded border px-2.5 py-1.5 ${!type ? "border-record bg-record text-white" : "border-line bg-surface"}`}>Todas</Link>
+        <nav aria-label="Filtrar por tipo" className="page-nav flex flex-wrap gap-2">
+          <Link href="/fontes" aria-current={!type ? "page" : undefined}>Todas</Link>
           {groups.map((group) => (
-            <Link key={group.type} href={`/fontes?tipo=${group.type}`} aria-current={type === group.type ? "page" : undefined} className={`rounded border px-2.5 py-1.5 ${type === group.type ? "border-record bg-record text-white" : "border-line bg-surface"}`}>
+            <Link key={group.type} href={`/fontes?tipo=${group.type}`} aria-current={type === group.type ? "page" : undefined}>
               {SOURCE_TYPE_LABEL[group.type]} ({formatNumber(group._count._all)})
             </Link>
           ))}

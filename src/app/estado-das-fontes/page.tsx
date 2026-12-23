@@ -85,7 +85,7 @@ export default async function EstadoDasFontesPage() {
                 {source.disabledReason ? <p className="mt-3 text-sm">{source.disabledReason}</p> : null}
                 {state?.lastError ? (
                   <details className="mt-3 rounded border border-dashed border-muted p-3 text-sm">
-                    <summary className="cursor-pointer font-medium">Erros da última execução</summary>
+                    <summary className="cursor-pointer py-1 font-medium">Erros da última execução</summary>
                     <p className="mt-1 text-muted [overflow-wrap:anywhere]">{state.lastError}</p>
                   </details>
                 ) : null}

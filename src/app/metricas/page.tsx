@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Bars } from "@/components/Bars";
 import { Disclosure, EmptyState, ExternalLink, MetricCard, ScrollTable, SectionHead } from "@/components/civic";
 import { CsvLink, LastUpdated, PageHead, pageSections } from "@/components/labels";
+import { listBudgetEntries } from "@/lib/queries/budget";
 import { listMetrics } from "@/lib/queries/metrics";
 import { formatEur, formatEurShort, formatNumber, OUTCOME_LABEL } from "@/lib/format";
 import { latestMetric } from "@/lib/metrics";
@@ -28,7 +29,7 @@ function byDimension(rows: Metric[], period: string) {
 }
 
 export default async function MetricasPage() {
-  const metrics = await listMetrics();
+  const [metrics, budgetEntries] = await Promise.all([listMetrics(), listBudgetEntries()]);
   const updated = metrics.reduce<Date | null>((latest, row) => (!latest || row.retrievalDate > latest ? row.retrievalDate : latest), null);
   const of = (key: string, dimension = "") => metrics.filter((row) => row.key === key && row.dimension === dimension);
   const allOf = (key: string) => metrics.filter((row) => row.key === key);
@@ -50,6 +51,8 @@ export default async function MetricasPage() {
   const suppliers = byDimension(allOf("contratos-fornecedor"), complete);
   const procedures = byDimension(allOf("contratos-procedimento"), complete);
   const budget = byDimension(allOf("orcamento"), String(year));
+  // A métrica guarda só o número: se é aproximado, sabe-se pelo registo do orçamento.
+  const approximate = new Set(budgetEntries.filter((entry) => entry.approximate && entry.year === year).map((entry) => entry.label));
   const documents = allOf("documentos");
   const documentYears = [...new Set(documents.map((row) => row.period))].sort().reverse().slice(0, 5);
   const newRecords = of("registos-novos").slice(-12);
@@ -119,7 +122,7 @@ export default async function MetricasPage() {
 
           <section aria-labelledby={anchor.orcamento} className="min-w-0">
             <SectionHead id={anchor.orcamento} title="Orçamento">Valores identificados em documentos da Assembleia Municipal. Não são o orçamento completo.</SectionHead>
-            {budget.length > 0 ? <div className="mt-3 max-w-3xl"><Bars title={`Valores orçamentais identificados, ${year}`} rows={budget.map((row) => ({ label: row.dimension, value: row.value }))} /></div> : <div className="mt-3"><EmptyState title="Sem dados comparáveis." /></div>}
+            {budget.length > 0 ? <div className="mt-3 max-w-3xl"><Bars title={`Valores orçamentais identificados, ${year}`} rows={budget.map((row) => ({ label: row.dimension, value: row.value, approximate: approximate.has(row.dimension) }))} /></div> : <div className="mt-3"><EmptyState title="Sem dados comparáveis." /></div>}
             <p className="mt-2 text-sm"><ExternalLink href="/orcamento">Ver orçamento e fontes de cada valor</ExternalLink></p>
           </section>
 

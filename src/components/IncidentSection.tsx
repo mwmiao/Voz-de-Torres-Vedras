@@ -29,6 +29,9 @@ const INCIDENT_SOURCES = SOURCE_CATALOG.filter((source) => source.group === "oco
 
 const OLDER_SHOWN = 10;
 
+/** Sem consultas há mais de dois dias, a ausência de ocorrências não prova que não as houve. */
+const STALE_AFTER_MS = 2 * 86_400_000;
+
 const POLICY = [
   `Só mostramos ocorrências dos últimos ${WINDOW_DAYS} dias, contados pela data da ocorrência. As mais antigas saem do mapa e passam ao arquivo: as ${OLDER_SHOWN} mais recentes ficam numa lista fechada, por baixo do mapa, e todas estão no CSV.`,
   "Cada fonte tem um nível: 1, autoridade oficial; 2, órgão de comunicação social; 3, conta oficial numa rede social; 4, fonte comunitária ou não oficial, como grupos locais, páginas de residentes ou canais públicos.",
@@ -57,6 +60,8 @@ export async function IncidentSection({ id, params }: { id: string; params: Sear
     countTroubledSources(INCIDENT_SOURCES),
   ]);
 
+  const stale = !lastRun || now.getTime() - lastRun.retrievalDate.getTime() > STALE_AFTER_MS;
+
   const incidents = rows.filter((row) => !visibilityProblem(row, now)).map(toPublicIncident);
 
   const area = FREGUESIAS.some((item) => item.slug === params.area) ? params.area! : "";
@@ -77,7 +82,7 @@ export async function IncidentSection({ id, params }: { id: string; params: Sear
       {incidents.length === 0 ? (
         // Sem nenhuma ocorrência nas duas semanas, o mapa e os filtros não têm nada para mostrar.
         <div className="rounded-lg border border-line bg-surface p-4" role="status">
-          <p className="font-semibold">Sem ocorrências publicadas nas últimas duas semanas, em todo o concelho.</p>
+          <p className="font-semibold">{stale ? "Sem ocorrências registadas neste período, mas os dados estão desatualizados." : "Sem ocorrências publicadas nas últimas duas semanas, em todo o concelho."}</p>
           <p className="mt-1 text-sm text-muted">O mapa e os filtros voltam a aparecer quando houver ocorrências neste período.</p>
         </div>
       ) : (
@@ -93,7 +98,7 @@ export async function IncidentSection({ id, params }: { id: string; params: Sear
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1 text-xs text-muted">
-          {lastRun ? <p>Fontes consultadas pela última vez a {formatDateTime(lastRun.retrievalDate)}.</p> : <p>As fontes de ocorrências ainda não foram consultadas.</p>}
+          {lastRun ? <p>Fontes consultadas pela última vez a {formatDateTime(lastRun.retrievalDate)}.{stale ? " Podem faltar ocorrências mais recentes." : ""}</p> : <p>As fontes de ocorrências ainda não foram consultadas.</p>}
           {troubled > 0 ? <p>{troubled === 1 ? "1 fonte teve problemas na última recolha: podem faltar ocorrências." : `${troubled} fontes tiveram problemas na última recolha: podem faltar ocorrências.`} <ExternalLink href="/estado-das-fontes">Ver estado das fontes</ExternalLink></p> : null}
           {archivedRecent > 0 ? <p>{archivedRecent === 1 ? "1 ocorrência recente foi arquivada por não se ter confirmado, ter sido apagada ou contrariada." : `${archivedRecent} ocorrências recentes foram arquivadas por não se terem confirmado, terem sido apagadas ou contrariadas.`}</p> : null}
           {held > 0 ? <p>{held === 1 ? "1 registo aguarda revisão e não é mostrado." : `${held} registos aguardam revisão e não são mostrados.`}</p> : null}

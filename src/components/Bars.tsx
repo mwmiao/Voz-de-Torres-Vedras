@@ -1,6 +1,6 @@
 import { formatEur } from "@/lib/format";
 
-type Row = { label: string; value: number; detail?: string };
+type Row = { label: string; value: number; detail?: string; /** Valor aproximado na fonte: aparece com «cerca de». */ approximate?: boolean };
 
 /** Barras horizontais de uma só série: o rótulo e o valor estão sempre em texto, numa tabela real. */
 export function Bars({ title, rows, format = formatEur, unit = "Valor" }: { title: string; rows: Row[]; format?: (value: number) => string; unit?: string }) {
@@ -18,7 +18,7 @@ export function Bars({ title, rows, format = formatEur, unit = "Valor" }: { titl
               <th scope="row" className="block text-left font-normal">
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0">{row.label}</span>
-                  <span className="whitespace-nowrap font-semibold tabular-nums">{format(row.value)}</span>
+                  <span className="whitespace-nowrap font-semibold tabular-nums">{row.approximate ? "Cerca de " : ""}{format(row.value)}</span>
                 </span>
                 {row.detail ? <span className="block text-xs text-muted">{row.detail}</span> : null}
               </th>

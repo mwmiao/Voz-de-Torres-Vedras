@@ -6,7 +6,7 @@ import { filterJsonArray, findYearResource, unzipFirst } from "../fetchers/open-
 import { sha256 } from "../fetchers/http";
 import { wpList } from "../fetchers/wordpress";
 import { cleanText } from "../normalizers";
-import { parseEditalPage, parseFinance, parseMedia, type WpMedia, type WpPage } from "../parsers/assembleia";
+import { convenesSession, parseEditalPage, parseEditalPdf, parseFinance, parseMedia, type WpMedia, type WpPage } from "../parsers/assembleia";
 import { parseAnnouncements, parseModifications, type RawAnnouncement, type RawModification } from "../parsers/base";
 import { editalToDocument, isMeetingEdital, parseAtasIndex, parseComposicao, parseEditaisIndex, parseEditalMeeting } from "../parsers/camara";
 import { type Collected, type IngestRecord } from "../types";
@@ -26,7 +26,10 @@ async function page(input: CollectorInput, url: string): Promise<string | null> 
   return notModified ? null : body;
 }
 
-export const collectAmDocumentos: Collector = async ({ http }) => {
+/** Os editais em PDF são abertos durante este prazo, até deles sair a sessão convocada. */
+const EDITAL_DAYS = 90;
+
+export const collectAmDocumentos: Collector = async ({ http, db, now }) => {
   const items = await wpList<WpMedia>(http, `${AM_API}/media`, {
     mime_type: "application/pdf",
     after: SINCE,
@@ -34,7 +37,26 @@ export const collectAmDocumentos: Collector = async ({ http }) => {
     order: "desc",
     _fields: "date,title,source_url",
   });
-  return { records: assertMinimum(parseMedia(items), 50, "documentos da Assembleia"), complete: true };
+  const documents = assertMinimum(parseMedia(items), 50, "documentos da Assembleia");
+  const records: IngestRecord[] = [...documents];
+  const unread: string[] = [];
+  const since = now.getTime() - EDITAL_DAYS * 86_400_000;
+  for (const document of documents) {
+    if (document.docType !== "EDITAL" || !document.publishedAt || document.publishedAt.getTime() < since) continue;
+    if ((await db.meeting.count({ where: { sources: { some: { url: document.url } } } })) > 0) continue;
+    try {
+      const { text } = await extractText(await getDocumentProxy(await http.bytes(document.url)), { mergePages: true });
+      const meeting = parseEditalPdf(text, document.url);
+      // A Assembleia também publica agora editais de anos anteriores: esses ficam só como documento.
+      if (meeting && meeting.date.getTime() >= since) records.push(meeting);
+      else if (!meeting && (convenesSession(text) || !text.trim())) unread.push(document.title);
+    } catch (error) {
+      // Um PDF que falha não impede a recolha dos outros documentos.
+      console.error(error);
+      unread.push(document.title);
+    }
+  }
+  return { records, complete: true, warning: unread.length > 0 ? `editais que não foi possível ler: ${unread.join(", ")}` : undefined };
 };
 
 export const collectAmEditais: Collector = async ({ http }) => {
@@ -181,18 +203,21 @@ export const collectCmEditais: Collector = async (input) => {
   if (html === null) return { unchanged: true };
   const editais = assertMinimum(parseEditaisIndex(html, url), 100, "editais da Câmara");
   const records: IngestRecord[] = [];
-  const currentYear = input.now.getUTCFullYear();
+  // Nas primeiras semanas do ano ainda se leem as convocatórias de dezembro.
+  const firstYear = new Date(input.now.getTime() - 60 * 86_400_000).getUTCFullYear();
+  const unread: string[] = [];
   for (const edital of editais.filter((item) => item.year >= 2025)) {
     records.push(editalToDocument(edital));
-    if (edital.year < currentYear || !isMeetingEdital(edital.title)) continue;
-    // Só se abre o edital de convocação uma vez: o seu conteúdo não muda.
-    const known = await input.db.source.findUnique({ where: { url: edital.url }, select: { contentHash: true } });
-    if (known?.contentHash) continue;
+    if (edital.year < firstYear || !isMeetingEdital(edital.title)) continue;
+    // O conteúdo de um edital não muda: só se volta a abrir se dele ainda não saiu uma reunião com hora e local.
+    const read = await input.db.meeting.count({ where: { sources: { some: { url: edital.url } }, hasTime: true, location: { not: null } } });
+    if (read > 0) continue;
     const { body } = await input.http.text(edital.url);
     const meeting = parseEditalMeeting(body, edital.url, edital.title);
     if (meeting) records.push(meeting);
+    else unread.push(`${edital.number}/${edital.year}`);
   }
-  return { records };
+  return { records, warning: unread.length > 0 ? `convocatórias sem data ou hora legível: ${unread.join(", ")}` : undefined };
 };
 
 export const collectCmAtas: Collector = async (input) => {

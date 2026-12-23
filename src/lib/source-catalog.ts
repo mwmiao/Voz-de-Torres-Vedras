@@ -63,7 +63,7 @@ export const SOURCE_CATALOG: SourceDefinition[] = [
     method: "API",
     frequencyHours: DAY,
     mode: "automatic",
-    description: "Atas, editais, moções, recomendações e relatórios em PDF, desde 2025.",
+    description: "Atas, editais, moções, recomendações e relatórios em PDF, desde 2025, e as sessões convocadas nos editais.",
     validation: "URL oficial, título e data de publicação em cada documento.",
     access: "API pública do site, sem autenticação. Paginada, a 100 registos por página.",
   },

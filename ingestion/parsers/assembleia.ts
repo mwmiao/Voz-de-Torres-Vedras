@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import { canonicalUrl, classifyAssemblyDocument, cleanText, lisbonDate, MONTH_PATTERN, monthNumber, utcDate } from "../normalizers";
+import { canonicalUrl, classifyAssemblyDocument, cleanText, lisbonDate, meetingYear, MONTH_PATTERN, monthNumber, utcDate } from "../normalizers";
 import type { DocumentRecord, FinanceRecord, MeetingRecord } from "../types";
 
 const PUBLISHER = "Assembleia Municipal de Torres Vedras";
@@ -75,6 +75,47 @@ export function parseEditalPage(page: WpPage): { document: DocumentRecord; meeti
       location: place ? cleanText(place[1]) : null,
       sourceUrl: url,
     },
+  };
+}
+
+const CONVENED = /reunir[áa] em sess[ãa]o (ordin[áa]ria|extraordin[áa]ria)/i;
+const SESSION_DAY = new RegExp(`no pr[óo]ximo dia (\\d{1,2}) de ${MONTH_PATTERN}`, "i");
+/** «pelas 21.00 horas» ou «entre as 16.00h e as 20.00h». */
+const SESSION_HOUR = /(?:pelas|entre as) (\d{1,2})[.:h](\d{2})(?: horas|h)?(?: e as \d{1,2}[.:h]\d{2}(?: horas|h)?)?/i;
+const SESSION_PLACE = /^,? n[oa],? (.+?)(?:,? nesta cidade)?,? (?:a qual se iniciar[áa]|para:)/i;
+
+/** O texto convoca uma sessão da Assembleia. Os editais de deliberações e de votos não o fazem. */
+export function convenesSession(text: string): boolean {
+  return CONVENED.test(cleanText(text));
+}
+
+/**
+ * Lê a sessão convocada num edital em PDF. Uma continuação noutro dia, «não se esgotando a Ordem de
+ * Trabalhos», é condicional e por isso não conta como sessão.
+ */
+export function parseEditalPdf(raw: string, sourceUrl: string): MeetingRecord | null {
+  const text = cleanText(raw);
+  const session = CONVENED.exec(text);
+  if (!session) return null;
+  const rest = text.slice(session.index);
+  const dayMatch = SESSION_DAY.exec(rest);
+  if (!dayMatch) return null;
+  const day = Number(dayMatch[1]);
+  const month = monthNumber(dayMatch[2]);
+  const year = meetingYear(text, month, day);
+  // A hora vem logo a seguir ao dia; mais adiante seria a de outro assunto.
+  const near = rest.slice(dayMatch.index + dayMatch[0].length, dayMatch.index + 400);
+  const hour = SESSION_HOUR.exec(near);
+  if (!year || !hour) return null;
+  const place = SESSION_PLACE.exec(near.slice(hour.index + hour[0].length));
+  return {
+    kind: "meeting",
+    body: "ASSEMBLEIA_MUNICIPAL",
+    date: lisbonDate(year, month, day, Number(hour[1]), Number(hour[2])),
+    hasTime: true,
+    title: `Sessão ${session[1].toLowerCase()} de ${day} de ${dayMatch[2].toLowerCase()} de ${year}`,
+    location: place ? cleanText(place[1]) : null,
+    sourceUrl,
   };
 }
 

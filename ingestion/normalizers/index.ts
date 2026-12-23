@@ -25,6 +25,17 @@ export function lisbonDate(year: number, month: number, day: number, hour: numbe
   return candidate >= start && candidate < end ? new Date(candidate.getTime() - 3_600_000) : candidate;
 }
 
+/** Data em que o edital foi assinado, no fim do texto: «Torres Vedras, 26 de novembro de 2026». */
+const SIGNED = new RegExp(`Torres Vedras,\\s*(\\d{1,2}) de ${MONTH_PATTERN} (?:de )?(\\d{4})`, "gi");
+
+/** Sem ano no texto, é a primeira vez que esse dia ocorre a partir da assinatura do edital. */
+export function meetingYear(text: string, month: number, day: number): number | null {
+  const signed = [...text.matchAll(SIGNED)].at(-1);
+  if (!signed) return null;
+  const year = Number(signed[3]);
+  return utcDate(year, month, day) >= utcDate(year, monthNumber(signed[2]), Number(signed[1])) ? year : year + 1;
+}
+
 /** URL absoluto e com https, para que o mesmo documento não entre duas vezes. */
 export function canonicalUrl(href: string, base: string): string | null {
   try {
